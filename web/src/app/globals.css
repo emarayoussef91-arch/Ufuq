@@ -30,6 +30,26 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* Accessible visible keyboard focus across controls */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Support reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 ::selection {
   background: var(--brand);
   color: #fff;
@@ -45,7 +65,7 @@ body {
 
 .hero-glow {
   background:
-    radial-gradient(60% 80% at 85% 10%, rgba(245, 158, 11, 0.25), transparent 60%),
+    radial-gradient(60% 80% at 85% 10%, rgba(245, 158, 11, 0.22), transparent 60%),
     radial-gradient(55% 75% at 10% 90%, rgba(129, 140, 248, 0.35), transparent 60%),
     linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4338ca 100%);
 }
@@ -58,36 +78,47 @@ body {
 }
 
 /* ============================================================
-   الوضع الليلي (Dark Mode)
-   بنبدّل قيم متغيرات الألوان اللي Tailwind بيستخدمها، وكمان
-   بنظبط الخلفيات البيضاء والدرجات الفاتحة عشان التباين يفضل مريح.
+   Light-mode WCAG 2.2 AA contrast refinements for muted text
+   text-slate-400 on white was ~2.56:1 -> darken to #64748b (~4.76:1)
+   text-slate-500 on white/slate-50 -> #475569 (~7.58:1)
+   ============================================================ */
+:root .text-slate-400 {
+  color: #64748b;
+}
+
+/* ============================================================
+   الوضع الليلي (Dark Mode) — WCAG 2.2 AA compliant contrast
    ============================================================ */
 .dark {
   color-scheme: dark;
   --background: #0b1220;
   --foreground: #e2e8f0;
-  --brand: #818cf8;
-  --brand-dark: #6366f1;
+  --brand: #a5b4fc;
+  --brand-dark: #818cf8;
 
   /* slate: الأبيض والرمادي الفاتح يبقوا خلفيات غامقة، والغامق يبقى فاتح للنصوص */
   --color-slate-50: #17233a;
   --color-slate-100: #1c2940;
   --color-slate-200: #2a3a55;
   --color-slate-300: #3d4f6d;
-  --color-slate-400: #8fa0b8;
-  --color-slate-500: #a7b6cb;
-  --color-slate-600: #c6d2e2;
-  --color-slate-700: #dde5ef;
-  --color-slate-800: #eef2f8;
+  --color-slate-400: #9fb0c7;
+  --color-slate-500: #b8c6d9;
+  --color-slate-600: #d1dbe8;
+  --color-slate-700: #e2e8f0;
+  --color-slate-800: #f1f5f9;
   --color-slate-900: #f8fafc;
 
-  /* الخلفيات الملونة الفاتحة (50) بقت شفافة خفيفة على الخلفية الغامقة */
-  --color-indigo-50: rgba(99, 102, 241, 0.16);
-  --color-violet-50: rgba(139, 92, 246, 0.16);
-  --color-sky-50: rgba(14, 165, 233, 0.14);
-  --color-amber-50: rgba(245, 158, 11, 0.13);
-  --color-emerald-50: rgba(16, 185, 129, 0.13);
-  --color-rose-50: rgba(244, 63, 94, 0.14);
+  /* الخلفيات الملونة الفاتحة (50) */
+  --color-indigo-50: rgba(99, 102, 241, 0.2);
+  --color-violet-50: rgba(139, 92, 246, 0.2);
+  --color-sky-50: rgba(14, 165, 233, 0.16);
+  --color-amber-50: rgba(245, 158, 11, 0.16);
+  --color-emerald-50: rgba(16, 185, 129, 0.16);
+  --color-rose-50: rgba(244, 63, 94, 0.16);
+}
+
+.dark .text-slate-400 {
+  color: #a9b9cf;
 }
 
 /* الخلفيات البيضاء الأساسية للكروت والهيدر */
@@ -95,22 +126,25 @@ body {
   background-color: #0f182b;
 }
 .dark .bg-white\/95 {
-  background-color: rgba(15, 24, 43, 0.95);
+  background-color: rgba(15, 24, 43, 0.96);
+}
+.dark .bg-white\/90 {
+  background-color: rgba(11, 18, 32, 0.92);
 }
 .dark .bg-white\/85 {
-  background-color: rgba(11, 18, 32, 0.86);
+  background-color: rgba(11, 18, 32, 0.88);
 }
 .dark .bg-white\/80 {
-  background-color: rgba(17, 28, 49, 0.82);
+  background-color: rgba(17, 28, 49, 0.85);
 }
 .dark .bg-white\/70 {
-  background-color: rgba(17, 28, 49, 0.72);
+  background-color: rgba(17, 28, 49, 0.78);
 }
 .dark .focus\:bg-white:focus {
   background-color: #17233a;
 }
 
-/* bg-slate-900 المستخدم كخلفيات غامقة/أزرار — يفضل غامق في الوضع الليلي */
+/* Keep solid dark surfaces high-contrast in dark mode */
 .dark .bg-slate-900 {
   background-color: #0a1020;
   color: #f8fafc;
@@ -122,49 +156,49 @@ body {
 /* درجات 100/200 الملونة */
 .dark .bg-indigo-100,
 .dark .hover\:bg-indigo-100:hover {
-  background-color: rgba(99, 102, 241, 0.26);
+  background-color: rgba(99, 102, 241, 0.28);
 }
 .dark .bg-violet-100 {
-  background-color: rgba(139, 92, 246, 0.26);
+  background-color: rgba(139, 92, 246, 0.28);
 }
 .dark .bg-amber-100 {
-  background-color: rgba(245, 158, 11, 0.22);
+  background-color: rgba(245, 158, 11, 0.24);
 }
 .dark .bg-emerald-100,
 .dark .hover\:bg-emerald-100:hover {
-  background-color: rgba(16, 185, 129, 0.22);
+  background-color: rgba(16, 185, 129, 0.24);
 }
 .dark .bg-rose-100 {
-  background-color: rgba(244, 63, 94, 0.24);
+  background-color: rgba(244, 63, 94, 0.26);
 }
 .dark .hover\:file\:bg-indigo-100:hover::file-selector-button {
-  background-color: rgba(99, 102, 241, 0.28);
+  background-color: rgba(99, 102, 241, 0.3);
 }
 
 .dark .border-indigo-100,
 .dark .border-indigo-200 {
-  border-color: rgba(129, 140, 248, 0.32);
+  border-color: rgba(129, 140, 248, 0.36);
 }
 .dark .border-violet-100,
 .dark .border-violet-200 {
-  border-color: rgba(167, 139, 250, 0.32);
+  border-color: rgba(167, 139, 250, 0.36);
 }
 .dark .border-amber-200 {
-  border-color: rgba(251, 191, 36, 0.35);
+  border-color: rgba(251, 191, 36, 0.42);
 }
 .dark .border-emerald-200,
 .dark .border-emerald-300 {
-  border-color: rgba(52, 211, 153, 0.35);
+  border-color: rgba(52, 211, 153, 0.4);
 }
 .dark .border-rose-200,
 .dark .border-rose-300 {
-  border-color: rgba(251, 113, 133, 0.38);
+  border-color: rgba(251, 113, 133, 0.42);
 }
 .dark .border-sky-200 {
-  border-color: rgba(56, 189, 248, 0.35);
+  border-color: rgba(56, 189, 248, 0.4);
 }
 
-/* ألوان النصوص على الخلفيات الغامقة */
+/* High-contrast text colors in dark mode */
 .dark .text-brand {
   color: #a5b4fc;
 }
@@ -173,6 +207,7 @@ body {
 }
 .dark .bg-brand {
   background-color: #4f46e5;
+  color: #ffffff;
 }
 .dark .hover\:bg-brand-dark:hover {
   background-color: #4338ca;
@@ -194,39 +229,48 @@ body {
   color: #bae6fd;
 }
 .dark .text-amber-600 {
-  color: #fbbf24;
-}
-.dark .text-amber-700 {
   color: #fcd34d;
 }
-.dark .text-amber-800 {
+.dark .text-amber-700 {
   color: #fde68a;
 }
-.dark .text-amber-900 {
+.dark .text-amber-800 {
+  color: #fef3c7;
+}
+.dark .text-amber-900,
+.dark .text-amber-950 {
   color: #fef3c7;
 }
 .dark .text-emerald-600 {
-  color: #34d399;
+  color: #6ee7b7;
 }
 .dark .text-emerald-700 {
   color: #6ee7b7;
 }
-.dark .text-emerald-800 {
+.dark .text-emerald-800,
+.dark .text-emerald-900 {
   color: #a7f3d0;
 }
 .dark .text-rose-500 {
-  color: #fb7185;
+  color: #fda4af;
 }
 .dark .text-rose-600,
 .dark .hover\:text-rose-600:hover {
-  color: #fda4af;
-}
-.dark .text-rose-700 {
   color: #fecdd3;
 }
+.dark .text-rose-700,
+.dark .text-rose-800 {
+  color: #ffe4e6;
+}
 .dark .focus\:ring-indigo-100:focus {
-  --tw-ring-color: rgba(99, 102, 241, 0.35);
+  --tw-ring-color: rgba(129, 140, 248, 0.35);
 }
 .dark .file\:text-brand::file-selector-button {
   color: #c7d2fe;
+}
+
+/* White pill badges inside light overlays (e.g. CourseCard category badge) keep dark text */
+.dark .bg-white\/95.text-slate-800 {
+  background-color: rgba(15, 24, 43, 0.92);
+  color: #f1f5f9;
 }

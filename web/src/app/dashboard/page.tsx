@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getStudentDashboard } from "@/lib/dashboard-queries";
-import { formatPrice, gradientFor } from "@/lib/format";
+import { formatPendingOrdersCount, formatPrice, gradientFor } from "@/lib/format";
 
 export default async function DashboardPage() {
   await connection();
@@ -28,7 +28,7 @@ export default async function DashboardPage() {
       {pendingOrders.length > 0 && (
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4">
           <div className="text-sm font-bold text-amber-900">
-            ⏳ عندك {pendingOrders.length} طلب شراء قيد مراجعة الإيصال — هنفعّل الكورس أول ما الدفع يتأكد.
+            ⏳ عندك {formatPendingOrdersCount(pendingOrders.length)} — هنفعّل الكورس بعد مراجعة الإيصال وتأكيد الدفع.
           </div>
           <Link href="/orders" className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-white hover:bg-amber-600">
             متابعة طلباتي

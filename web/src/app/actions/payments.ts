@@ -16,6 +16,7 @@ function translateOrderError(raw: string): string {
   if (msg.includes("usage limit")) return "الكوبون ده وصل لحد الاستخدام";
   if (msg.includes("already own")) return "انت مشترك في الكورس ده بالفعل";
   if (msg.includes("already have an order")) return "عندك طلب بالفعل على الكورس ده — تابع حالته من «طلباتي»";
+  if (msg.includes("no lessons")) return "الكورس ده قيد التجهيز ولا توجد به دروس منشورة بعد، لذلك الشراء غير متاح حاليًا.";
   if (msg.includes("only students")) return "الشراء متاح لحسابات الطلبة فقط";
   if (msg.includes("not available")) return "الكورس ده مش متاح للشراء حاليًا";
   return "تعذر إنشاء الطلب، حاول تاني";
@@ -41,11 +42,32 @@ export async function startPaymobPaymentAction(formData: FormData): Promise<Star
 
   const { data: course } = await supabase
     .from("courses")
-    .select("id, title, status")
+    .select("id, title, status, price")
     .eq("id", courseId)
     .maybeSingle();
   if (!course || course.status !== "published") {
     return { ok: false, error: "الكورس ده مش متاح للشراء حاليًا" };
+  }
+
+  const { count: lessonCount } = await supabase
+    .from("lesson_outline")
+    .select("id", { count: "exact", head: true })
+    .eq("course_id", courseId);
+  if ((lessonCount ?? 0) <= 0) {
+    return {
+      ok: false,
+      error: "هذا الكورس قيد التجهيز حاليًا ولا توجد به دروس منشورة بعد، لذلك لا يمكن شراؤه الآن.",
+    };
+  }
+
+  const { data: existingEnrollment } = await supabase
+    .from("enrollments")
+    .select("id")
+    .eq("student_id", session.userId)
+    .eq("course_id", courseId)
+    .maybeSingle();
+  if (existingEnrollment) {
+    return { ok: false, error: "انت مشترك في الكورس ده بالفعل — تقدر تفتحه من «كورساتي»." };
   }
 
   // لو فيه طلب Paymob قديم لسه معلّق نكمّل بيه، ولو فيه طلب يدوي معلّق نقوله يتابعه

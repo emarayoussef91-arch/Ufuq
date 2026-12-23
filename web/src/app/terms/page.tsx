@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { SITE_NAME } from "@/lib/site-url";
+
+export const metadata: Metadata = {
+  title: `الشروط والأحكام | ${SITE_NAME}`,
+  description: "اطّلع على الشروط والأحكام الخاصة باستخدام منصة أُفُق التعليمية للطلبة والمدرسين.",
+  alternates: { canonical: "/terms" },
+};
 
 export default function TermsPage() {
   return (

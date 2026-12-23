@@ -9,6 +9,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { DEMO_COOKIE, DEMO_USERS, isDemoRole, type DemoRole } from "@/lib/demo-auth";
 import { normalizeEgyptPhone, toE164 } from "@/lib/phone";
 import { isWhatsAppConfigured, sendWhatsAppCode } from "@/lib/whatsapp";
+import { resolvePostAuthDestination } from "@/lib/safe-redirect";
+import { getSiteUrl } from "@/lib/site-url";
 
 export type AuthResult = {
   ok: boolean;
@@ -101,6 +103,7 @@ export type SignUpInput = {
   phone?: string;
   guardianPhone?: string;
   codeChannel: "email" | "whatsapp";
+  next?: string;
 };
 
 export async function signUpAction(input: SignUpInput): Promise<AuthResult> {
@@ -143,7 +146,8 @@ export async function signUpAction(input: SignUpInput): Promise<AuthResult> {
   if (identifier === "email" && codeChannel === "email") {
     const supabase = await createClient();
     const origin = await siteOrigin();
-    const nextPath = role === "teacher" ? "/teacher" : "/dashboard";
+    const defaultNext = role === "teacher" ? "/teacher" : "/dashboard";
+    const nextPath = resolvePostAuthDestination(role, input.next, defaultNext);
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -466,7 +470,7 @@ async function siteOrigin(): Promise<string> {
     const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
     return `${proto}://${host}`;
   }
-  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  return getSiteUrl();
 }
 
 export async function requestPasswordResetAction(email: string): Promise<AuthResult> {

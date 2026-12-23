@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { DEMO_COOKIE, isDemoRole, roleHome } from "@/lib/demo-auth";
+import { resolvePostAuthDestination, sanitizeNextPath } from "@/lib/safe-redirect";
 
 const protectedRoutes: Array<{ prefix: string; roles: string[] }> = [
   { prefix: "/dashboard", roles: ["student", "teacher", "admin"] },
@@ -17,23 +18,28 @@ function matches(path: string, prefix: string): boolean {
   return path === prefix || path.startsWith(`${prefix}/`);
 }
 
-function loginRedirect(request: NextRequest, path: string) {
+function loginRedirect(request: NextRequest, pathWithSearch: string) {
   const url = request.nextUrl.clone();
   url.pathname = "/login";
   url.search = "";
-  url.searchParams.set("next", path);
+  const safe = sanitizeNextPath(pathWithSearch);
+  if (safe) url.searchParams.set("next", safe);
   return NextResponse.redirect(url);
 }
 
-function homeRedirect(request: NextRequest, role: string) {
+function homeRedirect(request: NextRequest, role: string, rawNext?: string | null) {
   const url = request.nextUrl.clone();
-  url.pathname = roleHome(role);
-  url.search = "";
+  const target = resolvePostAuthDestination(role, rawNext, roleHome(role));
+  const parsed = new URL(target, url.origin);
+  url.pathname = parsed.pathname;
+  url.search = parsed.search;
   return NextResponse.redirect(url);
 }
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  const pathWithSearch = `${path}${request.nextUrl.search}`;
+  const rawNext = request.nextUrl.searchParams.get("next");
   const route = protectedRoutes.find((r) => matches(path, r.prefix));
   const isAuthPage = path === "/login" || path === "/register";
 
@@ -43,10 +49,10 @@ export async function proxy(request: NextRequest) {
     const role = isDemoRole(cookieRole) ? cookieRole : null;
 
     if (!role) {
-      if (route) return loginRedirect(request, path);
+      if (route) return loginRedirect(request, pathWithSearch);
       return NextResponse.next();
     }
-    if (isAuthPage) return homeRedirect(request, role);
+    if (isAuthPage) return homeRedirect(request, role, rawNext);
     if (route && !route.roles.includes(role)) return homeRedirect(request, role);
     return NextResponse.next();
   }
@@ -76,14 +82,14 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    if (route) return loginRedirect(request, path);
+    if (route) return loginRedirect(request, pathWithSearch);
     return response;
   }
 
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   const role = (profile?.role as string | undefined) ?? "student";
 
-  if (isAuthPage) return homeRedirect(request, role);
+  if (isAuthPage) return homeRedirect(request, role, rawNext);
   if (route && !route.roles.includes(role)) return homeRedirect(request, role);
 
   return response;

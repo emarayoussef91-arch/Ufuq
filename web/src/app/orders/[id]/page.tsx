@@ -128,8 +128,10 @@ export default async function OrderDetailPage({ params }: { params: Params }) {
           </p>
         )}
         {order.status === "rejected" && (
-          <p className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-xs font-semibold leading-6 text-rose-700">
-            ❌ الإيصال مرفوض — تأكد من صحة الصورة ورقم العملية، وبعدين ابعت طلب جديد. لو الإيصال سليم ورفض بالغلط تواصل مع الدعم.
+          <p className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-xs font-semibold leading-6 text-rose-800">
+            ❌ الإيصال مرفوض
+            {order.rejection_reason || order.notes ? `: ${order.rejection_reason || order.notes}` : " — تأكد من صحة الصورة ورقم العملية، وبعدين ابعت طلب جديد."}
+            {" "}لو الإيصال سليم ورفض بالغلط تواصل مع الدعم.
           </p>
         )}
       </div>

@@ -74,6 +74,14 @@ export async function publishCourseAction(formData: FormData): Promise<void> {
   if ("error" in ctx) back(path, "err", ctx.error);
   const { supabase } = ctx;
 
+  const { count: lessonCount } = await supabase
+    .from("lessons")
+    .select("id", { count: "exact", head: true })
+    .eq("course_id", courseId);
+  if ((lessonCount ?? 0) <= 0) {
+    back(path, "err", "لا يمكن نشر كورس لا يحتوي على أي دروس. اطلب من المدرس إضافة الدروس أولًا.");
+  }
+
   const { error } = await supabase
     .from("courses")
     .update({ status: "published", published_at: new Date().toISOString(), rejection_reason: null })
@@ -108,6 +116,7 @@ export async function reviewOrderAction(formData: FormData): Promise<void> {
   const path = "/admin/orders";
   const orderId = String(formData.get("orderId") ?? "");
   const decision = String(formData.get("decision") ?? "");
+  const reason = String(formData.get("reason") ?? "").trim();
   const ctx = await adminClient();
   if ("error" in ctx) back(path, "err", ctx.error);
   const { supabase } = ctx;
@@ -129,8 +138,35 @@ export async function reviewOrderAction(formData: FormData): Promise<void> {
   const studentInfo = Array.isArray(info?.student) ? info?.student[0] : info?.student;
   const courseInfo = Array.isArray(info?.course) ? info?.course[0] : info?.course;
 
-  const { error } = await supabase.rpc("admin_review_order", { p_order_id: orderId, p_decision: decision });
-  if (error) back(path, "err", "تعذر مراجعة الطلب — يمكن الطلب اتعالج قبل كده");
+  // Backward-compatible RPC invocation: try with p_reason first, fallback to 2-arg signature if migration not yet applied
+  let rpcErr: { message?: string } | null = null;
+  if (decision === "rejected" && reason) {
+    const withReason = await supabase.rpc("admin_review_order", {
+      p_order_id: orderId,
+      p_decision: decision,
+      p_reason: reason,
+    });
+    rpcErr = withReason.error;
+    if (rpcErr && (rpcErr.message ?? "").toLowerCase().includes("function")) {
+      const legacy = await supabase.rpc("admin_review_order", { p_order_id: orderId, p_decision: decision });
+      rpcErr = legacy.error;
+    }
+  } else {
+    const res = await supabase.rpc("admin_review_order", { p_order_id: orderId, p_decision: decision });
+    rpcErr = res.error;
+  }
+  if (rpcErr) back(path, "err", "تعذر مراجعة الطلب — يمكن الطلب اتعالج قبل كده");
+
+  // Save rejection reason in notes as fallback if column doesn't exist yet
+  if (decision === "rejected" && reason) {
+    const { error: reasonColErr } = await supabase
+      .from("orders")
+      .update({ rejection_reason: reason })
+      .eq("id", orderId);
+    if (reasonColErr) {
+      await supabase.from("orders").update({ notes: `سبب الرفض: ${reason}` }).eq("id", orderId);
+    }
+  }
 
   // إشعار الطالب بالإيميل (لو الإيميل متظبط)
   try {
@@ -150,12 +186,13 @@ export async function reviewOrderAction(formData: FormData): Promise<void> {
           }),
         });
       } else {
+        const reasonHtml = reason ? `<br><b>سبب الرفض:</b> ${reason}` : "";
         await sendEmail({
           to: studentInfo.email,
           subject: "أُفُق — تم رفض طلب الشراء",
           html: emailHtml({
             title: "تم رفض طلب الشراء",
-            body: `أهلاً <b>${studentInfo.full_name}</b>،<br>للأسف طلبك لكورس <b>${courseTitle}</b> اترفض لأن الإيصال أو بيانات الدفع مش واضحة. تقدر تراجع تفاصيل طلبك وتبعت طلب جديد بإيصال صحيح.`,
+            body: `أهلاً <b>${studentInfo.full_name}</b>،<br>للأسف طلبك لكورس <b>${courseTitle}</b> اترفض لأن الإيصال أو بيانات الدفع غير واضحة أو غير مطابقة.${reasonHtml}<br>تقدر تراجع تفاصيل طلبك وتبعت طلب جديد بإيصال صحيح.`,
             ctaLabel: "إعادة المحاولة",
             ctaUrl: courseInfo ? `${origin}/checkout/${courseInfo.slug}` : `${origin}/orders`,
           }),

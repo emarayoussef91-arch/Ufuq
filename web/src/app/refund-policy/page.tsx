@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { SITE_NAME } from "@/lib/site-url";
+
+export const metadata: Metadata = {
+  title: `سياسة الاسترجاع | ${SITE_NAME}`,
+  description: "تعرّف على شروط وإجراءات طلب استرجاع المدفوعات على منصة أُفُق التعليمية.",
+  alternates: { canonical: "/refund-policy" },
+};
 
 export default function RefundPolicyPage() {
   return (
@@ -19,7 +27,7 @@ export default function RefundPolicyPage() {
         <section>
           <h2 className="text-lg font-black text-slate-900">2) بعد تفعيل الكورس</h2>
           <p>
-            لأن الكورسات محتوى رقمي بيتفتح فورًا، الطلبات بتتأكد بعد ما تراجع الإيصال. لو واجهت مشكلة فنية تمنعك من مشاهدة
+            لأن الكورسات محتوى رقمي يُفعَّل بعد تأكيد الدفع، راجع تفاصيل الكورس والدروس المتاحة قبل التحويل. لو واجهت مشكلة فنية تمنعك من مشاهدة
             الكورس أو المحتوى مختلف بشكل جوهري عن الوصف، تواصل معانا خلال <b>48 ساعة</b> من التفعيل وهنراجع الحالة ونحلها بالاسترجاع
             أو التعويض.
           </p>

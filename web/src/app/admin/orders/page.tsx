@@ -75,22 +75,28 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                       <span className="rounded-xl bg-slate-50 px-3 py-2 text-[11px] font-semibold text-slate-400">مفيش إيصال مرفوع</span>
                     )}
                     {o.status === "pending" && (
-                      <>
+                      <div className="flex w-full flex-wrap items-center gap-2 pt-2">
                         <form action={reviewOrderAction}>
                           <input type="hidden" name="orderId" value={o.id} />
                           <input type="hidden" name="decision" value="paid" />
-                          <button type="submit" className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-extrabold text-white hover:bg-emerald-600">
+                          <button type="submit" className="rounded-xl bg-emerald-700 px-4 py-2 text-xs font-extrabold text-white hover:bg-emerald-800">
                             تأكيد الدفع
                           </button>
                         </form>
-                        <form action={reviewOrderAction}>
+                        <form action={reviewOrderAction} className="flex flex-1 flex-wrap items-center gap-2">
                           <input type="hidden" name="orderId" value={o.id} />
                           <input type="hidden" name="decision" value="rejected" />
-                          <button type="submit" className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50">
+                          <input
+                            name="reason"
+                            aria-label="سبب رفض الطلب (اختياري)"
+                            placeholder="سبب الرفض (اختياري، سيظهر للطالب)"
+                            className="min-w-[180px] flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-brand focus:bg-white"
+                          />
+                          <button type="submit" className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50">
                             رفض
                           </button>
                         </form>
-                      </>
+                      </div>
                     )}
                   </div>
                 </div>

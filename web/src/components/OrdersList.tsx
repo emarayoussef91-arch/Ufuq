@@ -37,9 +37,18 @@ export default function OrdersList({ orders, showCourse = true }: { orders: Orde
                 ) : (
                   <span className="font-extrabold text-slate-900">{o.course?.title ?? "كورس"}</span>
                 )}
-                {o.payment_reference && <div className="mt-0.5 text-xs font-semibold text-slate-400" dir="ltr">{o.payment_reference}</div>}
+                {o.payment_reference && <div className="mt-0.5 text-xs font-semibold text-slate-600" dir="ltr">{o.payment_reference}</div>}
                 {o.status === "rejected" && (
-                  <div className="mt-1 text-xs font-semibold text-rose-500">لو الإيصال فيه مشكلة تواصل مع الدعم لإعادة الإرسال.</div>
+                  <div className="mt-1 space-y-1">
+                    <div className="text-xs font-semibold text-rose-700">
+                      {o.rejection_reason || o.notes || "تم رفض الإيصال — تأكد من وضوح الصورة ورقم العملية وأعد الإرسال."}
+                    </div>
+                    {o.course && (
+                      <Link href={`/checkout/${o.course.slug}`} className="inline-block text-xs font-extrabold text-rose-800 underline">
+                        إعادة رفع الإيصال ←
+                      </Link>
+                    )}
+                  </div>
                 )}
                 <Link href={`/orders/${o.id}`} className="mt-1 inline-block text-xs font-extrabold text-brand hover:underline">
                   عرض التفاصيل ←

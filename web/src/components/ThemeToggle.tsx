@@ -1,19 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+function subscribe(callback: () => void) {
+  const observer = new MutationObserver(callback);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
+
+function getSnapshot(): boolean {
+  return document.documentElement.classList.contains("dark");
+}
+
+function getServerSnapshot(): boolean {
+  return false;
+}
 
 export default function ThemeToggle({ className = "" }: { className?: string }) {
-  const [dark, setDark] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-    setMounted(true);
-  }, []);
+  const dark = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   function toggle() {
-    const next = !dark;
-    setDark(next);
+    const next = !document.documentElement.classList.contains("dark");
     document.documentElement.classList.toggle("dark", next);
     document.documentElement.style.colorScheme = next ? "dark" : "light";
     try {
@@ -28,10 +35,11 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
       type="button"
       onClick={toggle}
       aria-label={dark ? "التبديل للوضع النهاري" : "التبديل للوضع الليلي"}
+      aria-pressed={dark}
       title={dark ? "الوضع النهاري" : "الوضع الليلي"}
-      className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-base text-slate-600 transition hover:border-brand hover:text-brand ${className}`}
+      className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-base text-slate-700 transition hover:border-brand hover:text-brand ${className}`}
     >
-      <span aria-hidden>{mounted ? (dark ? "☀️" : "🌙") : "🌙"}</span>
+      <span aria-hidden="true">{dark ? "☀️" : "🌙"}</span>
     </button>
   );
 }

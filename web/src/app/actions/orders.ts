@@ -16,6 +16,7 @@ function translateOrderError(raw: string): string {
   if (msg.includes("usage limit")) return "الكوبون ده وصل لحد الاستخدام";
   if (msg.includes("already own")) return "انت مشترك في الكورس ده بالفعل";
   if (msg.includes("already have an order")) return "عندك طلب بالفعل على الكورس ده — تابع حالته من «طلباتي»";
+  if (msg.includes("no lessons")) return "الكورس ده قيد التجهيز ولا توجد به دروس منشورة بعد، لذلك الشراء غير متاح حاليًا.";
   if (msg.includes("only students")) return "الشراء متاح لحسابات الطلبة فقط";
   if (msg.includes("not available")) return "الكورس ده مش متاح للشراء حاليًا";
   if (msg.includes("logged in")) return "لازم تسجّل الدخول الأول";
@@ -47,6 +48,63 @@ export async function submitOrderAction(formData: FormData): Promise<SubmitOrder
 
   const supabase = await createClient();
 
+  // Server-side eligibility check BEFORE uploading receipt or creating order
+  const { data: courseCheck } = await supabase
+    .from("courses")
+    .select("id, status, title")
+    .eq("id", courseId)
+    .maybeSingle();
+  if (!courseCheck || courseCheck.status !== "published") {
+    return { ok: false, error: "الكورس ده مش متاح للشراء حاليًا" };
+  }
+
+  const { count: lessonCount } = await supabase
+    .from("lesson_outline")
+    .select("id", { count: "exact", head: true })
+    .eq("course_id", courseId);
+  if ((lessonCount ?? 0) <= 0) {
+    return {
+      ok: false,
+      error: "هذا الكورس قيد التجهيز حاليًا ولا توجد به دروس منشورة بعد، لذلك لا يمكن إتمام الشراء الآن.",
+    };
+  }
+
+  const [{ data: existingEnrollment }, { data: existingPendingOrder }] = await Promise.all([
+    supabase
+      .from("enrollments")
+      .select("id")
+      .eq("student_id", session.userId)
+      .eq("course_id", courseId)
+      .maybeSingle(),
+    supabase
+      .from("orders")
+      .select("id, status")
+      .eq("student_id", session.userId)
+      .eq("course_id", courseId)
+      .in("status", ["pending", "paid"])
+      .maybeSingle(),
+  ]);
+  if (existingEnrollment) {
+    return { ok: false, error: "انت مشترك في الكورس ده بالفعل — تقدر تفتحه من «كورساتي»." };
+  }
+  if (existingPendingOrder) {
+    return {
+      ok: false,
+      error:
+        existingPendingOrder.status === "paid"
+          ? "انت مشترك في الكورس ده بالفعل."
+          : "عندك طلب قيد المراجعة بالفعل على الكورس ده — تابع حالته من «طلباتي».",
+    };
+  }
+
+  const allowedMethods = new Set(["vodafone_cash", "instapay", "bank_transfer"]);
+  const safeMethod = allowedMethods.has(paymentMethod) ? paymentMethod : "vodafone_cash";
+
+  const allowedMime = /^(image\/(jpeg|png|webp|gif|heic|heif)|application\/pdf)$/i;
+  if (receipt.type && !allowedMime.test(receipt.type)) {
+    return { ok: false, error: "صيغة الملف غير مدعومة — ارفع صورة (JPG / PNG / WebP) أو ملف PDF." };
+  }
+
   const safeName = (receipt.name || "receipt").replace(/[^\w.\-]+/g, "_");
   const path = `${session.userId}/${Date.now()}-${safeName}`;
 
@@ -61,7 +119,7 @@ export async function submitOrderAction(formData: FormData): Promise<SubmitOrder
 
   const { data, error } = await supabase.rpc("create_order", {
     p_course_id: courseId,
-    p_payment_method: paymentMethod,
+    p_payment_method: safeMethod,
     p_payment_reference: reference,
     p_receipt_url: path,
     p_coupon_code: coupon || null,
@@ -76,8 +134,7 @@ export async function submitOrderAction(formData: FormData): Promise<SubmitOrder
   // إشعارات الإيميل (بتشتغل لو RESEND_API_KEY متظبط)
   try {
     const origin = await getSiteOrigin();
-    const { data: courseRow } = await supabase.from("courses").select("title").eq("id", courseId).maybeSingle();
-    const courseTitle = (courseRow?.title as string | undefined) ?? "الكورس";
+    const courseTitle = (courseCheck.title as string | undefined) ?? "الكورس";
     const amount = order && order.amount !== undefined ? Number(order.amount) : null;
     const amountText = amount !== null && Number.isFinite(amount) ? ` بمبلغ <b>${amount} ج.م</b>` : "";
 

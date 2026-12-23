@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { getSiteUrl } from "@/lib/site-url";
 
 type SendEmailInput = {
   to: string | string[] | null | undefined;
@@ -15,7 +16,7 @@ export async function getSiteOrigin(): Promise<string> {
     const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
     return `${proto}://${host}`;
   }
-  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  return getSiteUrl();
 }
 
 export function adminEmails(): string[] {

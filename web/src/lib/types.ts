@@ -115,6 +115,7 @@ export type Order = {
   payment_reference: string | null;
   receipt_url: string | null;
   notes: string | null;
+  rejection_reason?: string | null;
   reviewed_by: string | null;
   reviewed_at: string | null;
   created_at: string;

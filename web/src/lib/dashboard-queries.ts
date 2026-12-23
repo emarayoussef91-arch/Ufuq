@@ -97,8 +97,26 @@ const demoAdminOrders: OrderWithCourse[] = [
   },
 ];
 
-const demoAdminCourses: Array<Course & { teacher_name: string | null }> = [
-  ...demoCourses.map((c) => ({ ...c, teacher_name: c.teacher?.full_name ?? null })),
+const demoAdminCourses: Array<
+  Course & {
+    teacher_name: string | null;
+    lessons_count: number;
+    sections_count: number;
+    empty_sections_count: number;
+    missing_duration_count: number;
+  }
+> = [
+  ...demoCourseDetails.map((c) => {
+    const allLessons = c.sections.flatMap((s) => s.lessons);
+    return {
+      ...c,
+      teacher_name: c.teacher?.full_name ?? null,
+      lessons_count: allLessons.length,
+      sections_count: c.sections.length,
+      empty_sections_count: c.sections.filter((s) => s.lessons.length === 0).length,
+      missing_duration_count: allLessons.filter((l) => l.type === "video" && !(l.duration_seconds && l.duration_seconds > 0)).length,
+    };
+  }),
   {
     ...demoCourses[4],
     id: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1",
@@ -107,6 +125,10 @@ const demoAdminCourses: Array<Course & { teacher_name: string | null }> = [
     status: "pending_review",
     published_at: null,
     teacher_name: "سارة علي",
+    lessons_count: 4,
+    sections_count: 2,
+    empty_sections_count: 0,
+    missing_duration_count: 0,
   },
   {
     ...demoCourses[5],
@@ -116,6 +138,10 @@ const demoAdminCourses: Array<Course & { teacher_name: string | null }> = [
     status: "pending_review",
     published_at: null,
     teacher_name: "أحمد محمود",
+    lessons_count: 0,
+    sections_count: 0,
+    empty_sections_count: 0,
+    missing_duration_count: 0,
   },
 ];
 
@@ -596,7 +622,15 @@ export async function getAdminTeachers(): Promise<AdminTeacherRow[]> {
   });
 }
 
-export async function getAdminCourses(): Promise<Array<Course & { teacher_name: string | null }>> {
+export type AdminCourseRow = Course & {
+  teacher_name: string | null;
+  lessons_count: number;
+  sections_count: number;
+  empty_sections_count: number;
+  missing_duration_count: number;
+};
+
+export async function getAdminCourses(): Promise<AdminCourseRow[]> {
   if (!isSupabaseConfigured()) return demoAdminCourses;
   const supabase = await createClient();
   const { data } = await supabase
@@ -604,10 +638,45 @@ export async function getAdminCourses(): Promise<Array<Course & { teacher_name: 
     .select("*, teacher:profiles!courses_teacher_id_fkey(full_name)")
     .order("created_at", { ascending: false });
   const rows = (data ?? []) as unknown as Array<Course & { teacher: { full_name: string } | { full_name: string }[] | null }>;
+  const ids = rows.map((r) => r.id);
+
+  const sectionsByCourse = new Map<string, string[]>();
+  const lessonsByCourse = new Map<string, Array<{ section_id: string; type: string; duration_seconds: number | null }>>();
+
+  if (ids.length > 0) {
+    const [{ data: secs }, { data: less }] = await Promise.all([
+      supabase.from("sections").select("id, course_id").in("course_id", ids),
+      supabase.from("lessons").select("course_id, section_id, type, duration_seconds").in("course_id", ids),
+    ]);
+    for (const s of (secs ?? []) as Array<{ id: string; course_id: string }>) {
+      const list = sectionsByCourse.get(s.course_id) ?? [];
+      list.push(s.id);
+      sectionsByCourse.set(s.course_id, list);
+    }
+    for (const l of (less ?? []) as Array<{ course_id: string; section_id: string; type: string; duration_seconds: number | null }>) {
+      const list = lessonsByCourse.get(l.course_id) ?? [];
+      list.push({ section_id: l.section_id, type: l.type, duration_seconds: l.duration_seconds });
+      lessonsByCourse.set(l.course_id, list);
+    }
+  }
+
   return rows.map((row) => {
     const t = Array.isArray(row.teacher) ? row.teacher[0] : row.teacher;
     const { teacher: _teacher, ...rest } = row;
-    return { ...rest, teacher_name: t?.full_name ?? null };
+    const secIds = sectionsByCourse.get(row.id) ?? [];
+    const lessList = lessonsByCourse.get(row.id) ?? [];
+    const populatedSecs = new Set(lessList.map((l) => l.section_id));
+    const emptySections = secIds.filter((sid) => !populatedSecs.has(sid)).length;
+    const missingDuration = lessList.filter((l) => l.type === "video" && !(l.duration_seconds && l.duration_seconds > 0)).length;
+
+    return {
+      ...rest,
+      teacher_name: t?.full_name ?? null,
+      lessons_count: lessList.length,
+      sections_count: secIds.length,
+      empty_sections_count: emptySections,
+      missing_duration_count: missingDuration,
+    };
   });
 }
 

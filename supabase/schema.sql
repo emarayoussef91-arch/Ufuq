@@ -189,6 +189,7 @@ create table public.orders (
   payment_reference text,          -- رقم محفظة / رقم عملية إنستاباي ...
   receipt_url       text,          -- صورة الإيصال في Storage
   notes             text,
+  rejection_reason  text,
   reviewed_by       uuid references public.profiles(id) on delete set null,
   reviewed_at       timestamptz,
   created_at        timestamptz not null default now(),
@@ -509,6 +510,10 @@ begin
     raise exception 'Course is not available';
   end if;
 
+  if not exists (select 1 from public.lessons where course_id = p_course_id) then
+    raise exception 'Course has no lessons yet';
+  end if;
+
   if exists (select 1 from public.enrollments where student_id = v_uid and course_id = p_course_id) then
     raise exception 'You already own this course';
   end if;
@@ -541,7 +546,8 @@ grant execute on function public.create_order(uuid, public.payment_method, text,
 -- 16.2 Admin confirms or rejects a pending order
 create or replace function public.admin_review_order(
   p_order_id uuid,
-  p_decision public.order_status
+  p_decision public.order_status,
+  p_reason   text default null
 )
 returns public.orders
 language plpgsql
@@ -560,6 +566,7 @@ begin
 
   update public.orders
      set status = p_decision,
+         rejection_reason = case when p_decision = 'rejected' then nullif(trim(p_reason), '') else null end,
          reviewed_by = auth.uid(),
          reviewed_at = now()
    where id = p_order_id and status = 'pending'
@@ -572,8 +579,8 @@ begin
 end;
 $$;
 
-revoke all on function public.admin_review_order(uuid, public.order_status) from public;
-grant execute on function public.admin_review_order(uuid, public.order_status) to authenticated;
+revoke all on function public.admin_review_order(uuid, public.order_status, text) from public;
+grant execute on function public.admin_review_order(uuid, public.order_status, text) to authenticated;
 
 -- 16.3 Teacher submits a course for review
 create or replace function public.submit_course_for_review(p_course_id uuid)
@@ -587,6 +594,10 @@ declare
 begin
   if not public.owns_course(p_course_id) then
     raise exception 'You do not own this course';
+  end if;
+
+  if not exists (select 1 from public.lessons where course_id = p_course_id) then
+    raise exception 'Course must have at least one lesson before submission';
   end if;
 
   update public.courses
@@ -609,8 +620,10 @@ grant execute on function public.submit_course_for_review(uuid) to authenticated
 -- ------------------------------------------------------------
 
 -- 17.1 Lesson outline: safe metadata only (NO video/pdf URLs) for visitors
-create or replace view public.lesson_outline
-with (security_invoker = true) as
+-- Uses default security definer semantics (NOT security_invoker) so visitors
+-- can see safe lesson titles/durations on published courses while protected
+-- content stays locked down by lessons RLS policies.
+create or replace view public.lesson_outline as
 select
   l.id,
   l.course_id,

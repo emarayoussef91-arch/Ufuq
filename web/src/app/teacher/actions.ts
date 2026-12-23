@@ -124,8 +124,23 @@ async function checkOwnCourse(courseId: string) {
 export async function submitCourseAction(formData: FormData): Promise<void> {
   const courseId = String(formData.get("courseId") ?? "");
   const { supabase } = await checkOwnCourse(courseId);
+
+  const { count: lessonCount } = await supabase
+    .from("lessons")
+    .select("id", { count: "exact", head: true })
+    .eq("course_id", courseId);
+  if ((lessonCount ?? 0) <= 0) {
+    fail(courseId, "لا يمكن إرسال الكورس للمراجعة بدون أي دروس. أضف درسًا واحدًا على الأقل ثم أعد المحاولة.");
+  }
+
   const { error } = await supabase.rpc("submit_course_for_review", { p_course_id: courseId });
-  if (error) fail(courseId, "تعذر إرسال الكورس للمراجعة — تأكد إنه مسودة أو مرفوض.");
+  if (error) {
+    const msg = (error.message ?? "").toLowerCase();
+    if (msg.includes("at least one lesson")) {
+      fail(courseId, "لا يمكن إرسال الكورس للمراجعة بدون أي دروس. أضف درسًا واحدًا على الأقل ثم أعد المحاولة.");
+    }
+    fail(courseId, "تعذر إرسال الكورس للمراجعة — تأكد إنه مسودة أو مرفوض.");
+  }
   revalidatePath(`/teacher/courses/${courseId}`);
   revalidatePath("/teacher");
   back(courseId, "تم إرسال الكورس للمراجعة ✅");
@@ -410,7 +425,7 @@ export async function addQuestionAction(formData: FormData): Promise<void> {
 
   if (!questionText) quizFail(quizId, "اكتب نص السؤال");
 
-  let options: string[] = [];
+  const options: string[] = [];
   let correct = 0;
 
   if (questionType === "mcq") {

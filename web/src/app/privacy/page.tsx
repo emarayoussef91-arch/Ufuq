@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { SITE_NAME } from "@/lib/site-url";
+
+export const metadata: Metadata = {
+  title: `سياسة الخصوصية | ${SITE_NAME}`,
+  description: "تعرّف على كيفية جمع وحماية البيانات الشخصية على منصة أُفُق التعليمية.",
+  alternates: { canonical: "/privacy" },
+};
 
 export default function PrivacyPage() {
   return (

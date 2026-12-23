@@ -1,9 +1,36 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import Link from "next/link";
 import CourseCard from "@/components/CourseCard";
+import CategoryIcon from "@/components/CategoryIcon";
 import { getCategories, getPublishedCourses } from "@/lib/queries";
+import { formatCoursesCount } from "@/lib/format";
+import { SITE_NAME } from "@/lib/site-url";
 
 type SearchParams = Promise<{ q?: string; category?: string }>;
+
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  const { category = "", q = "" } = await searchParams;
+  const categories = category ? await getCategories() : [];
+  const activeCat = categories.find((c) => c.slug === category);
+
+  const title = activeCat
+    ? `كورسات ${activeCat.name} | ${SITE_NAME}`
+    : q.trim()
+      ? `نتائج البحث: ${q.trim()} | ${SITE_NAME}`
+      : `كل الكورسات | ${SITE_NAME}`;
+
+  const description = activeCat
+    ? `تصفّح كورسات ${activeCat.name} المتاحة على منصة أُفُق من أفضل المدرسين المعتمدين.`
+    : "تصفّح جميع الكورسات المنشورة على منصة أُفُق وابحث حسب المادة أو اسم الكورس.";
+
+  return {
+    title,
+    description,
+    alternates: { canonical: activeCat ? `/courses?category=${encodeURIComponent(activeCat.slug)}` : "/courses" },
+    robots: q.trim() ? { index: false, follow: true } : undefined,
+  };
+}
 
 export default async function CoursesPage({ searchParams }: { searchParams: SearchParams }) {
   await connection();
@@ -13,35 +40,45 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
     getPublishedCourses({ q, categorySlug: category || undefined }),
   ]);
 
+  const activeCategory = categories.find((c) => c.slug === category);
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
       <div className="mb-8">
-        <h1 className="text-3xl font-black text-slate-900">كل الكورسات</h1>
-        <p className="mt-2 text-sm text-slate-500">
-          {filtered.length.toLocaleString("ar-EG")} كورس متاح — اختار اللي يناسبك وابدأ التعلم
+        <h1 className="text-3xl font-black text-slate-900">
+          {activeCategory ? `كورسات ${activeCategory.name}` : "كل الكورسات"}
+        </h1>
+        <p className="mt-2 text-sm text-slate-600">
+          {formatCoursesCount(filtered.length, "لا توجد كورسات مطابقة حاليًا")}
+          {filtered.length > 0 ? " — اختار اللي يناسبك وابدأ التعلم" : ""}
         </p>
       </div>
 
       <div className="mb-8 flex flex-col gap-4">
-        <form action="/courses" className="flex max-w-xl items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2">
+        <form action="/courses" role="search" aria-label="البحث في الكورسات" className="flex max-w-xl items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2">
           {category && <input type="hidden" name="category" value={category} />}
+          <label htmlFor="courses-search" className="sr-only">
+            ابحث بالاسم أو الوصف
+          </label>
           <input
+            id="courses-search"
             name="q"
             type="search"
             defaultValue={q}
             placeholder="ابحث بالاسم أو الوصف..."
-            className="w-full bg-transparent px-3 py-2 text-sm text-slate-800 outline-none placeholder:text-slate-400"
+            className="min-w-0 w-full bg-transparent px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-500"
           />
-          <button type="submit" className="shrink-0 rounded-xl bg-brand px-5 py-2 text-sm font-bold text-white transition hover:bg-brand-dark">
+          <button type="submit" className="min-h-[40px] shrink-0 rounded-xl bg-brand px-5 py-2 text-sm font-bold text-white transition hover:bg-brand-dark">
             بحث
           </button>
         </form>
 
-        <div className="flex flex-wrap gap-2">
+        <nav aria-label="تصفية حسب المادة" className="flex flex-wrap gap-2">
           <Link
             href={`/courses${q ? `?q=${encodeURIComponent(q)}` : ""}`}
-            className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
-              !category ? "bg-brand text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-brand hover:text-brand"
+            aria-current={!category ? "page" : undefined}
+            className={`inline-flex min-h-[40px] items-center rounded-full px-4 py-1.5 text-sm font-bold transition ${
+              !category ? "bg-brand text-white" : "border border-slate-200 bg-white text-slate-700 hover:border-brand hover:text-brand"
             }`}
           >
             الكل
@@ -50,28 +87,31 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             const params = new URLSearchParams();
             params.set("category", cat.slug);
             if (q) params.set("q", q);
+            const isActive = category === cat.slug;
             return (
               <Link
                 key={cat.id}
                 href={`/courses?${params.toString()}`}
-                className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
-                  category === cat.slug
+                aria-current={isActive ? "page" : undefined}
+                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold transition ${
+                  isActive
                     ? "bg-brand text-white"
-                    : "border border-slate-200 bg-white text-slate-600 hover:border-brand hover:text-brand"
+                    : "border border-slate-200 bg-white text-slate-700 hover:border-brand hover:text-brand"
                 }`}
               >
-                {cat.icon} {cat.name}
+                <CategoryIcon icon={cat.icon} slug={cat.slug} className="h-4 w-4" />
+                <span>{cat.name}</span>
               </Link>
             );
           })}
-        </div>
+        </nav>
       </div>
 
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <div className="text-4xl">🔍</div>
+          <div aria-hidden="true" className="text-4xl">🔍</div>
           <h2 className="mt-3 text-lg font-extrabold text-slate-900">مفيش كورسات مطابقة</h2>
-          <p className="mt-1 text-sm text-slate-500">جرّب كلمة بحث تانية أو اختار تصنيف مختلف</p>
+          <p className="mt-1 text-sm text-slate-600">جرّب كلمة بحث تانية أو اختار تصنيف مختلف</p>
           <Link href="/courses" className="mt-5 inline-block rounded-xl bg-brand px-6 py-2.5 text-sm font-bold text-white hover:bg-brand-dark">
             عرض كل الكورسات
           </Link>

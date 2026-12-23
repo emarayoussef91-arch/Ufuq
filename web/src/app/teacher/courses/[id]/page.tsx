@@ -4,7 +4,15 @@ import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getCategories } from "@/lib/queries";
 import { getTeacherCourseForEdit, getTeacherQuizzes } from "@/lib/dashboard-queries";
-import { courseStatusLabels, formatDuration, formatPrice, lessonTypeLabels } from "@/lib/format";
+import {
+  courseStatusLabels,
+  formatDuration,
+  formatLessonsCount,
+  formatPrice,
+  formatSectionsCount,
+  getCourseQualityIssues,
+  lessonTypeLabels,
+} from "@/lib/format";
 import CourseForm from "../new/CourseForm";
 import {
   addLessonAction,
@@ -39,6 +47,14 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
   const st = courseStatusLabels[course.status] ?? courseStatusLabels.draft;
   const canEditContent = course.status === "draft" || course.status === "rejected";
   const canSubmit = course.status === "draft" || course.status === "rejected";
+  const qualityIssues = getCourseQualityIssues({
+    description: course.description,
+    thumbnail_url: course.thumbnail_url,
+    price: Number(course.price),
+    sections,
+    teacherName: session.profile.full_name,
+  });
+  const hasBlocker = qualityIssues.some((i) => i.severity === "blocker");
 
   return (
     <div className="space-y-6">
@@ -55,8 +71,8 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
             <h2 className="text-xl font-black text-slate-900">{course.title}</h2>
             <span className={`rounded-lg px-2.5 py-1 text-xs font-extrabold ${st.cls}`}>{st.label}</span>
           </div>
-          <p className="mt-1 text-xs font-semibold text-slate-400">
-            {formatPrice(Number(course.price))} • {sections.length} أقسام • {sections.reduce((n, s) => n + s.lessons.length, 0)} درس
+          <p className="mt-1 text-xs font-semibold text-slate-600">
+            {formatPrice(Number(course.price))} • {formatSectionsCount(sections.length)} • {formatLessonsCount(allLessons.length)}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -69,7 +85,12 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
           {canSubmit && (
             <form action={submitCourseAction}>
               <input type="hidden" name="courseId" value={course.id} />
-              <button type="submit" className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-white hover:bg-amber-600">
+              <button
+                type="submit"
+                disabled={hasBlocker}
+                title={hasBlocker ? "أضف درسًا واحدًا على الأقل قبل الإرسال للمراجعة" : undefined}
+                className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
                 إرسال للمراجعة
               </button>
             </form>
@@ -99,6 +120,20 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
           الكورس قيد المراجعة من الإدارة — هيظهر للطلبة أول ما يتم اعتماده.
         </p>
+      )}
+
+      {qualityIssues.length > 0 && canEditContent && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <h3 className="text-sm font-extrabold text-amber-950">مراجعة جاهزية الكورس قبل النشر</h3>
+          <ul className="mt-2 space-y-1.5 text-xs font-semibold text-amber-900">
+            {qualityIssues.map((issue) => (
+              <li key={issue.code} className="flex items-start gap-2">
+                <span aria-hidden="true">{issue.severity === "blocker" ? "⛔" : "⚠️"}</span>
+                <span>{issue.message}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       <CourseForm categories={categories.map((c) => ({ id: c.id, name: c.name }))} course={course} />
@@ -227,7 +262,7 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
             <input type="hidden" name="courseId" value={course.id} />
             <div className="min-w-[220px] flex-1">
               <label className="mb-1 block text-xs font-bold text-slate-600">عنوان القسم الجديد *</label>
-              <input name="title" required placeholder="مثال: التفاضل" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand" />
+              <input name="title" required placeholder="مثال: الوحدة الأولى — المقدمة" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand" />
             </div>
             <button type="submit" className="rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-slate-700">
               + إضافة القسم
