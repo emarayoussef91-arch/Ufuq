@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>أُفُق — مقترح العمل (Business Proposal)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --brand:#4f46e5; --brand-dark:#312e81; --accent:#f59e0b; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --soft:#f8fafc;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:#eef2f7;line-height:1.9;font-size:15px}
+  .page{max-width:900px;margin:0 auto;background:#fff;padding:52px 60px;box-shadow:0 10px 40px rgba(15,23,42,.08)}
+  @media (max-width:720px){.page{padding:26px 20px}}
+  @media print{
+    body{background:#fff}
+    .page{box-shadow:none;max-width:none;padding:0}
+    .no-print{display:none!important}
+    h1,h2,h3{break-after:avoid}
+    table{break-inside:auto}
+    @page{size:A4;margin:16mm 14mm}
+  }
+  .cover{
+    min-height:calc(100vh - 104px);display:flex;flex-direction:column;justify-content:space-between;
+    background:radial-gradient(60% 80% at 85% 10%, rgba(245,158,11,.28), transparent 60%),
+               radial-gradient(55% 75% at 10% 90%, rgba(129,140,248,.35), transparent 60%),
+               linear-gradient(135deg,#1e1b4b 0%,#312e81 45%,#4338ca 100%);
+    color:#fff;border-radius:24px;padding:56px 52px;margin-bottom:36px;position:relative;overflow:hidden;
+  }
+  @media print{.cover{min-height:245mm;border-radius:0;margin-bottom:0;break-after:page}}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo-mark{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#818cf8,#4f46e5);display:grid;place-items:center;font-size:24px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .logo-name{font-size:26px;font-weight:900;line-height:1}
+  .logo-sub{font-size:11px;color:#c7d2fe;font-weight:600;letter-spacing:.5px}
+  .cover .tag{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 16px;font-size:12px;font-weight:700;color:#e0e7ff}
+  .cover h1{font-size:44px;line-height:1.35;margin:22px 0 12px;font-weight:900}
+  .cover h1 span{color:#fcd34d}
+  .cover p.lead{font-size:17px;color:#c7d2fe;max-width:560px;line-height:2}
+  .cover-meta{display:flex;flex-wrap:wrap;gap:28px;border-top:1px solid rgba(255,255,255,.15);padding-top:22px;font-size:13px}
+  .cover-meta b{display:block;color:#fff;font-size:14px}
+  .cover-meta span{color:#a5b4fc}
+  .cover .bigword{position:absolute;left:-10px;bottom:-70px;font-size:230px;font-weight:900;color:rgba(255,255,255,.05);line-height:1;pointer-events:none}
+  h2.sec{font-size:24px;font-weight:900;margin:44px 0 6px;padding-right:16px;border-right:6px solid var(--brand);line-height:1.5}
+  h2.sec small{display:block;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.3px;direction:ltr;text-align:right}
+  h3{font-size:17px;font-weight:800;margin:24px 0 8px;color:#1e1b4b}
+  p{margin:8px 0}
+  .muted{color:var(--muted)}
+  .lead-p{font-size:16px;color:#334155}
+  ul,ol{margin:8px 0;padding-right:22px}
+  li{margin:5px 0}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:720px){.g2,.g3{grid-template-columns:1fr}}
+  .card{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:#fff}
+  .card.soft{background:var(--soft)}
+  .card h4{margin:0 0 6px;font-size:15px;font-weight:800}
+  .card p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.9}
+  .card .ico{font-size:24px;margin-bottom:6px;display:block}
+  table{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:13.5px}
+  th{background:#eef2ff;color:#312e81;font-weight:800;padding:10px 12px;text-align:right;border:1px solid #dbe2f0}
+  td{padding:9px 12px;border:1px solid var(--line);vertical-align:top}
+  tr:nth-child(even) td{background:#fafbff}
+  .highlight{background:linear-gradient(135deg,#eef2ff,#faf5ff);border:1px solid #ddd6fe;border-radius:18px;padding:22px 24px}
+  .steps{counter-reset:step}
+  .step{position:relative;padding:12px 54px 12px 0;border-bottom:1px dashed var(--line)}
+  .step:last-child{border-bottom:none}
+  .step::before{counter-increment:step;content:counter(step);position:absolute;right:0;top:12px;width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff;font-weight:900;display:grid;place-items:center;font-size:15px}
+  .step b{display:block;font-size:15px;font-weight:800}
+  .step span{font-size:13.5px;color:var(--muted)}
+  .pill{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;margin:2px}
+  .footer-note{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:#94a3b8;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .toc{border:1px solid var(--line);border-radius:18px;padding:22px 26px;background:var(--soft)}
+  .toc ol{columns:2;column-gap:36px;padding-right:20px;margin:8px 0 0}
+  @media (max-width:720px){.toc ol{columns:1}}
+  .toc a{color:#334155;text-decoration:none;font-weight:600}
+  .toc a:hover{color:var(--brand)}
+  .print-btn{position:fixed;left:18px;bottom:18px;background:var(--brand);color:#fff;border:none;border-radius:14px;padding:12px 20px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 12px 30px rgba(79,70,229,.35)}
+  .print-btn:hover{background:var(--brand-dark)}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+  @media (max-width:720px){.split{grid-template-columns:1fr}}
+  .split .half{border-radius:18px;padding:22px 24px;text-align:center;border:1px solid #ddd6fe;background:linear-gradient(135deg,#eef2ff,#f5f3ff)}
+  .split .half.amber{border-color:#fde68a;background:linear-gradient(135deg,#fffbeb,#fef3c7)}
+  .split .half b{display:block;font-size:46px;font-weight:900;line-height:1.2;color:var(--brand)}
+  .split .half.amber b{color:#b45309}
+  .split .half span{display:block;font-size:14px;font-weight:800;color:#334155;margin-top:4px}
+  .split .half small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:14px 0}
+  .flow .node{flex:1 1 170px;border:1px solid #ddd6fe;background:#faf5ff;border-radius:14px;padding:14px 16px}
+  .flow .node b{display:block;font-size:14px;color:var(--brand-dark)}
+  .flow .node span{font-size:12.5px;color:var(--muted);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ================= COVER ================= -->
+  <div class="cover">
+    <div class="logo">
+      <div class="logo-mark">أ</div>
+      <div>
+        <div class="logo-name">أُفُق</div>
+        <div class="logo-sub">UFUQ — EDU MARKETPLACE</div>
+      </div>
+    </div>
+
+    <div>
+      <span class="tag">مقترح عمل · Business Proposal</span>
+      <h1>منصة تعليمية وسيطة<br/>بتربط <span>المدرسين</span> بالطلبة</h1>
+      <p class="lead">
+        المدرس يرفع كورسه، الطالب يتعلم من أفضل المدرسين، وأُفُق تدير المنصة والمدفوعات والجودة وتاخد نسبة من كل عملية بيع.
+      </p>
+    </div>
+
+    <div class="cover-meta">
+      <div><span>الجهة</span><b>أُفُق (Ufuq)</b></div>
+      <div><span>المجال</span><b>EdTech · Marketplace</b></div>
+      <div><span>السوق</span><b>مصر والشرق الأوسط</b></div>
+    </div>
+    <div class="bigword">أُفُق</div>
+  </div>
+
+  <button class="print-btn no-print" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+  <!-- ================= TOC ================= -->
+  <div class="toc">
+    <b>محتويات المقترح</b>
+    <ol>
+      <li><a href="#s1">فكرة المشروع</a></li>
+      <li><a href="#s2">الأدوار في المنصة</a></li>
+      <li><a href="#s3">إزاي المنصة بتشتغل؟</a></li>
+      <li><a href="#s4">نموذج العمل والنسبة</a></li>
+      <li><a href="#s5">مكونات المنصة</a></li>
+      <li><a href="#s6">ما تم تنفيذه</a></li>
+      <li><a href="#s7">التوسع المستقبلي</a></li>
+      <li><a href="#s8">الخاتمة والتواصل</a></li>
+    </ol>
+  </div>
+
+  <!-- ================= 1. IDEA ================= -->
+  <h2 class="sec" id="s1">1) فكرة المشروع <small>The Idea</small></h2>
+  <p class="lead-p">
+    <b>أُفُق</b> منصة تعليمية إلكترونية بنموذج السوق الوسيط (Marketplace): المدرس صاحب الخبرة يرفع كورسه بنفسه على المنصة، والطالب يشتري ويتعلم في أي وقت، وأُفُق بتوفر البنية التقنية والتحصيل والمراجعة والتنظيم — مقابل نسبة من كل عملية بيع.
+  </p>
+
+  <h3>المشكلة اللي المنصة بتحلها</h3>
+  <div class="grid g3">
+    <div class="card soft">
+      <span class="ico">🎓</span>
+      <h4>الطالب</h4>
+      <p>محتوى مجاني متشتت ومش منظم، ومفيش متابعة، والدروس الخصوصية مكلفة ومربوطة بوقت ومكان.</p>
+    </div>
+    <div class="card soft">
+      <span class="ico">👨‍🏫</span>
+      <h4>المدرس</h4>
+      <p>مش عنده أدوات سهلة يبيع بيه كورسه أونلاين، وتحصيل الفلوس صعب، ورفع الفيديوهات وتنظيم المحتوى عبء تقني عليه.</p>
+    </div>
+    <div class="card soft">
+      <span class="ico">🏢</span>
+      <h4>المنظومة</h4>
+      <p>مفيش منصة وسيطة بتحقق التوازن: تحمي حق المدرس، تطمّن الطالب، وتدير العمولة والتحويلات بشكل واضح وشفاف.</p>
+    </div>
+  </div>
+
+  <h3>الحل</h3>
+  <p>
+    أُفُق هي الوسيط بين المدرس والطالب: المدرس بيركّز في المحتوى بس، وأُفُق بتتكفّل بكل الباقي — الصفحة، الدفع، المراجعة، تنظيم الدروس، والتحويلات.
+  </p>
+
+  <!-- ================= 2. ROLES ================= -->
+  <h2 class="sec" id="s2">2) الأدوار في المنصة <small>Roles</small></h2>
+  <div class="grid g3">
+    <div class="card">
+      <span class="ico">🧑‍🏫</span>
+      <h4>المدرس</h4>
+      <p>يسجّل حساب مدرس، يرفع كورساته (فيديو / PDF / نص)، يحدد السعر، ويتابع مبيعاته وأرباحه.</p>
+    </div>
+    <div class="card">
+      <span class="ico">🎯</span>
+      <h4>الطالب</h4>
+      <p>يتصفح ويبحث عن الكورسات، يشتري بطرق دفع محلية، ويشاهد دروسه على أي جهاز.</p>
+    </div>
+    <div class="card">
+      <span class="ico">🛡️</span>
+      <h4>إدارة المنصة</h4>
+      <p>تراجع طلبات المدرسين والكورسات، تأكد المدفوعات، وتدير النسب والمستحقات والكوبونات والتقارير.</p>
+    </div>
+  </div>
+
+  <!-- ================= 3. HOW IT WORKS ================= -->
+  <h2 class="sec" id="s3">3) إزاي المنصة بتشتغل؟ <small>How It Works</small></h2>
+
+  <h3>أ) المدرس</h3>
+  <div class="steps">
+    <div class="step"><b>يسجّل حساب مدرس ويقدّم بياناته</b><span>الاسم، المجال، الخبرة، وبيانات استلام الأرباح.</span></div>
+    <div class="step"><b>الإدارة تراجع طلبه</b><span>الموافقة على الحساب قبل ما يقدر يبدأ على المنصة.</span></div>
+    <div class="step"><b>ينشئ كورسه</b><span>يضيف أقسام ودروس (فيديو/ملف/نص) ويحدد السعر، ثم يرسله للمراجعة.</span></div>
+    <div class="step"><b>الإدارة تراجع الكورس وتنشره</b><span>بعد التأكد من الجودة والملكية، الكورس يظهر للطلبة على المنصة.</span></div>
+  </div>
+
+  <h3>ب) الطالب</h3>
+  <div class="steps">
+    <div class="step"><b>يتصفح ويختار الكورس</b><span>يشوف الوصف ومحتوى الكورس والتقييمات، ويختار المناسب ليه.</span></div>
+    <div class="step"><b>يضغط شراء ويدفع</b><span>يختار طريقة الدفع (فودافون كاش / إنستاباي / تحويل بنكي)، ويرفع صورة الإيصال.</span></div>
+    <div class="step"><b>الإدارة تؤكد الدفع</b><span>تتأكد من الإيصال وتقبل أو ترفض الطلب.</span></div>
+    <div class="step"><b>الكورس يفتح تلقائيًا</b><span>أول ما الدفع يتأكد، الطالب يتسجل في الكورس أوتوماتيك ويشاهد دروسه في أي وقت.</span></div>
+  </div>
+
+  <h3>ج) الإدارة</h3>
+  <div class="steps">
+    <div class="step"><b>مراجعة المدرسين والكورسات</b><span>الموافقة على المدرسين ونشر الكورسات أو رفضها بسبب واضح.</span></div>
+    <div class="step"><b>مراجعة المدفوعات</b><span>تأكيد الإيصالات وتحويل الطلبة المسجلين تلقائيًا للكورسات.</span></div>
+    <div class="step"><b>تسوية مستحقات المدرسين</b><span>احتساب نصيب كل مدرس من الأوردرات المدفوعة، وتحويله، وتسجيل عملية التحويل.</span></div>
+  </div>
+
+  <!-- ================= 4. BUSINESS MODEL ================= -->
+  <h2 class="sec" id="s4">4) نموذج العمل والنسبة <small>Business Model</small></h2>
+  <p class="lead-p">المنصة بتاخد نسبة من كل عملية بيع، والباقي للمدرس:</p>
+
+  <div class="split">
+    <div class="half">
+      <b>20%</b>
+      <span>نسبة المنصة</span>
+      <small>من قيمة كل عملية بيع</small>
+    </div>
+    <div class="half amber">
+      <b>80%</b>
+      <span>نصيب المدرس</span>
+      <small>من قيمة كل عملية بيع</small>
+    </div>
+  </div>
+
+  <p>
+    النسبة بتتحسب على المبلغ بعد خصم الكوبون (لو موجود)، وبتتسجل على الأوردر نفسه وقت الشراء، فمش بتتأثر بأي تغيير مستقبلي.
+  </p>
+
+  <div class="flow">
+    <div class="node"><b>1) الطالب يدفع</b><span>بيدفع سعر الكورس المعلن للمنصة عن طريق وسيلة الدفع المتاحة.</span></div>
+    <div class="node"><b>2) أُفُق تاخد 20%</b><span>نسبة المنصة من قيمة عملية البيع.</span></div>
+    <div class="node"><b>3) المدرس ياخد 80%</b><span>نصيبه بيتضاف لرصيده ويتم تحويله حسب سياسة التحويل.</span></div>
+  </div>
+
+  <p class="muted" style="font-size:13px">* تفاصيل مواعيد التحويل والحد الأدنى للتحويل بتتحدد في اتفاق مكتوب مع كل مدرس.</p>
+
+  <!-- ================= 5. PRODUCT ================= -->
+  <h2 class="sec" id="s5">5) مكونات المنصة <small>Platform Components</small></h2>
+  <table>
+    <thead>
+      <tr><th style="width:24%">المكوّن</th><th>المميزات</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><b>بوابة الطالب</b></td><td>الرئيسية · البحث والتصنيفات · صفحة الكورس (وصف + محتوى + تقييمات) · الدفع ورفع الإيصال · كورساتي · مشاهدة الدروس (فيديو/ملف/نص)</td></tr>
+      <tr><td><b>لوحة المدرس</b></td><td>إدارة الكورسات والأقسام والدروس · السعر · حالة المراجعة وسبب الرفض · المبيعات · الأرباح والرصيد · بيانات التحويل</td></tr>
+      <tr><td><b>لوحة الإدارة</b></td><td>اعتماد المدرسين · مراجعة ونشر الكورسات · تأكيد/رفض الإيصالات · تسوية المستحقات · الكوبونات والتصنيفات · التقارير</td></tr>
+      <tr><td><b>الأمان</b></td><td>روابط الفيديو والملفات مش بتظهر غير للطالب المشترك فقط · صلاحيات صارمة لكل دور · الأسعار والعمولة بتتحسب على السيرفر</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ================= 6. DONE ================= -->
+  <h2 class="sec" id="s6">6) ما تم تنفيذه <small>Current Status</small></h2>
+  <ul>
+    <li><b>قاعدة البيانات:</b> 10 جداول كاملة على Supabase (المستخدمين، المدرسين، التصنيفات، الكورسات، الأقسام، الدروس، الكوبونات، الطلبات، التسجيلات، التحويلات) مع الصلاحيات (RLS) و Triggers حساب النسبة تلقائيًا.</li>
+    <li><b>تسجيل تلقائي في الكورس:</b> أول ما الأدمن يؤكد الدفع، الطالب يتسجل في الكورس أوتوماتيك.</li>
+    <li><b>حماية الدروس:</b> روابط الفيديو والملفات متاحة للطالب المشترك فقط، مع View منفصل لعناوين الدروس للزوار.</li>
+    <li><b>واجهة الموقع (Next.js + Tailwind):</b> الصفحة الرئيسية، الكورسات مع البحث والفلترة، صفحة الكورس، المدرسين، تسجيل الدخول/الحساب، صفحة إتمام الشراء، لوحة "كورساتي".</li>
+    <li><b>الواجهة عربية بالكامل (RTL)</b> ومتجاوبة مع الموبايل والكمبيوتر.</li>
+  </ul>
+
+  <!-- ================= 7. FUTURE ================= -->
+  <h2 class="sec" id="s7">7) التوسع المستقبلي <small>Future Plans</small></h2>
+  <table>
+    <thead><tr><th>الإضافة</th><th>القيمة</th></tr></thead>
+    <tbody>
+      <tr><td>بوابات دفع إلكتروني (Paymob / Fawry)</td><td>تأكيد فوري بدون مراجعة يدوية</td></tr>
+      <tr><td>امتحانات وكويزات وتصحيح تلقائي</td><td>تفاعل أعلى للطالب ومتابعة مستواه</td></tr>
+      <tr><td>بث مباشر وجلسات أسئلة</td><td>تواصل مباشر بين المدرس والطلبة</td></tr>
+      <tr><td>تطبيق موبايل + إشعارات + شهادات إتمام</td><td>تجربة أفضل ووصول لشريحة أوسع</td></tr>
+      <tr><td>باقات اشتراك شهرية</td><td>إيرادات متكررة للمنصة</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ================= 8. CONCLUSION ================= -->
+  <h2 class="sec" id="s8">8) الخاتمة والتواصل <small>Conclusion &amp; Contact</small></h2>
+  <p class="lead-p">
+    أُفُق منصة وسيطة بسيطة وواضحة: المدرس يرفع كورسه، الطالب يشتري ويتعلم، والمنصة تدير العملية وتاخد 20% من كل عملية بيع. جزء كبير من المنصة تم تنفيذه بالفعل، والباقي هو ربط حسابات المستخدمين ولوحات المدرس والإدارة.
+  </p>
+  <div class="highlight">
+    <b>أُفُق — وسّع أُفُق معرفتك.</b><br/>
+    <span class="muted">للتواصل: support@ufuq.com · القاهرة، مصر</span>
+  </div>
+
+  <div class="footer-note">
+    <span>© أُفُق (Ufuq) — جميع الحقوق محفوظة</span>
+    <span>هذا المستند سري ويُستخدم لأغراض العرض والنقاش فقط</span>
+  </div>
+</div>
+</body>
+</html>

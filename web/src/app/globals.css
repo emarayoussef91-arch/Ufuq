@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --brand: #4f46e5;
+  --brand-dark: #3730a3;
+  --accent: #f59e0b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-accent: var(--accent);
+  --font-sans: "Cairo", "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+::selection {
+  background: var(--brand);
+  color: #fff;
+}
+
+.card-hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px -18px rgba(79, 70, 229, 0.35);
+}
+
+.hero-glow {
+  background:
+    radial-gradient(60% 80% at 85% 10%, rgba(245, 158, 11, 0.25), transparent 60%),
+    radial-gradient(55% 75% at 10% 90%, rgba(129, 140, 248, 0.35), transparent 60%),
+    linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4338ca 100%);
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ============================================================
+   الوضع الليلي (Dark Mode)
+   بنبدّل قيم متغيرات الألوان اللي Tailwind بيستخدمها، وكمان
+   بنظبط الخلفيات البيضاء والدرجات الفاتحة عشان التباين يفضل مريح.
+   ============================================================ */
+.dark {
+  color-scheme: dark;
+  --background: #0b1220;
+  --foreground: #e2e8f0;
+  --brand: #818cf8;
+  --brand-dark: #6366f1;
+
+  /* slate: الأبيض والرمادي الفاتح يبقوا خلفيات غامقة، والغامق يبقى فاتح للنصوص */
+  --color-slate-50: #17233a;
+  --color-slate-100: #1c2940;
+  --color-slate-200: #2a3a55;
+  --color-slate-300: #3d4f6d;
+  --color-slate-400: #8fa0b8;
+  --color-slate-500: #a7b6cb;
+  --color-slate-600: #c6d2e2;
+  --color-slate-700: #dde5ef;
+  --color-slate-800: #eef2f8;
+  --color-slate-900: #f8fafc;
+
+  /* الخلفيات الملونة الفاتحة (50) بقت شفافة خفيفة على الخلفية الغامقة */
+  --color-indigo-50: rgba(99, 102, 241, 0.16);
+  --color-violet-50: rgba(139, 92, 246, 0.16);
+  --color-sky-50: rgba(14, 165, 233, 0.14);
+  --color-amber-50: rgba(245, 158, 11, 0.13);
+  --color-emerald-50: rgba(16, 185, 129, 0.13);
+  --color-rose-50: rgba(244, 63, 94, 0.14);
+}
+
+/* الخلفيات البيضاء الأساسية للكروت والهيدر */
+.dark .bg-white {
+  background-color: #0f182b;
+}
+.dark .bg-white\/95 {
+  background-color: rgba(15, 24, 43, 0.95);
+}
+.dark .bg-white\/85 {
+  background-color: rgba(11, 18, 32, 0.86);
+}
+.dark .bg-white\/80 {
+  background-color: rgba(17, 28, 49, 0.82);
+}
+.dark .bg-white\/70 {
+  background-color: rgba(17, 28, 49, 0.72);
+}
+.dark .focus\:bg-white:focus {
+  background-color: #17233a;
+}
+
+/* bg-slate-900 المستخدم كخلفيات غامقة/أزرار — يفضل غامق في الوضع الليلي */
+.dark .bg-slate-900 {
+  background-color: #0a1020;
+  color: #f8fafc;
+}
+.dark .hover\:bg-slate-700:hover {
+  background-color: #1e2a44;
+}
+
+/* درجات 100/200 الملونة */
+.dark .bg-indigo-100,
+.dark .hover\:bg-indigo-100:hover {
+  background-color: rgba(99, 102, 241, 0.26);
+}
+.dark .bg-violet-100 {
+  background-color: rgba(139, 92, 246, 0.26);
+}
+.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.22);
+}
+.dark .bg-emerald-100,
+.dark .hover\:bg-emerald-100:hover {
+  background-color: rgba(16, 185, 129, 0.22);
+}
+.dark .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.24);
+}
+.dark .hover\:file\:bg-indigo-100:hover::file-selector-button {
+  background-color: rgba(99, 102, 241, 0.28);
+}
+
+.dark .border-indigo-100,
+.dark .border-indigo-200 {
+  border-color: rgba(129, 140, 248, 0.32);
+}
+.dark .border-violet-100,
+.dark .border-violet-200 {
+  border-color: rgba(167, 139, 250, 0.32);
+}
+.dark .border-amber-200 {
+  border-color: rgba(251, 191, 36, 0.35);
+}
+.dark .border-emerald-200,
+.dark .border-emerald-300 {
+  border-color: rgba(52, 211, 153, 0.35);
+}
+.dark .border-rose-200,
+.dark .border-rose-300 {
+  border-color: rgba(251, 113, 133, 0.38);
+}
+.dark .border-sky-200 {
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+/* ألوان النصوص على الخلفيات الغامقة */
+.dark .text-brand {
+  color: #a5b4fc;
+}
+.dark .hover\:text-brand:hover {
+  color: #c7d2fe;
+}
+.dark .bg-brand {
+  background-color: #4f46e5;
+}
+.dark .hover\:bg-brand-dark:hover {
+  background-color: #4338ca;
+}
+.dark .text-indigo-700,
+.dark .hover\:text-indigo-700:hover {
+  color: #c7d2fe;
+}
+.dark .text-indigo-900 {
+  color: #e0e7ff;
+}
+.dark .text-violet-700 {
+  color: #ddd6fe;
+}
+.dark .text-violet-800 {
+  color: #ede9fe;
+}
+.dark .text-sky-800 {
+  color: #bae6fd;
+}
+.dark .text-amber-600 {
+  color: #fbbf24;
+}
+.dark .text-amber-700 {
+  color: #fcd34d;
+}
+.dark .text-amber-800 {
+  color: #fde68a;
+}
+.dark .text-amber-900 {
+  color: #fef3c7;
+}
+.dark .text-emerald-600 {
+  color: #34d399;
+}
+.dark .text-emerald-700 {
+  color: #6ee7b7;
+}
+.dark .text-emerald-800 {
+  color: #a7f3d0;
+}
+.dark .text-rose-500 {
+  color: #fb7185;
+}
+.dark .text-rose-600,
+.dark .hover\:text-rose-600:hover {
+  color: #fda4af;
+}
+.dark .text-rose-700 {
+  color: #fecdd3;
+}
+.dark .focus\:ring-indigo-100:focus {
+  --tw-ring-color: rgba(99, 102, 241, 0.35);
+}
+.dark .file\:text-brand::file-selector-button {
+  color: #c7d2fe;
+}

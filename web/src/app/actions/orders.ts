@@ -1,0 +1,111 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getSession } from "@/lib/auth";
+import { adminEmails, emailHtml, getSiteOrigin, sendEmail } from "@/lib/email";
+
+export type SubmitOrderResult = { ok: boolean; error?: string; orderId?: string };
+
+function translateOrderError(raw: string): string {
+  const msg = raw.toLowerCase();
+  if (msg.includes("invalid coupon")) return "كود الكوبون غير صحيح";
+  if (msg.includes("not valid for this course")) return "الكوبون ده مش صالح للكورس ده";
+  if (msg.includes("coupon has expired")) return "انتهت صلاحية الكوبون";
+  if (msg.includes("usage limit")) return "الكوبون ده وصل لحد الاستخدام";
+  if (msg.includes("already own")) return "انت مشترك في الكورس ده بالفعل";
+  if (msg.includes("already have an order")) return "عندك طلب بالفعل على الكورس ده — تابع حالته من «طلباتي»";
+  if (msg.includes("only students")) return "الشراء متاح لحسابات الطلبة فقط";
+  if (msg.includes("not available")) return "الكورس ده مش متاح للشراء حاليًا";
+  if (msg.includes("logged in")) return "لازم تسجّل الدخول الأول";
+  return "تعذر إرسال الطلب، حاول تاني";
+}
+
+export async function submitOrderAction(formData: FormData): Promise<SubmitOrderResult> {
+  const courseId = String(formData.get("courseId") ?? "");
+  const paymentMethod = String(formData.get("paymentMethod") ?? "vodafone_cash");
+  const reference = String(formData.get("reference") ?? "").trim();
+  const coupon = String(formData.get("coupon") ?? "").trim().toUpperCase();
+  const receipt = formData.get("receipt");
+
+  if (!courseId) return { ok: false, error: "الكورس غير محدد" };
+  if (!reference) return { ok: false, error: "اكتب رقم العملية أو آخر أرقام المحفظة اللي حوّلت منها" };
+  if (!(receipt instanceof File) || receipt.size === 0) {
+    return { ok: false, error: "ارفع صورة الإيصال عشان الإدارة تراجعها" };
+  }
+  if (receipt.size > 5 * 1024 * 1024) return { ok: false, error: "حجم الإيصال أكبر من 5 ميجا" };
+
+  const session = await getSession();
+  if (!session) return { ok: false, error: "لازم تسجّل الدخول الأول" };
+  if (session.profile.role !== "student") return { ok: false, error: "الشراء متاح لحسابات الطلبة فقط" };
+
+  // وضع تجريبي: نقبل الطلب من غير قاعدة بيانات
+  if (!isSupabaseConfigured() || session.isDemo) {
+    return { ok: true, orderId: "demo-order" };
+  }
+
+  const supabase = await createClient();
+
+  const safeName = (receipt.name || "receipt").replace(/[^\w.\-]+/g, "_");
+  const path = `${session.userId}/${Date.now()}-${safeName}`;
+
+  const { error: uploadError } = await supabase.storage.from("receipts").upload(path, receipt, {
+    cacheControl: "3600",
+    upsert: false,
+    contentType: receipt.type || "application/octet-stream",
+  });
+  if (uploadError) {
+    return { ok: false, error: "تعذر رفع صورة الإيصال — جرّب تاني أو استخدم صورة أصغر" };
+  }
+
+  const { data, error } = await supabase.rpc("create_order", {
+    p_course_id: courseId,
+    p_payment_method: paymentMethod,
+    p_payment_reference: reference,
+    p_receipt_url: path,
+    p_coupon_code: coupon || null,
+  });
+
+  if (error) return { ok: false, error: translateOrderError(error.message ?? "") };
+
+  const order = Array.isArray(data) ? data[0] : data;
+  revalidatePath("/orders");
+  revalidatePath("/dashboard");
+
+  // إشعارات الإيميل (بتشتغل لو RESEND_API_KEY متظبط)
+  try {
+    const origin = await getSiteOrigin();
+    const { data: courseRow } = await supabase.from("courses").select("title").eq("id", courseId).maybeSingle();
+    const courseTitle = (courseRow?.title as string | undefined) ?? "الكورس";
+    const amount = order && order.amount !== undefined ? Number(order.amount) : null;
+    const amountText = amount !== null && Number.isFinite(amount) ? ` بمبلغ <b>${amount} ج.م</b>` : "";
+
+    await Promise.all([
+      sendEmail({
+        to: session.email,
+        subject: "أُفُق — تم استلام طلبك ✅",
+        html: emailHtml({
+          title: "تم استلام طلبك ✅",
+          body: `وصلنا طلبك لكورس <b>${courseTitle}</b>${amountText}.<br>الإدارة بتراجع الإيصال وهتفعّل الكورس في حسابك أول ما الدفع يتأكد. تقدر تتابع حالة الطلب من صفحة «طلباتي».`,
+          ctaLabel: "متابعة طلباتي",
+          ctaUrl: `${origin}/orders`,
+        }),
+      }),
+      sendEmail({
+        to: adminEmails(),
+        subject: "أُفُق — طلب شراء جديد مستني مراجعة 🧾",
+        html: emailHtml({
+          title: "طلب شراء جديد مستني مراجعة",
+          body: `<b>${session.profile.full_name}</b> أرسل طلب شراء لكورس <b>${courseTitle}</b>${amountText}.<br>راجع الإيصال وأكّد الدفع من لوحة الإدارة.`,
+          ctaLabel: "مراجعة الطلبات",
+          ctaUrl: `${origin}/admin/orders`,
+        }),
+      }),
+    ]);
+  } catch (err) {
+    console.error("order notifications failed:", err);
+  }
+
+  return { ok: true, orderId: order?.id };
+}

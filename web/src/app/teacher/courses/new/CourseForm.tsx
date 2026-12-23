@@ -1,0 +1,178 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { createCourseAction, updateCourseAction, uploadThumbnailAction } from "@/app/teacher/actions";
+import type { Course } from "@/lib/types";
+
+type Category = { id: number; name: string };
+
+type Props = { categories: Category[]; course?: Course };
+
+export default function CourseForm({ categories, course }: Props) {
+  const router = useRouter();
+  const editing = Boolean(course);
+  const [title, setTitle] = useState(course?.title ?? "");
+  const [description, setDescription] = useState(course?.description ?? "");
+  const [price, setPrice] = useState(String(course?.price ?? ""));
+  const [categoryId, setCategoryId] = useState(course?.category_id ? String(course.category_id) : "");
+  const [thumbnailUrl, setThumbnailUrl] = useState(course?.thumbnail_url ?? "");
+  const [thumbFile, setThumbFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setSaved(false);
+    const categoryValue = categoryId;
+
+    startTransition(async () => {
+      let finalThumb = thumbnailUrl.trim();
+      if (thumbFile) {
+        setUploading(true);
+        const ufd = new FormData();
+        ufd.set("file", thumbFile);
+        const up = await uploadThumbnailAction(ufd);
+        setUploading(false);
+        if (!up.ok || !up.url) {
+          setError(up.error ?? "تعذر رفع صورة الكورس");
+          return;
+        }
+        finalThumb = up.url;
+        setThumbnailUrl(up.url);
+        setThumbFile(null);
+      }
+
+      const fd = new FormData();
+      fd.set("title", title);
+      fd.set("description", description);
+      fd.set("price", price || "0");
+      fd.set("categoryId", categoryValue);
+      fd.set("thumbnailUrl", finalThumb);
+      if (course) fd.set("courseId", course.id);
+
+      const res = editing ? await updateCourseAction(fd) : await createCourseAction(fd);
+      if (!res.ok) {
+        setError(res.error ?? "حصل خطأ");
+        return;
+      }
+      if (editing) {
+        setSaved(true);
+        router.refresh();
+      } else if (res.id) {
+        router.push(`/teacher/courses/${res.id}`);
+        router.refresh();
+      }
+    });
+  }
+
+  return (
+    <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-6">
+      <h2 className="text-lg font-black text-slate-900">{editing ? "بيانات الكورس" : "بيانات الكورس الجديد"}</h2>
+      <p className="mt-1 text-xs font-semibold text-slate-400">
+        الكورس بيتحفظ كمسودة الأول — بعد ما تضيف الأقسام والدروس ابعتُه للمراجعة عشان يتنشر.
+      </p>
+
+      <div className="mt-5 space-y-4">
+        <div>
+          <label className="mb-1.5 block text-sm font-bold text-slate-700">عنوان الكورس *</label>
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="مثال: الرياضيات الشاملة — الصف الثالث الثانوي"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-sm font-bold text-slate-700">وصف الكورس</label>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={4}
+            placeholder="اشرح فيه الكورس بيغطي إيه، ولمين مناسب، وإيه اللي الطالب هيستفيده."
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-7 text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+          />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1.5 block text-sm font-bold text-slate-700">السعر (ج.م) *</label>
+            <input
+              type="number"
+              min={0}
+              step="1"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              placeholder="0"
+              dir="ltr"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-sm font-bold text-slate-700">المواد / التصنيف</label>
+            <select
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+            >
+              <option value="">بدون تصنيف</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-sm font-bold text-slate-700">صورة الكورس (اختياري)</label>
+          <div className="flex flex-wrap items-start gap-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4">
+            {thumbnailUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={thumbnailUrl} alt="صورة الكورس" className="h-24 w-40 shrink-0 rounded-xl border border-slate-200 bg-white object-cover" />
+            )}
+            <div className="min-w-[220px] flex-1 space-y-2.5">
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={(e) => {
+                  const f = e.target.files?.[0] ?? null;
+                  setThumbFile(f);
+                  if (f) setThumbnailUrl(URL.createObjectURL(f));
+                }}
+                className="block w-full cursor-pointer rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-500 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-indigo-50 file:px-4 file:py-3 file:text-xs file:font-extrabold file:text-brand hover:file:bg-indigo-100"
+              />
+              <p className="text-[11px] font-semibold text-slate-400">JPG / PNG / WebP — أقصى حجم 3 ميجا. الصورة هتترفع لما تضغط حفظ.</p>
+              <input
+                value={thumbnailUrl.startsWith("blob:") ? "" : thumbnailUrl}
+                onChange={(e) => {
+                  setThumbFile(null);
+                  setThumbnailUrl(e.target.value);
+                }}
+                placeholder="أو الصق رابط صورة https://..."
+                dir="ltr"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 outline-none focus:border-brand"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {error && <p className="mt-4 rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-600">{error}</p>}
+      {saved && <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700">تم حفظ التعديلات ✅</p>}
+
+      <button
+        type="submit"
+        disabled={pending || uploading}
+        className="mt-5 rounded-xl bg-brand px-6 py-3 text-sm font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+      >
+        {uploading ? "جاري رفع الصورة..." : pending ? "جاري الحفظ..." : editing ? "حفظ التعديلات" : "إنشاء الكورس والمتابعة"}
+      </button>
+    </form>
+  );
+}

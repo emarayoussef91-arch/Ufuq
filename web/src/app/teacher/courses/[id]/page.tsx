@@ -1,0 +1,379 @@
+import { connection } from "next/server";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
+import { getCategories } from "@/lib/queries";
+import { getTeacherCourseForEdit, getTeacherQuizzes } from "@/lib/dashboard-queries";
+import { courseStatusLabels, formatDuration, formatPrice, lessonTypeLabels } from "@/lib/format";
+import CourseForm from "../new/CourseForm";
+import {
+  addLessonAction,
+  addSectionAction,
+  createQuizAction,
+  deleteCourseAction,
+  deleteLessonAction,
+  deleteQuizAction,
+  deleteSectionAction,
+  submitCourseAction,
+} from "@/app/teacher/actions";
+
+type Params = Promise<{ id: string }>;
+type Search = Promise<{ msg?: string; err?: string }>;
+
+export default async function TeacherCoursePage({ params, searchParams }: { params: Params; searchParams: Search }) {
+  await connection();
+  const { id } = await params;
+  const { msg, err } = await searchParams;
+  const session = await getSession();
+  if (!session) redirect("/login");
+
+  const [data, categories, quizzes] = await Promise.all([
+    getTeacherCourseForEdit(id, session.userId),
+    getCategories(),
+    getTeacherQuizzes(id),
+  ]);
+  if (!data) notFound();
+
+  const { course, sections } = data;
+  const allLessons = sections.flatMap((s) => s.lessons);
+  const st = courseStatusLabels[course.status] ?? courseStatusLabels.draft;
+  const canEditContent = course.status === "draft" || course.status === "rejected";
+  const canSubmit = course.status === "draft" || course.status === "rejected";
+
+  return (
+    <div className="space-y-6">
+      <Link href="/teacher" className="text-xs font-bold text-slate-400 hover:text-brand">
+        ← رجوع لكورساتي
+      </Link>
+
+      {msg && <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{msg}</p>}
+      {err && <p className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-600">{err}</p>}
+
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-xl font-black text-slate-900">{course.title}</h2>
+            <span className={`rounded-lg px-2.5 py-1 text-xs font-extrabold ${st.cls}`}>{st.label}</span>
+          </div>
+          <p className="mt-1 text-xs font-semibold text-slate-400">
+            {formatPrice(Number(course.price))} • {sections.length} أقسام • {sections.reduce((n, s) => n + s.lessons.length, 0)} درس
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/teacher/courses/${course.id}/students`}
+            className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-extrabold text-brand hover:bg-indigo-100"
+          >
+            👥 متابعة الطلبة
+          </Link>
+          {canSubmit && (
+            <form action={submitCourseAction}>
+              <input type="hidden" name="courseId" value={course.id} />
+              <button type="submit" className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-white hover:bg-amber-600">
+                إرسال للمراجعة
+              </button>
+            </form>
+          )}
+          {canEditContent && (
+            <form action={deleteCourseAction}>
+              <input type="hidden" name="courseId" value={course.id} />
+              <button type="submit" className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50">
+                حذف الكورس
+              </button>
+            </form>
+          )}
+          {course.status === "published" && (
+            <Link href={`/courses/${course.slug}`} className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-extrabold text-emerald-700 hover:bg-emerald-100">
+              عرض الصفحة العامة ←
+            </Link>
+          )}
+        </div>
+      </div>
+
+      {course.status === "rejected" && course.rejection_reason && (
+        <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+          سبب الرفض: {course.rejection_reason} — عدّل المطلوب وابعت الكورس للمراجعة تاني.
+        </p>
+      )}
+      {course.status === "pending_review" && (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+          الكورس قيد المراجعة من الإدارة — هيظهر للطلبة أول ما يتم اعتماده.
+        </p>
+      )}
+
+      <CourseForm categories={categories.map((c) => ({ id: c.id, name: c.name }))} course={course} />
+
+      {/* Sections & lessons */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-black text-slate-900">الأقسام والدروس</h2>
+            <p className="mt-1 text-xs font-semibold text-slate-400">نظّم الكورس لأقسام، وضيف جوه كل قسم دروس (فيديو / PDF / نص).</p>
+          </div>
+        </div>
+
+        {sections.length === 0 && (
+          <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">لسه مفيش أقسام — ابدأ بإضافة أول قسم.</p>
+        )}
+
+        <div className="mt-5 space-y-4">
+          {sections.map((sec, si) => (
+            <div key={sec.id} className="overflow-hidden rounded-2xl border border-slate-200">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-3">
+                <h3 className="text-sm font-extrabold text-slate-900">
+                  <span className="ml-1 text-brand">{String(si + 1).padStart(2, "0")}</span> {sec.title}
+                </h3>
+                {canEditContent && (
+                  <form action={deleteSectionAction}>
+                    <input type="hidden" name="courseId" value={course.id} />
+                    <input type="hidden" name="sectionId" value={sec.id} />
+                    <button type="submit" className="text-xs font-bold text-rose-500 hover:underline">
+                      حذف القسم
+                    </button>
+                  </form>
+                )}
+              </div>
+
+              {sec.lessons.length > 0 && (
+                <ul className="divide-y divide-slate-100">
+                  {sec.lessons.map((l) => (
+                    <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span>{l.type === "video" ? "▶️" : l.type === "pdf" ? "📄" : "📝"}</span>
+                        <span className="truncate font-semibold text-slate-700">{l.title}</span>
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">{lessonTypeLabels[l.type]}</span>
+                        {l.is_free_preview && (
+                          <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-600">معاينة مجانية</span>
+                        )}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-3">
+                        <span className="text-xs font-semibold text-slate-400">{l.duration_seconds ? formatDuration(l.duration_seconds) : ""}</span>
+                        {canEditContent && (
+                          <form action={deleteLessonAction}>
+                            <input type="hidden" name="courseId" value={course.id} />
+                            <input type="hidden" name="lessonId" value={l.id} />
+                            <button type="submit" className="text-xs font-bold text-rose-500 hover:underline">
+                              حذف
+                            </button>
+                          </form>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {canEditContent && (
+                <details className="border-t border-slate-100 bg-white">
+                  <summary className="cursor-pointer select-none px-4 py-3 text-xs font-extrabold text-brand hover:bg-indigo-50/40">
+                    + إضافة درس في «{sec.title}»
+                  </summary>
+                  <form action={addLessonAction} className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
+                    <input type="hidden" name="courseId" value={course.id} />
+                    <input type="hidden" name="sectionId" value={sec.id} />
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-xs font-bold text-slate-600">عنوان الدرس *</label>
+                      <input name="title" required placeholder="مثال: مقدمة في النهايات" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-brand focus:bg-white" />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-slate-600">نوع الدرس</label>
+                      <select name="type" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-brand focus:bg-white">
+                        <option value="video">فيديو</option>
+                        <option value="pdf">ملف PDF</option>
+                        <option value="text">نص</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-slate-600">المدة (بالدقائق)</label>
+                      <input name="durationMinutes" type="number" min={0} placeholder="مثال: 25" dir="ltr" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-brand focus:bg-white" />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-xs font-bold text-slate-600">رابط الفيديو (لو النوع فيديو) — YouTube / Vimeo / رابط mp4</label>
+                      <input name="videoUrl" placeholder="https://www.youtube.com/watch?v=..." dir="ltr" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-brand focus:bg-white" />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-xs font-bold text-slate-600">ملف PDF (لو النوع PDF) — ارفع ملف من جهازك أو حط رابط</label>
+                      <input
+                        type="file"
+                        name="pdfFile"
+                        accept="application/pdf,.pdf"
+                        className="mb-2 block w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-indigo-50 file:px-4 file:py-2.5 file:text-xs file:font-extrabold file:text-brand hover:file:bg-indigo-100"
+                      />
+                      <input name="contentUrl" placeholder="أو الصق رابط ملف PDF https://..." dir="ltr" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-brand focus:bg-white" />
+                      <p className="mt-1 text-[11px] font-semibold text-slate-400">أقصى حجم للملف المرفوع 20 ميجا — والملف المرفوع بيظهر للطلبة المشتركين بس.</p>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-xs font-bold text-slate-600">محتوى الدرس النصي (لو النوع نص)</label>
+                      <textarea name="textContent" rows={3} placeholder="اكتب شرح الدرس أو الملخص..." className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm leading-6 outline-none focus:border-brand focus:bg-white" />
+                    </div>
+                    <label className="flex items-center gap-2 text-xs font-bold text-slate-600 sm:col-span-2">
+                      <input type="checkbox" name="isFreePreview" className="h-4 w-4 accent-indigo-600" />
+                      اعمل الدرس ده معاينة مجانية للطلبة قبل الشراء
+                    </label>
+                    <div className="sm:col-span-2">
+                      <button type="submit" className="rounded-xl bg-brand px-5 py-2.5 text-xs font-extrabold text-white hover:bg-brand-dark">
+                        إضافة الدرس
+                      </button>
+                    </div>
+                  </form>
+                </details>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {canEditContent && (
+          <form action={addSectionAction} className="mt-5 flex flex-wrap items-end gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4">
+            <input type="hidden" name="courseId" value={course.id} />
+            <div className="min-w-[220px] flex-1">
+              <label className="mb-1 block text-xs font-bold text-slate-600">عنوان القسم الجديد *</label>
+              <input name="title" required placeholder="مثال: التفاضل" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand" />
+            </div>
+            <button type="submit" className="rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-slate-700">
+              + إضافة القسم
+            </button>
+          </form>
+        )}
+      </div>
+
+      {/* الامتحانات والكويزات */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-6">
+        <div>
+          <h2 className="text-lg font-black text-slate-900">📝 الامتحانات والكويزات</h2>
+          <p className="mt-1 text-xs font-semibold leading-6 text-slate-400">
+            اعمل امتحانات لطلبة الكورس (اختيار من متعدد أو مقالي) — الطالب بيحل مرة واحدة، والنتيجة متظهرلوش غير لما تراجعها وتعتمدها من هنا.
+          </p>
+        </div>
+
+        {quizzes.length === 0 ? (
+          <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
+            لسه مفيش امتحانات — اعمل أول امتحان من تحت، وبعدها ضيف الأسئلة.
+          </p>
+        ) : (
+          <ul className="mt-5 space-y-3">
+            {quizzes.map((q) => (
+              <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 p-4">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-extrabold text-slate-900">{q.title}</span>
+                    <span
+                      className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${
+                        q.is_published ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {q.is_published ? "منشور للطلبة" : "مسودة"}
+                    </span>
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-slate-400">
+                    <span>{q.questions_count} سؤال</span>
+                    <span>•</span>
+                    <span>النجاح {q.pass_percent}%</span>
+                    {q.time_limit_minutes ? (
+                      <>
+                        <span>•</span>
+                        <span>{q.time_limit_minutes} دقيقة</span>
+                      </>
+                    ) : null}
+                    <span>•</span>
+                    <span>{q.attempts_count} محاولة ({q.pass_count} ناجح)</span>
+                  </div>
+                  {q.questions_count === 0 && (
+                    <p className="mt-1.5 text-[11px] font-bold text-amber-600">ضيف أسئلة للامتحان عشان الطلبة يقدروا يحلوه.</p>
+                  )}
+                </div>
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <Link
+                    href={`/teacher/quizzes/${q.id}`}
+                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-brand hover:text-brand"
+                  >
+                    إدارة الأسئلة والنتائج ←
+                  </Link>
+                  <form action={deleteQuizAction}>
+                    <input type="hidden" name="quizId" value={q.id} />
+                    <button type="submit" className="rounded-xl border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50">
+                      حذف
+                    </button>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <details className="mt-5 border-t border-slate-100 pt-4">
+          <summary className="cursor-pointer select-none text-xs font-extrabold text-brand hover:underline">
+            + إنشاء امتحان جديد
+          </summary>
+          <form action={createQuizAction} className="mt-4 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2">
+            <input type="hidden" name="courseId" value={course.id} />
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-xs font-bold text-slate-600">عنوان الامتحان *</label>
+              <input
+                name="title"
+                required
+                placeholder="مثال: امتحان التفاضل — الوحدة الأولى"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-xs font-bold text-slate-600">وصف قصير (اختياري)</label>
+              <textarea
+                name="description"
+                rows={2}
+                placeholder="تعليمات أو ملاحظات للطلبة قبل الامتحان..."
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm leading-6 outline-none focus:border-brand"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold text-slate-600">نسبة النجاح % *</label>
+              <input
+                name="passPercent"
+                type="number"
+                min={0}
+                max={100}
+                defaultValue={60}
+                required
+                dir="ltr"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold text-slate-600">وقت الامتحان بالدقائق (اختياري)</label>
+              <input
+                name="timeLimit"
+                type="number"
+                min={1}
+                placeholder="سيبه فاضي = بدون مؤقّت"
+                dir="ltr"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-xs font-bold text-slate-600">ربط بدرس معين (اختياري)</label>
+              <select
+                name="lessonId"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand"
+              >
+                <option value="">بدون ربط بدرس معين</option>
+                {allLessons.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <label className="flex items-center gap-2 text-xs font-bold text-slate-600 sm:col-span-2">
+              <input type="checkbox" name="isPublished" className="h-4 w-4 accent-indigo-600" />
+              نشر الامتحان للطلبة فورًا (سيبه فاضي لو لسه بتجهز الأسئلة)
+            </label>
+            <div className="sm:col-span-2">
+              <button type="submit" className="rounded-xl bg-brand px-5 py-2.5 text-xs font-extrabold text-white hover:bg-brand-dark">
+                إنشاء الامتحان
+              </button>
+            </div>
+          </form>
+        </details>
+      </div>
+    </div>
+  );
+}
