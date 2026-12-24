@@ -10,6 +10,7 @@ import type {
   CourseStatus,
   EnrollmentWithCourse,
   Lesson,
+  LiveSession,
   Order,
   OrderWithCourse,
   Payout,
@@ -364,6 +365,35 @@ export async function getTeacherCourseForEdit(
     lessons: allLessons.filter((l) => l.section_id === sec.id),
   }));
   return { course: course as Course, sections: built };
+}
+
+export async function getTeacherLiveSessions(courseId: string): Promise<LiveSession[]> {
+  if (!isSupabaseConfigured()) return [];
+  const supabase = await createClient();
+  const { data: sessionRows, error } = await supabase
+    .from("live_sessions")
+    .select("*")
+    .eq("course_id", courseId)
+    .order("start_at", { ascending: true });
+  if (error || !sessionRows) return [];
+  const sessions = sessionRows as LiveSession[];
+  if (sessions.length === 0) return [];
+
+  const { data: linkRows } = await supabase
+    .from("live_session_links")
+    .select("session_id, zoom_link, passcode")
+    .in("session_id", sessions.map((s) => s.id));
+  const links = new Map(
+    ((linkRows as Array<{ session_id: string; zoom_link: string; passcode: string | null }> | null) ?? []).map((l) => [
+      l.session_id,
+      l,
+    ]),
+  );
+  return sessions.map((s) => ({
+    ...s,
+    zoom_link: links.get(s.id)?.zoom_link ?? null,
+    passcode: links.get(s.id)?.passcode ?? null,
+  }));
 }
 
 export async function getTeacherQuizzes(courseId: string): Promise<TeacherQuizRow[]> {

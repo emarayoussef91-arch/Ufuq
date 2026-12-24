@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import type { CourseQuizSummary, Lesson, Section } from "@/lib/types";
+import type { CourseQuizSummary, Lesson, LiveSessionPublic, Section } from "@/lib/types";
 import { formatDuration, lessonTypeLabels, toEmbedUrl } from "@/lib/format";
 import { markLessonProgressAction } from "@/app/actions/progress";
+import LiveSessionsBanner from "@/components/LiveSessionsBanner";
 
 type ProgressItem = {
   lesson_id: string;
@@ -20,6 +21,9 @@ type Props = {
   quizzes?: CourseQuizSummary[];
   initialProgress?: ProgressItem[];
   initialLessonId?: string | null;
+  liveSessions?: LiveSessionPublic[];
+  serverNow?: string;
+  canJoinAnytime?: boolean;
 };
 
 export default function CoursePlayer({
@@ -30,6 +34,9 @@ export default function CoursePlayer({
   quizzes = [],
   initialProgress = [],
   initialLessonId = null,
+  liveSessions = [],
+  serverNow,
+  canJoinAnytime = false,
 }: Props) {
   const flat = useMemo(() => sections.flatMap((s) => s.lessons), [sections]);
   const [activeId, setActiveId] = useState<string | null>(() => {
@@ -99,6 +106,12 @@ export default function CoursePlayer({
           </Link>
         </div>
       </div>
+
+      {liveSessions.length > 0 && serverNow && (
+        <div className="mb-5">
+          <LiveSessionsBanner sessions={liveSessions} serverNow={serverNow} canJoinAnytime={canJoinAnytime} />
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Player */}

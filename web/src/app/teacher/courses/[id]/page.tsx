@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getCategories } from "@/lib/queries";
-import { getTeacherCourseForEdit, getTeacherQuizzes } from "@/lib/dashboard-queries";
+import { getTeacherCourseForEdit, getTeacherLiveSessions, getTeacherQuizzes } from "@/lib/dashboard-queries";
 import {
   courseStatusLabels,
   formatDuration,
@@ -14,6 +14,7 @@ import {
   lessonTypeLabels,
 } from "@/lib/format";
 import CourseForm from "../new/CourseForm";
+import LiveSessionsManager from "@/components/LiveSessionsManager";
 import {
   addLessonAction,
   addSectionAction,
@@ -35,10 +36,11 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
   const session = await getSession();
   if (!session) redirect("/login");
 
-  const [data, categories, quizzes] = await Promise.all([
+  const [data, categories, quizzes, liveSessions] = await Promise.all([
     getTeacherCourseForEdit(id, session.userId),
     getCategories(),
     getTeacherQuizzes(id),
+    getTeacherLiveSessions(id),
   ]);
   if (!data) notFound();
 
@@ -270,6 +272,9 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
           </form>
         )}
       </div>
+
+      {/* البث المباشر (جلسات Zoom) */}
+      <LiveSessionsManager courseId={course.id} sessions={liveSessions} serverNow={new Date().toISOString()} />
 
       {/* الامتحانات والكويزات */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6">

@@ -68,6 +68,27 @@
 
 > لازم يكون `patch_exams_payments.sql` متشغّل قبله. وآمن لو شغلته أكتر من مرة.
 
+### و) ملف تحديثات المنصة (تقدم الطالب + رقم ولي الأمر + أكواد واتساب)
+
+1. اضغط **New query** تاني.
+2. افتح `Ufuq/supabase/patch_platform_updates.sql` واعمله Copy والصقه واضغط **Run**.
+
+ده بيعمل:
+- عمود `guardian_phone` في البروفايل (رقم ولي الأمر).
+- جدول `lesson_progress` لتتبع الدروس المفتوحة/المكتملة.
+- دالة `get_my_course_results` لنتائج الطالب في امتحانات الكورس.
+- جدول `verification_codes` لأكواد التفعيل عبر واتساب/الإيميل.
+
+### ز) ملف جلسات البث المباشر (Zoom)
+
+1. اضغط **New query** تاني.
+2. افتح `Ufuq/supabase/patch_live_sessions.sql` واعمله Copy والصقه واضغط **Run**.
+
+ده بيعمل:
+- جدول `live_sessions` لمواعيد جلسات البث (عنوان + بداية + نهاية).
+- جدول `live_session_links` لرابط الزوم وكلمة السر (ممنوع على الطلبة قراءته مباشرة).
+- دالة `get_live_join_link` اللي بترجّع الرابط للطالب المشترك وقت البث بس.
+
 ---
 
 ## 3) إعدادات تسجيل الدخول (مهمة)
@@ -162,6 +183,22 @@ npm run dev
 
 ---
 
+## 6.6) التسجيل برقم الموبايل وكود التفعيل على واتساب
+
+لو عايز المستخدم يسجل بالموبايل وتكود التفعيل يوصله في واتساب (بدل الإيميل):
+
+1. **متغيرات سيرفر** — ضيف في `web/.env.local`:
+   - `SUPABASE_SERVICE_ROLE_KEY=...` (من Supabase → Project Settings → API Keys)
+   - واحدة من الطريقتين:
+     - **UltraMsg** (أسهل — امسح QR بس):
+       - `ULTRAMSG_INSTANCE_ID=...` و `ULTRAMSG_TOKEN=...` من [ultramsg.com](https://ultramsg.com)
+     - أو **Meta WhatsApp Cloud API** (رسمي): `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`، و`WHATSAPP_TEMPLATE_NAME` لو كان القالب جاهز.
+2. أوقف/أعد تشغيل السيرفر (`npm run dev`) عشان يشتغل التغييرات.
+
+> ⚠️ لو المفاتيح لسه مفاتوظش، اللي صفحة التسجيل هيظهر رسالة توضح إن الإيميل هو الخيار المتاح دلوقتي.
+
+---
+
 ## 7) الدفع الإلكتروني التلقائي (اختياري — Paymob)
 
 الطلبة يقدروا يدفعوا بالبطاقة/المحفظة ويتفعّل الكورس تلقائيًا بدل انتظار مراجعة الإيصال. محتاج حساب [Paymob](https://paymob.com) (متاح في مصر).
@@ -228,4 +265,8 @@ update public.profiles set role = 'admin' where email = 'الإيميل_اللي
 | الطالب مش شايف رقم المحفظة في صفحة الشراء | الأدمن يدخل `/admin/settings` ويكتب رقم المحفظة ويضغط حفظ (وشغّل `supabase/patch_settings.sql` الأول لو لسه مش متشغّل) |
 | حفظ بيانات الدفع بيقول «جدول إعدادات الدفع لسه مش متفعّل» | شغّل `supabase/patch_settings.sql` في SQL Editor |
 | خيار «دفع إلكتروني» مش ظاهر | اتأكد إن مفاتيح Paymob و `SUPABASE_SERVICE_ROLE_KEY` متظبطين في `.env.local` وعملت إعادة تشغيل للسيرفر |
+| رسالة في التسجيل: "محتاج مفاتيح واتساب" | ضيف `ULTRAMSG_INSTANCE_ID` و `ULTRAMSG_TOKEN` في `.env.local` (أو مفاتيح Meta) و `SUPABASE_SERVICE_ROLE_KEY` في `.env.local`، ثم أعد تشغيل السيرفر |
+| كود واتساب واقت يفضل ما يوصل | اتأكد إن رقم المستخدم في واتساب، وأن الموبايل عندو واتساب مفتوح، وأن مفاتيح UltraMsg/Meta صحيحة |
 | الدفع الإلكتروني نجح بس الطلب لسه معلّق | اتأكد إن `patch_exams_payments.sql` متشغّل وإن Webhook URL في Paymob صح |
+| حفظ جلسة بث مباشر بيقول «patch_live_sessions.sql» | شغّل `supabase/patch_live_sessions.sql` في SQL Editor |
+| الطالب مش شايف زر «انضم للبث» | ده طبيعي قبل ميعاد الجلسة أو بعد نهايتها — اللينك يظهر وقت البث فقط، ولازم الطالب يكون مشترك في الكورس |

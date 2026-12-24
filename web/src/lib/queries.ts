@@ -10,6 +10,7 @@ import type {
   CourseTeacher,
   Lesson,
   LessonOutline,
+  LiveSessionPublic,
   Profile,
   Section,
   SectionWithLessons,
@@ -246,6 +247,8 @@ export type LearnData =
       quizzes: CourseQuizSummary[];
       /** تقدّم الطالب الحالي في دروس الكورس */
       progress: LearnLessonProgress[];
+      /** جلسات البث المباشر القادمة/الجارية (من غير رابط الزوم) */
+      liveSessions: LiveSessionPublic[];
     }
   | { status: "forbidden" }
   | { status: "notfound" };
@@ -267,6 +270,7 @@ export async function getLearnData(courseId: string): Promise<LearnData> {
       })),
       quizzes: [],
       progress: [],
+      liveSessions: [],
     };
   }
 
@@ -301,7 +305,7 @@ export async function getLearnData(courseId: string): Promise<LearnData> {
   }
   if (!allowed) return { status: "forbidden" };
 
-  const [{ data: sections }, { data: lessons }, { data: progressRows }] = await Promise.all([
+  const [{ data: sections }, { data: lessons }, { data: progressRows }, { data: liveRows }] = await Promise.all([
     supabase.from("sections").select("id, course_id, title, position").eq("course_id", courseId).order("position"),
     supabase.from("lessons").select("*").eq("course_id", courseId).order("position"),
     supabase
@@ -309,6 +313,13 @@ export async function getLearnData(courseId: string): Promise<LearnData> {
       .select("lesson_id, last_viewed_at, completed_at")
       .eq("student_id", user.id)
       .eq("course_id", courseId),
+    supabase
+      .from("live_sessions")
+      .select("id, course_id, title, start_at, end_at")
+      .eq("course_id", courseId)
+      .gt("end_at", new Date().toISOString())
+      .order("start_at", { ascending: true })
+      .limit(10),
   ]);
 
   const allLessons = (lessons as Lesson[] | null) ?? [];
@@ -338,5 +349,16 @@ export async function getLearnData(courseId: string): Promise<LearnData> {
     completed_at: p.completed_at,
   }));
 
-  return { status: "ok", course, teacherName: teacher?.full_name ?? "", sections: built, quizzes, progress };
+  // ملاحظة: الجدول ممكن يكون لسه مش متعمل (patch_live_sessions.sql) — بنتجاهل الخطأ ونرجّع قائمة فاضية
+  const liveSessions = (liveRows as LiveSessionPublic[] | null) ?? [];
+
+  return {
+    status: "ok",
+    course,
+    teacherName: teacher?.full_name ?? "",
+    sections: built,
+    quizzes,
+    progress,
+    liveSessions,
+  };
 }

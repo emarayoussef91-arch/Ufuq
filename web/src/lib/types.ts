@@ -296,3 +296,23 @@ export type MyQuizAttempt =
       released_at?: string | null;
       result: QuizResult;
     };
+
+// ---------- البث المباشر (جلسات Zoom) ----------
+
+/** البيانات العامة لأي جلسة بث — الطالب المشترك يقدر يشوفها */
+export type LiveSessionPublic = {
+  id: string;
+  course_id: string;
+  title: string;
+  start_at: string;
+  end_at: string;
+};
+
+/** بيانات الجلسة كاملة مع رابط الزوم — للمدرس صاحب الكورس/الإدارة فقط */
+export type LiveSession = LiveSessionPublic & {
+  created_by: string | null;
+  created_at?: string;
+  updated_at?: string;
+  zoom_link?: string | null;
+  passcode?: string | null;
+};

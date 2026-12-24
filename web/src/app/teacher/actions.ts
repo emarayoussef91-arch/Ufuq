@@ -617,3 +617,203 @@ export async function updateTeacherProfileAction(formData: FormData): Promise<Co
   revalidatePath("/teacher/profile");
   return { ok: true };
 }
+
+// ============================================================
+//  البث المباشر (جلسات Zoom)
+// ============================================================
+
+export type LiveSessionResult = { ok: boolean; error?: string; id?: string };
+
+export type LiveSessionInput = {
+  title: string;
+  zoomLink: string;
+  passcode?: string;
+  startAt: string;
+  endAt: string;
+};
+
+const LIVE_PATCH_MSG =
+  "جداول البث المباشر لسه مش متفعّلة — شغّل ملف patch_live_sessions.sql في Supabase الأول";
+
+function liveSchemaMissing(error: { message?: string } | null | undefined): boolean {
+  const msg = (error?.message ?? "").toLowerCase();
+  return (
+    msg.includes("does not exist") ||
+    msg.includes("schema cache") ||
+    msg.includes("could not find the table")
+  );
+}
+
+function parseLiveSessionInput(input: LiveSessionInput) {
+  const title = String(input?.title ?? "").trim();
+  const zoomLink = String(input?.zoomLink ?? "").trim();
+  const passcode = String(input?.passcode ?? "").trim();
+  const start = new Date(String(input?.startAt ?? ""));
+  const end = new Date(String(input?.endAt ?? ""));
+
+  if (!title) return { error: "اكتب عنوان الجلسة" } as const;
+  if (title.length > 200) return { error: "عنوان الجلسة طويل جدًا (200 حرف كحد أقصى)" } as const;
+
+  if (!zoomLink) return { error: "حط رابط الزوم" } as const;
+  if (zoomLink.length > 1000) return { error: "رابط الزوم طويل جدًا" } as const;
+  try {
+    const url = new URL(zoomLink);
+    if (url.protocol !== "https:") return { error: "رابط الزوم لازم يبدأ بـ https://" } as const;
+  } catch {
+    return { error: "رابط الزوم غير صحيح — لازم يبدأ بـ https://" } as const;
+  }
+  if (passcode.length > 100) return { error: "كلمة السر طويلة جدًا" } as const;
+
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return { error: "حدد وقت البداية ووقت النهاية" } as const;
+  }
+  if (end.getTime() <= start.getTime()) {
+    return { error: "وقت النهاية لازم يكون بعد وقت البداية" } as const;
+  }
+
+  return {
+    title,
+    zoomLink,
+    passcode: passcode || null,
+    startAt: start.toISOString(),
+    endAt: end.toISOString(),
+  } as const;
+}
+
+async function ownCourseClient(courseId: string) {
+  const ctx = await teacherClient();
+  if ("error" in ctx) return { error: ctx.error } as const;
+  const { session, supabase } = ctx;
+  const { data: course } = await supabase
+    .from("courses")
+    .select("id")
+    .eq("id", courseId)
+    .eq("teacher_id", session.userId)
+    .maybeSingle();
+  if (!course) return { error: "الكورس غير موجود أو مش بتاعك" } as const;
+  return { supabase, userId: session.userId } as const;
+}
+
+async function ownLiveSessionClient(sessionId: string) {
+  const ctx = await teacherClient();
+  if ("error" in ctx) return { error: ctx.error } as const;
+  const { session, supabase } = ctx;
+  const { data: row } = await supabase
+    .from("live_sessions")
+    .select("id, course_id")
+    .eq("id", sessionId)
+    .maybeSingle();
+  if (!row) return { error: "الجلسة غير موجودة" } as const;
+  const courseId = row.course_id as string;
+  const { data: course } = await supabase
+    .from("courses")
+    .select("id")
+    .eq("id", courseId)
+    .eq("teacher_id", session.userId)
+    .maybeSingle();
+  if (!course) return { error: "الجلسة دي مش تابعة لكورس من كورساتك" } as const;
+  return { supabase, courseId } as const;
+}
+
+export async function createLiveSessionAction(
+  input: LiveSessionInput & { courseId: string },
+): Promise<LiveSessionResult> {
+  const courseId = String(input?.courseId ?? "");
+  if (!courseId) return { ok: false, error: "الكورس غير محدد" };
+  const ctx = await ownCourseClient(courseId);
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+
+  const parsed = parseLiveSessionInput(input);
+  if ("error" in parsed) return { ok: false, error: parsed.error };
+
+  const { data, error } = await ctx.supabase
+    .from("live_sessions")
+    .insert({
+      course_id: courseId,
+      title: parsed.title,
+      start_at: parsed.startAt,
+      end_at: parsed.endAt,
+      created_by: ctx.userId,
+    })
+    .select("id")
+    .single();
+
+  if (error || !data) {
+    if (liveSchemaMissing(error)) return { ok: false, error: LIVE_PATCH_MSG };
+    const msg = (error?.message ?? "").toLowerCase();
+    if (msg.includes("row-level security") || msg.includes("row level security")) {
+      return { ok: false, error: "مش مسموح لك تضيف جلسات في الكورس ده" };
+    }
+    return { ok: false, error: "تعذر حفظ الجلسة، حاول تاني" };
+  }
+
+  const { error: linkError } = await ctx.supabase.from("live_session_links").insert({
+    session_id: data.id,
+    zoom_link: parsed.zoomLink,
+    passcode: parsed.passcode,
+  });
+
+  if (linkError) {
+    // نحذف الجلسة عشان ما تفضلش جلسة من غير رابط زوم
+    await ctx.supabase.from("live_sessions").delete().eq("id", data.id);
+    if (liveSchemaMissing(linkError)) return { ok: false, error: LIVE_PATCH_MSG };
+    return { ok: false, error: "تعذر حفظ رابط الزوم، حاول تاني" };
+  }
+
+  revalidatePath(`/teacher/courses/${courseId}`);
+  revalidatePath(`/learn/${courseId}`);
+  return { ok: true, id: data.id as string };
+}
+
+export async function updateLiveSessionAction(
+  input: LiveSessionInput & { sessionId: string },
+): Promise<LiveSessionResult> {
+  const sessionId = String(input?.sessionId ?? "");
+  if (!sessionId) return { ok: false, error: "الجلسة غير محددة" };
+  const ctx = await ownLiveSessionClient(sessionId);
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+
+  const parsed = parseLiveSessionInput(input);
+  if ("error" in parsed) return { ok: false, error: parsed.error };
+
+  const { error } = await ctx.supabase
+    .from("live_sessions")
+    .update({ title: parsed.title, start_at: parsed.startAt, end_at: parsed.endAt })
+    .eq("id", sessionId);
+  if (error) {
+    if (liveSchemaMissing(error)) return { ok: false, error: LIVE_PATCH_MSG };
+    return { ok: false, error: "تعذر حفظ التعديلات، حاول تاني" };
+  }
+
+  const { error: linkError } = await ctx.supabase
+    .from("live_session_links")
+    .upsert(
+      { session_id: sessionId, zoom_link: parsed.zoomLink, passcode: parsed.passcode },
+      { onConflict: "session_id" },
+    );
+  if (linkError) {
+    if (liveSchemaMissing(linkError)) return { ok: false, error: LIVE_PATCH_MSG };
+    return { ok: false, error: "تعذر حفظ رابط الزوم، حاول تاني" };
+  }
+
+  revalidatePath(`/teacher/courses/${ctx.courseId}`);
+  revalidatePath(`/learn/${ctx.courseId}`);
+  return { ok: true, id: sessionId };
+}
+
+export async function deleteLiveSessionAction(sessionId: string): Promise<LiveSessionResult> {
+  const id = String(sessionId ?? "");
+  if (!id) return { ok: false, error: "الجلسة غير محددة" };
+  const ctx = await ownLiveSessionClient(id);
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+
+  const { error } = await ctx.supabase.from("live_sessions").delete().eq("id", id);
+  if (error) {
+    if (liveSchemaMissing(error)) return { ok: false, error: LIVE_PATCH_MSG };
+    return { ok: false, error: "تعذر حذف الجلسة، حاول تاني" };
+  }
+
+  revalidatePath(`/teacher/courses/${ctx.courseId}`);
+  revalidatePath(`/learn/${ctx.courseId}`);
+  return { ok: true };
+}

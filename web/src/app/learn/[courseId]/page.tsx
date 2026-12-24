@@ -37,6 +37,9 @@ export default async function LearnPage({ params, searchParams }: { params: Para
       quizzes={data.quizzes}
       initialProgress={data.progress}
       initialLessonId={typeof lesson === "string" ? lesson : null}
+      liveSessions={data.liveSessions}
+      serverNow={new Date().toISOString()}
+      canJoinAnytime={data.course.teacher_id === session.userId || session.profile.role === "admin"}
     />
   );
 }

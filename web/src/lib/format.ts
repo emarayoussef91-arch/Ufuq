@@ -161,6 +161,98 @@ export function formatDate(value: string | null | undefined): string {
   }
 }
 
+/** تنسيق تاريخ ووقت بتوقيت القاهرة — ثابت على السيرفر والمتصفح */
+const CAIRO_TIME_ZONE = "Africa/Cairo";
+
+export function formatCairoDateTime(value: string | null | undefined): string {
+  if (!value) return "غير متاح";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  try {
+    return d.toLocaleString("ar-EG", {
+      timeZone: CAIRO_TIME_ZONE,
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return value;
+  }
+}
+
+export function formatCairoTime(value: string | null | undefined): string {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  try {
+    return d.toLocaleTimeString("ar-EG", { timeZone: CAIRO_TIME_ZONE, hour: "2-digit", minute: "2-digit" });
+  } catch {
+    return "";
+  }
+}
+
+function cairoWallParts(instantMs: number): Record<string, string> {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: CAIRO_TIME_ZONE,
+    hour12: false,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(new Date(instantMs));
+  const map: Record<string, string> = {};
+  for (const p of parts) map[p.type] = p.value;
+  return map;
+}
+
+function cairoOffsetMs(instantMs: number): number {
+  const p = cairoWallParts(instantMs);
+  const hour = Number(p.hour) === 24 ? 0 : Number(p.hour);
+  const asUtc = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), hour, Number(p.minute), Number(p.second));
+  return asUtc - instantMs;
+}
+
+/** تحويل قيمة input datetime-local (بتوقيت القاهرة) إلى ISO UTC */
+export function cairoLocalInputToIso(value: string): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value.trim());
+  if (!m) return null;
+  const [, y, mo, d, h, mi] = m;
+  const wall = Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi));
+  if (!Number.isFinite(wall)) return null;
+  let guess = wall - cairoOffsetMs(wall);
+  guess = wall - cairoOffsetMs(guess);
+  const date = new Date(guess);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toISOString();
+}
+
+/** عرض وقت ISO كقيمة input datetime-local بتوقيت القاهرة */
+export function toCairoLocalInput(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const p = cairoWallParts(date.getTime());
+  const hour = p.hour === "24" ? "00" : p.hour;
+  return `${p.year}-${p.month}-${p.day}T${hour}:${p.minute}`;
+}
+
+/** عدّاد تنازلي: HH:MM:SS (أو أيام + ساعات:دقائق:ثواني) */
+export function formatCountdown(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0) return "00:00";
+  const total = Math.floor(ms / 1000);
+  const days = Math.floor(total / 86400);
+  const h = Math.floor((total % 86400) / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const clock = `${pad(h)}:${pad(m)}:${pad(s)}`;
+  return days > 0 ? `${days} يوم ${clock}` : clock;
+}
+
 export function formatDateTime(value: string | null | undefined): string {
   if (!value) return "غير متاح";
   try {
