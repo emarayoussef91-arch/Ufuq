@@ -73,7 +73,9 @@ export default function CourseForm({ categories, course }: Props) {
     <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-6">
       <h2 className="text-lg font-black text-slate-900">{editing ? "بيانات الكورس" : "بيانات الكورس الجديد"}</h2>
       <p className="mt-1 text-xs font-semibold text-slate-400">
-        الكورس بيتحفظ كمسودة الأول — بعد ما تضيف الأقسام والدروس ابعتُه للمراجعة عشان يتنشر.
+        {editing
+          ? "أي تعديل في بيانات الكورس هنا بيظهر للطلبة المشتركين على طول — حتى لو الكورس منشور."
+          : "الكورس بيتحفظ كمسودة الأول — بعد ما تضيف الأقسام والدروس ابعتُه للمراجعة عشان يتنشر."}
       </p>
 
       <div className="mt-5 space-y-4">

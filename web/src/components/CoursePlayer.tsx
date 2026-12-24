@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import type { CourseQuizSummary, Lesson, LiveSessionPublic, Section } from "@/lib/types";
-import { formatDuration, lessonTypeLabels, toEmbedUrl } from "@/lib/format";
+import type { CourseAssignmentSummary, CourseQuizSummary, Lesson, LiveSessionPublic, Section } from "@/lib/types";
+import { formatCairoDateTime, formatDuration, formatNumber, lessonTypeLabels, toEmbedUrl } from "@/lib/format";
 import { markLessonProgressAction } from "@/app/actions/progress";
 import LiveSessionsBanner from "@/components/LiveSessionsBanner";
 
@@ -19,6 +19,7 @@ type Props = {
   teacherName: string;
   sections: Array<Section & { lessons: Lesson[] }>;
   quizzes?: CourseQuizSummary[];
+  assignments?: CourseAssignmentSummary[];
   initialProgress?: ProgressItem[];
   initialLessonId?: string | null;
   liveSessions?: LiveSessionPublic[];
@@ -32,6 +33,7 @@ export default function CoursePlayer({
   teacherName,
   sections,
   quizzes = [],
+  assignments = [],
   initialProgress = [],
   initialLessonId = null,
   liveSessions = [],
@@ -243,6 +245,53 @@ export default function CoursePlayer({
               ))}
             </div>
           </div>
+          {assignments.length > 0 && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+              <h2 className="mb-1 text-sm font-black text-slate-900">📋 الواجبات والتاسكات</h2>
+              <p className="mb-3 text-[11px] font-semibold text-slate-400">
+                سلّم الواجب كتابة أو ارفع صورة/PDF، والمدرس يصححه ويكتب تقييمه.
+              </p>
+              <ul className="space-y-2">
+                {assignments.map((a) => (
+                  <li key={a.id}>
+                    <Link
+                      href={`/learn/${courseId}/assignments/${a.id}`}
+                      className="block rounded-xl border border-slate-200 p-3 transition hover:border-brand hover:bg-indigo-50/40"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-sm font-extrabold text-slate-800">{a.title}</span>
+                        {a.submission_status === "reviewed" ? (
+                          <span className="shrink-0 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">
+                            ✓ متصحح
+                          </span>
+                        ) : a.submission_status === "pending" ? (
+                          <span className="shrink-0 rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-extrabold text-amber-700">
+                            مستني التصحيح ⏳
+                          </span>
+                        ) : (
+                          <span className="shrink-0 rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-extrabold text-brand">
+                            جديد
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-slate-400">
+                        {a.due_at && <span>آخر موعد: {formatCairoDateTime(a.due_at)}</span>}
+                        <span>• الدرجة من {formatNumber(a.max_grade)}</span>
+                        {a.submission_status === "reviewed" && a.grade !== null && (
+                          <>
+                            <span>•</span>
+                            <span className="text-emerald-600">
+                              درجتك {formatNumber(a.grade)} / {formatNumber(a.max_grade)}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {quizzes.length > 0 && (
             <div className="rounded-2xl border border-slate-200 bg-white p-4">
               <h2 className="mb-1 text-sm font-black text-slate-900">📝 الامتحانات والكويزات</h2>

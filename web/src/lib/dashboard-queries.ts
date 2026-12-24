@@ -4,6 +4,8 @@ import { DEMO_USERS } from "@/lib/demo-auth";
 import { demoCategories, demoCourseDetails, demoCourses, demoTeachers } from "@/lib/demo-data";
 import { getStudentProgressSummary, type CourseProgressSummary } from "@/lib/progress";
 import type {
+  Assignment,
+  AssignmentSubmission,
   Coupon,
   Course,
   CourseDetail,
@@ -18,6 +20,7 @@ import type {
   QuizAttempt,
   QuizQuestion,
   Section,
+  TeacherAssignmentRow,
   TeacherEarnings,
   TeacherQuizRow,
 } from "@/lib/types";
@@ -394,6 +397,136 @@ export async function getTeacherLiveSessions(courseId: string): Promise<LiveSess
     zoom_link: links.get(s.id)?.zoom_link ?? null,
     passcode: links.get(s.id)?.passcode ?? null,
   }));
+}
+
+export async function getTeacherAssignments(courseId: string): Promise<TeacherAssignmentRow[]> {
+  if (!isSupabaseConfigured()) return [];
+  const supabase = await createClient();
+  const { data: rows, error } = await supabase
+    .from("assignments")
+    .select("*")
+    .eq("course_id", courseId)
+    .order("position", { ascending: true })
+    .order("created_at", { ascending: false });
+  if (error || !rows) return [];
+  const list = rows as Assignment[];
+  if (list.length === 0) return [];
+
+  const { data: subRows } = await supabase
+    .from("assignment_submissions")
+    .select("assignment_id, reviewed_at")
+    .in(
+      "assignment_id",
+      list.map((a) => a.id),
+    );
+  const total = new Map<string, number>();
+  const reviewed = new Map<string, number>();
+  for (const s of (subRows ?? []) as Array<{ assignment_id: string; reviewed_at: string | null }>) {
+    total.set(s.assignment_id, (total.get(s.assignment_id) ?? 0) + 1);
+    if (s.reviewed_at) reviewed.set(s.assignment_id, (reviewed.get(s.assignment_id) ?? 0) + 1);
+  }
+
+  return list.map((a) => ({
+    ...a,
+    max_grade: Number(a.max_grade),
+    submissions_count: total.get(a.id) ?? 0,
+    reviewed_count: reviewed.get(a.id) ?? 0,
+  }));
+}
+
+export type TeacherAssignmentDetail = {
+  assignment: Assignment;
+  course: { id: string; title: string; slug: string; status: CourseStatus };
+  /** رابط مؤقت لمرفق المدرس (لو موجود) */
+  attachmentUrl: string | null;
+  submissions: Array<
+    AssignmentSubmission & {
+      student_name: string;
+      student_email: string | null;
+      /** رابط مؤقت لملف تسليم الطالب (لو موجود) */
+      fileUrl: string | null;
+    }
+  >;
+};
+
+export async function getTeacherAssignmentDetail(
+  assignmentId: string,
+  teacherId: string,
+): Promise<TeacherAssignmentDetail | null> {
+  if (!isSupabaseConfigured()) return null;
+  const supabase = await createClient();
+
+  const { data: row } = await supabase
+    .from("assignments")
+    .select("*, course:courses!assignments_course_id_fkey(id, title, slug, status, teacher_id)")
+    .eq("id", assignmentId)
+    .maybeSingle();
+  if (!row) return null;
+
+  type RawCourse = { id: string; title: string; slug: string; status: CourseStatus; teacher_id: string };
+  type RawAssignment = Assignment & { course: RawCourse | RawCourse[] | null };
+  const raw = row as unknown as RawAssignment;
+  const courseRaw = Array.isArray(raw.course) ? raw.course[0] : raw.course;
+  if (!courseRaw || courseRaw.teacher_id !== teacherId) return null;
+
+  const { course: _course, ...rest } = raw;
+  const assignment: Assignment = { ...(rest as Assignment), max_grade: Number((rest as Assignment).max_grade) };
+  const course = { id: courseRaw.id, title: courseRaw.title, slug: courseRaw.slug, status: courseRaw.status };
+
+  let attachmentUrl: string | null = null;
+  if (assignment.attachment_url) {
+    if (/^https?:\/\//i.test(assignment.attachment_url)) {
+      attachmentUrl = assignment.attachment_url;
+    } else {
+      const { data: signed } = await supabase.storage
+        .from("course-files")
+        .createSignedUrl(assignment.attachment_url, 60 * 60 * 4);
+      attachmentUrl = signed?.signedUrl ?? null;
+    }
+  }
+
+  const { data: subRows } = await supabase
+    .from("assignment_submissions")
+    .select("*, student:profiles!assignment_submissions_student_id_fkey(full_name, email)")
+    .eq("assignment_id", assignmentId)
+    .order("submitted_at", { ascending: false })
+    .limit(300);
+
+  type RawSub = AssignmentSubmission & {
+    student: { full_name: string; email: string | null } | Array<{ full_name: string; email: string | null }> | null;
+  };
+  const rawSubs = (subRows as RawSub[] | null) ?? [];
+
+  // روابط مؤقتة (ساعة) لملفات تسليمات الطلبة
+  const paths = rawSubs.map((s) => s.file_url).filter((p): p is string => typeof p === "string" && p.length > 0);
+  const urlByPath = new Map<string, string>();
+  if (paths.length > 0) {
+    try {
+      const { data: signed } = await supabase.storage
+        .from("assignment-files")
+        .createSignedUrls(Array.from(new Set(paths)), 3600);
+      for (const s of (signed ?? []) as Array<{ path?: string | null; signedUrl?: string | null }>) {
+        if (s.path && s.signedUrl) urlByPath.set(s.path, s.signedUrl);
+      }
+    } catch {
+      // الروابط اختيارية
+    }
+  }
+
+  const submissions = rawSubs.map((s) => {
+    const st = Array.isArray(s.student) ? s.student[0] : s.student;
+    const { student: _student, ...restSub } = s;
+    const sub = restSub as AssignmentSubmission;
+    return {
+      ...sub,
+      grade: sub.grade === null || sub.grade === undefined ? null : Number(sub.grade),
+      student_name: st?.full_name ?? "طالب",
+      student_email: st?.email ?? null,
+      fileUrl: sub.file_url ? urlByPath.get(sub.file_url) ?? null : null,
+    };
+  });
+
+  return { assignment, course, attachmentUrl, submissions };
 }
 
 export async function getTeacherQuizzes(courseId: string): Promise<TeacherQuizRow[]> {

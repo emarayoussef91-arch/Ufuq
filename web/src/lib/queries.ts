@@ -2,8 +2,10 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { demoCategories, demoCourses, demoCourseDetails, demoTeachers } from "@/lib/demo-data";
 import type {
+  AssignmentSubmission,
   Category,
   Course,
+  CourseAssignmentSummary,
   CourseCardData,
   CourseDetail,
   CourseQuizSummary,
@@ -14,6 +16,7 @@ import type {
   Profile,
   Section,
   SectionWithLessons,
+  StudentAssignment,
   TeacherProfile,
 } from "@/lib/types";
 
@@ -249,6 +252,8 @@ export type LearnData =
       progress: LearnLessonProgress[];
       /** جلسات البث المباشر القادمة/الجارية (من غير رابط الزوم) */
       liveSessions: LiveSessionPublic[];
+      /** الواجبات/التاسكات المنشورة للطلبة + حالة تسليم الطالب الحالي */
+      assignments: CourseAssignmentSummary[];
     }
   | { status: "forbidden" }
   | { status: "notfound" };
@@ -271,6 +276,7 @@ export async function getLearnData(courseId: string): Promise<LearnData> {
       quizzes: [],
       progress: [],
       liveSessions: [],
+      assignments: [],
     };
   }
 
@@ -305,22 +311,31 @@ export async function getLearnData(courseId: string): Promise<LearnData> {
   }
   if (!allowed) return { status: "forbidden" };
 
-  const [{ data: sections }, { data: lessons }, { data: progressRows }, { data: liveRows }] = await Promise.all([
-    supabase.from("sections").select("id, course_id, title, position").eq("course_id", courseId).order("position"),
-    supabase.from("lessons").select("*").eq("course_id", courseId).order("position"),
-    supabase
-      .from("lesson_progress")
-      .select("lesson_id, last_viewed_at, completed_at")
-      .eq("student_id", user.id)
-      .eq("course_id", courseId),
-    supabase
-      .from("live_sessions")
-      .select("id, course_id, title, start_at, end_at")
-      .eq("course_id", courseId)
-      .gt("end_at", new Date().toISOString())
-      .order("start_at", { ascending: true })
-      .limit(10),
-  ]);
+  const [{ data: sections }, { data: lessons }, { data: progressRows }, { data: liveRows }, { data: assignmentRowsRaw }] =
+    await Promise.all([
+      supabase.from("sections").select("id, course_id, title, position").eq("course_id", courseId).order("position"),
+      supabase.from("lessons").select("*").eq("course_id", courseId).order("position"),
+      supabase
+        .from("lesson_progress")
+        .select("lesson_id, last_viewed_at, completed_at")
+        .eq("student_id", user.id)
+        .eq("course_id", courseId),
+      supabase
+        .from("live_sessions")
+        .select("id, course_id, title, start_at, end_at")
+        .eq("course_id", courseId)
+        .gt("end_at", new Date().toISOString())
+        .order("start_at", { ascending: true })
+        .limit(10),
+      // ملاحظة: جدول assignments ممكن يكون لسه مش متعمل (patch_assignments.sql) — الخطأ بيتجاهل وترجع قائمة فاضية
+      supabase
+        .from("assignments")
+        .select("id, title, due_at, max_grade, created_at")
+        .eq("course_id", courseId)
+        .eq("is_published", true)
+        .order("position", { ascending: true })
+        .order("created_at", { ascending: true }),
+    ]);
 
   const allLessons = (lessons as Lesson[] | null) ?? [];
 
@@ -352,6 +367,50 @@ export async function getLearnData(courseId: string): Promise<LearnData> {
   // ملاحظة: الجدول ممكن يكون لسه مش متعمل (patch_live_sessions.sql) — بنتجاهل الخطأ ونرجّع قائمة فاضية
   const liveSessions = (liveRows as LiveSessionPublic[] | null) ?? [];
 
+  // الواجبات المنشورة + حالة تسليم الطالب الحالي
+  type RawAssignmentRow = { id: string; title: string; due_at: string | null; max_grade: number; created_at: string };
+  const assignmentRows = (assignmentRowsRaw as RawAssignmentRow[] | null) ?? [];
+  let assignments: CourseAssignmentSummary[] = [];
+  if (assignmentRows.length > 0) {
+    const { data: subRows } = await supabase
+      .from("assignment_submissions")
+      .select("assignment_id, submitted_at, grade, feedback, reviewed_at")
+      .eq("student_id", user.id)
+      .in(
+        "assignment_id",
+        assignmentRows.map((a) => a.id),
+      );
+    type SubRow = {
+      assignment_id: string;
+      submitted_at: string | null;
+      grade: number | string | null;
+      feedback: string | null;
+      reviewed_at: string | null;
+    };
+    const subByAssignment = new Map<string, SubRow>();
+    for (const s of (subRows as SubRow[] | null) ?? []) {
+      subByAssignment.set(s.assignment_id, s);
+    }
+    assignments = assignmentRows.map((a) => {
+      const sub = subByAssignment.get(a.id);
+      const status: CourseAssignmentSummary["submission_status"] = !sub
+        ? "none"
+        : sub.reviewed_at
+          ? "reviewed"
+          : "pending";
+      return {
+        id: a.id,
+        title: a.title,
+        due_at: a.due_at,
+        max_grade: Number(a.max_grade),
+        submission_status: status,
+        grade: sub && sub.grade !== null && sub.grade !== undefined ? Number(sub.grade) : null,
+        feedback: sub?.feedback ?? null,
+        submitted_at: sub?.submitted_at ?? null,
+      };
+    });
+  }
+
   return {
     status: "ok",
     course,
@@ -360,5 +419,115 @@ export async function getLearnData(courseId: string): Promise<LearnData> {
     quizzes,
     progress,
     liveSessions,
+    assignments,
+  };
+}
+
+export type StudentAssignmentData =
+  | {
+      status: "ok";
+      assignment: StudentAssignment;
+      courseTitle: string;
+      submission: AssignmentSubmission | null;
+      /** رابط مؤقت لملف/رابط مرفق المدرس (لو موجود) */
+      attachmentUrl: string | null;
+      /** رابط مؤقت لملف تسليم الطالب (لو موجود) */
+      fileUrl: string | null;
+      /** هل المستخدم صاحب الكورس/أدمن (معاينة بدل تسليم) */
+      isOwnerPreview: boolean;
+    }
+  | { status: "forbidden" }
+  | { status: "notfound" };
+
+export async function getStudentAssignmentDetail(
+  courseId: string,
+  assignmentId: string,
+  userId: string,
+): Promise<StudentAssignmentData> {
+  if (!isSupabaseConfigured()) return { status: "notfound" };
+
+  const supabase = await createClient();
+  const { data: courseRow } = await supabase
+    .from("courses")
+    .select("id, title, teacher_id")
+    .eq("id", courseId)
+    .maybeSingle();
+  if (!courseRow) return { status: "notfound" };
+
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
+  const role = (profile?.role ?? "student") as string;
+  const isOwnerPreview = role === "admin" || courseRow.teacher_id === userId;
+  let allowed = isOwnerPreview;
+  if (!allowed) {
+    const { data: enr } = await supabase
+      .from("enrollments")
+      .select("id")
+      .eq("course_id", courseId)
+      .eq("student_id", userId)
+      .maybeSingle();
+    allowed = !!enr;
+  }
+  if (!allowed) return { status: "forbidden" };
+
+  const { data: row } = await supabase
+    .from("assignments")
+    .select("id, course_id, title, description, due_at, max_grade, is_published, attachment_url, created_at")
+    .eq("id", assignmentId)
+    .eq("course_id", courseId)
+    .maybeSingle();
+  if (!row) return { status: "notfound" };
+
+  type RawAssignment = StudentAssignment & { is_published: boolean; attachment_url: string | null };
+  const raw = row as unknown as RawAssignment;
+  if (!raw.is_published && !isOwnerPreview) return { status: "notfound" };
+
+  const assignment: StudentAssignment = {
+    id: raw.id,
+    course_id: raw.course_id,
+    title: raw.title,
+    description: raw.description,
+    due_at: raw.due_at,
+    max_grade: Number(raw.max_grade),
+    created_at: raw.created_at,
+  };
+
+  const { data: subRow } = await supabase
+    .from("assignment_submissions")
+    .select(
+      "id, assignment_id, student_id, answer_text, file_url, submitted_at, updated_at, grade, feedback, reviewed_at, reviewed_by",
+    )
+    .eq("assignment_id", assignmentId)
+    .eq("student_id", userId)
+    .maybeSingle();
+  const submission = (subRow as AssignmentSubmission | null) ?? null;
+
+  let attachmentUrl: string | null = null;
+  if (raw.attachment_url) {
+    if (/^https?:\/\//i.test(raw.attachment_url)) {
+      attachmentUrl = raw.attachment_url;
+    } else {
+      const { data: signed } = await supabase.storage
+        .from("course-files")
+        .createSignedUrl(raw.attachment_url, 60 * 60 * 4);
+      attachmentUrl = signed?.signedUrl ?? null;
+    }
+  }
+
+  let fileUrl: string | null = null;
+  if (submission?.file_url) {
+    const { data: signed } = await supabase.storage
+      .from("assignment-files")
+      .createSignedUrl(submission.file_url, 60 * 60 * 4);
+    fileUrl = signed?.signedUrl ?? null;
+  }
+
+  return {
+    status: "ok",
+    assignment,
+    courseTitle: (courseRow.title as string | undefined) ?? "الكورس",
+    submission,
+    attachmentUrl,
+    fileUrl,
+    isOwnerPreview,
   };
 }

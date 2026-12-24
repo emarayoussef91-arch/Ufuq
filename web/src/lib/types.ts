@@ -316,3 +316,64 @@ export type LiveSession = LiveSessionPublic & {
   zoom_link?: string | null;
   passcode?: string | null;
 };
+
+// ---------- الواجبات / التاسكات ----------
+
+/** واجب/تاسك بيضيفه المدرس جوه الكورس */
+export type Assignment = {
+  id: string;
+  course_id: string;
+  title: string;
+  description: string | null;
+  /** رابط خارجي أو مسار ملف جوه bucket خاص (course-files) */
+  attachment_url: string | null;
+  due_at: string | null;
+  max_grade: number;
+  is_published: boolean;
+  position: number;
+  created_at: string;
+  updated_at?: string;
+};
+
+/** تسليم الطالب + تصحيح المدرس (درجة + تقييم) */
+export type AssignmentSubmission = {
+  id: string;
+  assignment_id: string;
+  student_id: string;
+  answer_text: string | null;
+  /** مسار ملف الإجابة جوه bucket خاص (assignment-files) */
+  file_url: string | null;
+  submitted_at: string;
+  updated_at?: string;
+  grade: number | null;
+  feedback: string | null;
+  reviewed_at: string | null;
+  reviewed_by?: string | null;
+};
+
+export type TeacherAssignmentRow = Assignment & {
+  submissions_count: number;
+  reviewed_count: number;
+};
+
+export type CourseAssignmentSummary = {
+  id: string;
+  title: string;
+  due_at: string | null;
+  max_grade: number;
+  /** none = لسه مسلّمش، pending = سلّم ومستني تصحيح المدرس، reviewed = المدرس صححه وظهرت الدرجة */
+  submission_status: "none" | "pending" | "reviewed";
+  grade: number | null;
+  feedback: string | null;
+  submitted_at: string | null;
+};
+
+export type StudentAssignment = {
+  id: string;
+  course_id: string;
+  title: string;
+  description: string | null;
+  due_at: string | null;
+  max_grade: number;
+  created_at: string;
+};

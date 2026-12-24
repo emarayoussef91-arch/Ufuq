@@ -35,6 +35,7 @@ export default async function LearnPage({ params, searchParams }: { params: Para
       teacherName={data.teacherName}
       sections={data.sections}
       quizzes={data.quizzes}
+      assignments={data.assignments}
       initialProgress={data.progress}
       initialLessonId={typeof lesson === "string" ? lesson : null}
       liveSessions={data.liveSessions}

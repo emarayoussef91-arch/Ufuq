@@ -23,6 +23,14 @@
      - أول ما البث يبدأ: بانر «🔴 بث مباشر الآن» + زر «🎥 انضم للبث على Zoom» + كلمة السر لو موجودة.
      - بعد ما البث يخلص: اللينك يختفي.
    - **الأمان**: رابط الزوم متخزن في جدول منفصل `live_session_links` ممنوع على الطلبة قراءته (RLS)، والرابط بيرجع بس من RPC `get_live_join_link` للطالب المشترك وأثناء وقت البث فقط. المدرس/الإدارة ليهم وصول في أي وقت (معاينة).
+8. **تعديل الكورس بعد النشر + الواجبات والتاسكات**:
+   - المدرس يقدر يعدّل بيانات الكورس ويضيف/يحذف أقسام ودروس حتى بعد النشر، والتعديلات تظهر للطلبة المشتركين على طول (مع الحفاظ على حماية حالة النشر/الرفض/الأرشفة).
+   - قسم «📋 الواجبات والتاسكات» في `/teacher/courses/[id]`:
+     - إنشاء واجب: عنوان + تعليمات + موعد تسليم اختياري (بتوقيت القاهرة) + درجة عظمى + مرفق اختياري (PDF/صورة أو رابط خارجي) + نشر للطلبة أو مسودة.
+     - حذف الواجب، والدخول على صفحة الإدارة `/teacher/assignments/[id]` لتعديل بيانات الواجب ومرفقه.
+   - صفحة `/teacher/assignments/[id]`: كل تسليمات الطلبة (الإجابة المكتوبة و/أو ملف PDF/صورة) مع زر فتح الملف، وكتابة **الدرجة + التقييم** لكل طالب — والطالب يشوفهم فورًا، مع إمكانية تحديث الدرجة/التقييم في أي وقت.
+   - الطالب من `/learn/[courseId]`: يشوف الواجبات المنشورة وحالة كل واجب (جديد / مستني التصحيح / متصحح ودرجته)، ويسلّم في صفحة `/learn/[courseId]/assignments/[assignmentId]` بإجابة مكتوبة و/أو ملف PDF/صورة (أقصى حجم 10 ميجا)، ويقدر يعدّل تسليمه قبل ما المدرس يصحح.
+   - **الأمان**: ملفات تسليمات الطلبة في bucket خاص `assignment-files` بمسار `<assignment_id>/<student_id>/<timestamp>.<ext>` مع RLS وسياسات Storage، والتسليم نفسه بيتم عبر RPC `submit_assignment`.
 
 ## الملفات اللي لازم تشغيلها في Supabase (SQL Editor)
 
@@ -33,6 +41,7 @@ Set-Clipboard -Value (Get-Content -Raw "C:\Users\dell\Desktop\Ufuq\supabase\patc
 Set-Clipboard -Value (Get-Content -Raw "C:\Users\dell\Desktop\Ufuq\supabase\patch_platform_updates.sql")
 Set-Clipboard -Value (Get-Content -Raw "C:\Users\dell\Desktop\Ufuq\supabase\patch_live_sessions.sql")
 Set-Clipboard -Value (Get-Content -Raw "C:\Users\dell\Desktop\Ufuq\supabase\patch_settings.sql")
+Set-Clipboard -Value (Get-Content -Raw "C:\Users\dell\Desktop\Ufuq\supabase\patch_assignments.sql")
 ```
 
 ## متطلبات إضافية لو تبي واتساب (اختياري)
