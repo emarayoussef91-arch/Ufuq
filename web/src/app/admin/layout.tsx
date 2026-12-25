@@ -35,14 +35,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </Link>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-[220px_1fr]">
-        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-2">
-          <nav className="flex flex-row gap-1 overflow-x-auto md:flex-col">
+      <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-2 lg:sticky lg:top-20">
+          <nav
+            aria-label="تنقل لوحة الإدارة"
+            className="flex flex-row gap-1 overflow-x-auto overscroll-x-contain px-0.5 py-0.5 lg:flex-col lg:overflow-visible"
+          >
             {nav.map((n) => (
               <Link
                 key={n.href}
                 href={n.href}
-                className="flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-indigo-50 hover:text-brand"
+                className="flex min-h-[44px] shrink-0 touch-manipulation items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-indigo-50 hover:text-brand"
               >
                 <span>{n.icon}</span>
                 <span className="flex-1">{n.label}</span>

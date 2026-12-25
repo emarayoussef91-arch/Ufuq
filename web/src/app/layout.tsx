@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import UfuqLogo from "@/components/UfuqLogo";
+import VisitTracker from "@/components/VisitTracker";
 import {
   DEFAULT_OG_IMAGE,
   SITE_DESCRIPTION,
@@ -14,18 +16,23 @@ import {
 
 function HeaderFallback() {
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-        <div className="flex shrink-0 items-center gap-2">
-          <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand to-violet-600 text-lg font-black text-white shadow-lg shadow-indigo-500/30">
-            أ
-          </span>
+    <header
+      className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur"
+      style={{ paddingTop: "env(safe-area-inset-top)" }}
+    >
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <span aria-hidden="true" className="h-11 w-11 shrink-0 rounded-xl bg-slate-100 md:hidden" />
+          <UfuqLogo size="sm" />
           <span className="flex flex-col leading-none">
-            <span className="text-xl font-extrabold text-slate-900">أُفُق</span>
-            <span className="text-[11px] font-semibold text-slate-600">منصة تعليمية</span>
+            <span className="text-lg font-extrabold text-slate-900 sm:text-xl">أُفُق</span>
+            <span className="hidden text-[11px] font-semibold text-slate-600 sm:block">منصة تعليمية</span>
           </span>
         </div>
-        <div className="h-8 w-24 animate-pulse rounded-xl bg-slate-100" />
+        <div className="flex items-center gap-1.5">
+          <div className="h-10 w-10 animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-10 w-16 animate-pulse rounded-xl bg-slate-100 sm:w-24" />
+        </div>
       </div>
     </header>
   );
@@ -71,6 +78,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="flex min-h-full flex-col">
+        <VisitTracker />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:right-4 focus:top-4 focus:z-[200] focus:rounded-xl focus:bg-brand focus:px-4 focus:py-2.5 focus:text-sm focus:font-extrabold focus:text-white focus:shadow-xl"

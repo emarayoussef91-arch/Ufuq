@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_NAME } from "@/lib/site-url";
+import { SITE_NAME, SUPPORT_EMAIL } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: `سياسة الاسترجاع | ${SITE_NAME}`,
@@ -43,7 +43,11 @@ export default function RefundPolicyPage() {
         <section>
           <h2 className="text-lg font-black text-slate-900">4) طريقة تقديم الطلب</h2>
           <p>
-            ابعتلنا على support@ufuq.com من نفس الإيميل المسجل بيه، واكتب رقم الطلب وسبب الاسترجاع. بنرد خلال 2–5 أيام عمل،
+            ابعتلنا على{" "}
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="font-bold text-brand hover:underline" dir="ltr">
+              {SUPPORT_EMAIL}
+            </a>{" "}
+            من نفس الإيميل المسجل بيه، واكتب رقم الطلب وسبب الاسترجاع. بنرد خلال 2–5 أيام عمل،
             والاسترجاع بيتم بنفس طريقة الدفع.
           </p>
         </section>

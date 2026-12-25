@@ -5,6 +5,7 @@ import Link from "next/link";
 import { submitOrderAction } from "@/app/actions/orders";
 import { startPaymobPaymentAction } from "@/app/actions/payments";
 import { formatPrice } from "@/lib/format";
+import { SUPPORT_EMAIL } from "@/lib/site-url";
 import type { PaymentSettings } from "@/lib/settings";
 
 type Props = {
@@ -186,7 +187,11 @@ export default function CheckoutForm({
           <h2 className="text-lg font-black text-slate-900">1) اختار طريقة الدفع</h2>
           {!anyManualConfigured && !paymobEnabled && (
             <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold leading-6 text-amber-900">
-              طرق الدفع اليدوي لم تُضبط بعد من لوحة الإدارة. يمكنك التواصل مع الدعم على support@ufuq.com.
+              طرق الدفع اليدوي لم تُضبط بعد من لوحة الإدارة. يمكنك التواصل مع الدعم على{" "}
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="font-bold underline" dir="ltr">
+                {SUPPORT_EMAIL}
+              </a>
+              .
             </p>
           )}
           <div role="radiogroup" aria-label="طريقة الدفع" className={`mt-4 grid gap-3 ${methods.length > 3 ? "sm:grid-cols-2" : methods.length === 1 ? "sm:grid-cols-1" : "sm:grid-cols-3"}`}>

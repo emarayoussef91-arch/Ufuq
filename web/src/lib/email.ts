@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { getSiteUrl } from "@/lib/site-url";
+import { OWNER_EMAIL, getSiteUrl } from "@/lib/site-url";
 
 type SendEmailInput = {
   to: string | string[] | null | undefined;
@@ -20,10 +20,11 @@ export async function getSiteOrigin(): Promise<string> {
 }
 
 export function adminEmails(): string[] {
-  return (process.env.ADMIN_EMAIL ?? "")
+  const configured = (process.env.ADMIN_EMAIL ?? "")
     .split(",")
     .map((s) => s.trim())
     .filter((s) => s.includes("@"));
+  return configured.length > 0 ? configured : [OWNER_EMAIL];
 }
 
 /** يبعت إيميل عبر Resend لو RESEND_API_KEY متظبط — غير كده بيتجاهل بهدوء */

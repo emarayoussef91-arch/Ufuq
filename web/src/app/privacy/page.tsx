@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_NAME } from "@/lib/site-url";
+import { SITE_NAME, SUPPORT_EMAIL } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: `سياسة الخصوصية | ${SITE_NAME}`,
@@ -51,8 +51,11 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-black text-slate-900">5) حقوقك</h2>
           <p>
-            تقدر تطلب تعديل بياناتك أو حذف حسابك في أي وقت بالتواصل معانا على support@ufuq.com. بعض البيانات (زي سجلات الطلبات)
-            ممكن نحتفظ بيها للمتطلبات المحاسبية والقانونية.
+            تقدر تطلب تعديل بياناتك أو حذف حسابك في أي وقت بالتواصل معانا على{" "}
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="font-bold text-brand hover:underline" dir="ltr">
+              {SUPPORT_EMAIL}
+            </a>
+            . بعض البيانات (زي سجلات الطلبات) ممكن نحتفظ بيها للمتطلبات المحاسبية والقانونية.
           </p>
         </section>
       </div>

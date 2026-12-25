@@ -6,6 +6,8 @@ export const SITE_TAGLINE = "منصة تعليمية — كورسات من أف�
 export const SITE_DESCRIPTION =
   "أُفُق منصة تعليمية مصرية بتجمع أفضل المدرسين والطلبة: كورسات فيديو، ملفات، وتدريبات، مع متابعة تقدمك في أي وقت ومن أي مكان.";
 export const DEFAULT_OG_IMAGE = "/og.png";
+export const OWNER_EMAIL = "emarayoussef91@gmail.com";
+export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || OWNER_EMAIL;
 
 function normalizeOrigin(raw: string | undefined | null): string | null {
   if (!raw) return null;

@@ -1186,13 +1186,18 @@ export async function getAdminOverview() {
       publishedCourses: demoAdminCourses.filter((c) => c.status === "published").length,
       totalOrders: demoAdminOrders.length,
       paidOrders: demoAdminOrders.filter((o) => o.status === "paid").length,
+      totalVisits: 0,
+      todayVisits: 0,
     };
   }
   const supabase = await createClient();
-  const [orders, courses, teachers] = await Promise.all([
+  const todayCairo = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
+  const [orders, courses, teachers, settingsRes, dailyRes] = await Promise.all([
     supabase.from("orders").select("id, status"),
     supabase.from("courses").select("id, status"),
     supabase.from("teacher_profiles").select("id, is_approved"),
+    supabase.from("site_settings").select("total_visits").eq("id", 1).maybeSingle(),
+    supabase.from("daily_visits").select("visits").eq("visit_date", todayCairo).maybeSingle(),
   ]);
   const o = (orders.data ?? []) as Array<{ status: string }>;
   const c = (courses.data ?? []) as Array<{ status: string }>;
@@ -1204,6 +1209,8 @@ export async function getAdminOverview() {
     publishedCourses: c.filter((x) => x.status === "published").length,
     totalOrders: o.length,
     paidOrders: o.filter((x) => x.status === "paid").length,
+    totalVisits: Number((settingsRes.data as { total_visits?: number | null } | null)?.total_visits ?? 0),
+    todayVisits: Number((dailyRes.data as { visits?: number | null } | null)?.visits ?? 0),
   };
 }
 

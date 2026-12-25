@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { signUpAction } from "@/app/actions/auth";
 import { roleHome } from "@/lib/demo-auth";
 import { normalizeEgyptPhone } from "@/lib/phone";
+import UfuqLogo from "@/components/UfuqLogo";
 import {
   buildAuthUrl,
   resolvePostAuthDestination,
@@ -151,9 +152,7 @@ export default function RegisterClient({
     <div className="mx-auto max-w-lg px-4 py-12">
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8 dark:shadow-none">
         <div className="text-center">
-          <span aria-hidden="true" className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-brand to-violet-600 text-xl font-black text-white">
-            أ
-          </span>
+          <UfuqLogo size="lg" className="mx-auto" />
           <h1 className="mt-3 text-2xl font-black text-slate-900">
             {role === "teacher" ? "سجّل كمدرس في أُفُق" : "اعمل حساب طالب في أُفُق"}
           </h1>
