@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import LogoutButton from "@/components/LogoutButton";
@@ -149,143 +150,146 @@ export default function MobileNav({
         </svg>
       </button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-[100] md:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="القائمة الرئيسية"
-          id="mobile-nav-drawer"
-        >
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
-            onClick={closeDrawer}
-            aria-hidden="true"
-          />
-          <div
-            ref={drawerRef}
-            className="fixed inset-y-0 right-0 flex w-[min(88vw,340px)] flex-col overflow-hidden bg-white shadow-2xl sm:w-[380px]"
-            style={{
-              paddingTop: "max(1rem, env(safe-area-inset-top))",
-              paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
-              paddingRight: "max(1rem, env(safe-area-inset-right))",
-              paddingLeft: "max(1rem, env(safe-area-inset-left))",
-            }}
+            className="fixed inset-0 z-[999] md:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="القائمة الرئيسية"
+            id="mobile-nav-drawer"
           >
-            <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-4">
-              <Link
-                href="/"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              >
-                <UfuqLogo size="sm" />
-                <span className="flex flex-col leading-none">
-                  <span className="text-xl font-extrabold text-slate-900">أُفُق</span>
-                  <span className="mt-1 text-[11px] font-semibold text-slate-500">منصة تعليمية</span>
-                </span>
-              </Link>
-              <button
-                ref={closeRef}
-                type="button"
-                onClick={closeDrawer}
-                aria-label="إغلاق القائمة"
-                className="grid h-11 w-11 shrink-0 touch-manipulation place-items-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              >
-                <svg
-                  className="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
-              </button>
-            </div>
-
-            {/* موبايل: عمود واحد • تابلت: عمودين عشان الاستفادة من المساحة */}
-            <nav
-              aria-label="تنقل الموقع"
-              className="mt-5 grid flex-1 grid-cols-1 content-start gap-1.5 overflow-y-auto overscroll-contain pb-1 sm:grid-cols-2"
+            <div
+              className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
+              onClick={closeDrawer}
+              aria-hidden="true"
+            />
+            <div
+              ref={drawerRef}
+              className="fixed inset-y-0 right-0 flex w-[min(88vw,340px)] flex-col overflow-hidden bg-white shadow-2xl sm:w-[380px]"
+              style={{
+                paddingTop: "max(1rem, env(safe-area-inset-top))",
+                paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
+                paddingRight: "max(1rem, env(safe-area-inset-right))",
+                paddingLeft: "max(1rem, env(safe-area-inset-left))",
+              }}
             >
-              {links.map((item) => {
-                const active = isActivePath(pathname, item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex min-h-[46px] touch-manipulation items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-bold transition ${
-                      active
-                        ? "bg-indigo-50 text-brand ring-1 ring-indigo-100"
-                        : "text-slate-700 hover:bg-slate-100 hover:text-brand"
-                    }`}
+              <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-4">
+                <Link
+                  href="/"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                >
+                  <UfuqLogo size="sm" />
+                  <span className="flex flex-col leading-none">
+                    <span className="text-xl font-extrabold text-slate-900">أُفُق</span>
+                    <span className="mt-1 text-[11px] font-semibold text-slate-500">منصة تعليمية</span>
+                  </span>
+                </Link>
+                <button
+                  ref={closeRef}
+                  type="button"
+                  onClick={closeDrawer}
+                  aria-label="إغلاق القائمة"
+                  className="grid h-11 w-11 shrink-0 touch-manipulation place-items-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                >
+                  <svg
+                    className="h-5 w-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    aria-hidden="true"
                   >
-                    <span aria-hidden="true" className="text-base">
-                      {item.icon}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                    {typeof item.badge === "number" && item.badge > 0 && (
-                      <span className="grid min-h-[20px] min-w-[20px] shrink-0 place-items-center rounded-full bg-rose-500 px-1.5 text-[10px] font-black leading-none text-white">
-                        {item.badge > 99 ? "99+" : item.badge}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
+                    <path d="M6 6l12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </div>
 
-            <div className="mt-4 space-y-2.5 border-t border-slate-200 pt-4">
-              {isAuthenticated ? (
-                <>
-                  {userName && (
-                    <div className="flex items-center gap-2.5 rounded-2xl bg-slate-50 px-3 py-2.5">
-                      <span
-                        aria-hidden="true"
-                        className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-indigo-50 text-sm font-black text-brand"
-                      >
-                        {userName.slice(0, 1)}
+              {/* موبايل: عمود واحد • تابلت: عمودين عشان الاستفادة من المساحة */}
+              <nav
+                aria-label="تنقل الموقع"
+                className="mt-5 grid flex-1 grid-cols-1 content-start gap-1.5 overflow-y-auto overscroll-contain pb-1 sm:grid-cols-2"
+              >
+                {links.map((item) => {
+                  const active = isActivePath(pathname, item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex min-h-[46px] touch-manipulation items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-bold transition ${
+                        active
+                          ? "bg-indigo-50 text-brand ring-1 ring-indigo-100"
+                          : "text-slate-700 hover:bg-slate-100 hover:text-brand"
+                      }`}
+                    >
+                      <span aria-hidden="true" className="text-base">
+                        {item.icon}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-extrabold text-slate-800">{userName}</span>
-                        <span className="block text-[11px] font-semibold text-slate-500">{roleLabel(role)}</span>
-                      </span>
-                    </div>
-                  )}
-                  <LogoutButton className="flex min-h-[46px] w-full touch-manipulation items-center justify-center border border-slate-200 text-slate-700 hover:border-rose-200" />
-                </>
-              ) : (
-                <>
-                  <Link
-                    href="/login"
-                    onClick={() => setOpen(false)}
-                    className="flex min-h-[46px] w-full touch-manipulation items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-800 transition hover:border-brand hover:text-brand"
-                  >
-                    تسجيل الدخول
-                  </Link>
-                  <Link
-                    href="/register?role=student"
-                    onClick={() => setOpen(false)}
-                    className="flex min-h-[46px] w-full touch-manipulation items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-brand-dark"
-                  >
-                    حساب طالب جديد
-                  </Link>
-                  <Link
-                    href="/register?role=teacher"
-                    onClick={() => setOpen(false)}
-                    className="flex min-h-[46px] w-full touch-manipulation items-center justify-center rounded-xl bg-indigo-50 px-4 py-2.5 text-sm font-extrabold text-brand transition hover:bg-indigo-100"
-                  >
-                    سجّل كمدرس
-                  </Link>
-                </>
-              )}
+                      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                      {typeof item.badge === "number" && item.badge > 0 && (
+                        <span className="grid min-h-[20px] min-w-[20px] shrink-0 place-items-center rounded-full bg-rose-500 px-1.5 text-[10px] font-black leading-none text-white">
+                          {item.badge > 99 ? "99+" : item.badge}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              <div className="mt-4 space-y-2.5 border-t border-slate-200 pt-4">
+                {isAuthenticated ? (
+                  <>
+                    {userName && (
+                      <div className="flex items-center gap-2.5 rounded-2xl bg-slate-50 px-3 py-2.5">
+                        <span
+                          aria-hidden="true"
+                          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-indigo-50 text-sm font-black text-brand"
+                        >
+                          {userName.slice(0, 1)}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-extrabold text-slate-800">{userName}</span>
+                          <span className="block text-[11px] font-semibold text-slate-500">{roleLabel(role)}</span>
+                        </span>
+                      </div>
+                    )}
+                    <LogoutButton className="flex min-h-[46px] w-full touch-manipulation items-center justify-center border border-slate-200 text-slate-700 hover:border-rose-200" />
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/login"
+                      onClick={() => setOpen(false)}
+                      className="flex min-h-[46px] w-full touch-manipulation items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-800 transition hover:border-brand hover:text-brand"
+                    >
+                      تسجيل الدخول
+                    </Link>
+                    <Link
+                      href="/register?role=student"
+                      onClick={() => setOpen(false)}
+                      className="flex min-h-[46px] w-full touch-manipulation items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-brand-dark"
+                    >
+                      حساب طالب جديد
+                    </Link>
+                    <Link
+                      href="/register?role=teacher"
+                      onClick={() => setOpen(false)}
+                      className="flex min-h-[46px] w-full touch-manipulation items-center justify-center rounded-xl bg-indigo-50 px-4 py-2.5 text-sm font-extrabold text-brand transition hover:bg-indigo-100"
+                    >
+                      سجّل كمدرس
+                    </Link>
+                  </>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
