@@ -3,10 +3,22 @@
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { translateQuizError } from "@/lib/exams";
+import type { ActiveQuizAttempt } from "@/lib/types";
 
-export type SubmitQuizResult = { ok: true; pendingReview: true } | { ok: false; error: string };
+export type SubmitQuizResult =
+  | { ok: true; pendingReview: true; attemptNumber?: number; timedOut?: boolean }
+  | { ok: false; error: string };
+
+export type StartQuizResult =
+  | { ok: true; attempt: ActiveQuizAttempt }
+  | { ok: false; error: string; expired?: boolean };
+
+export type SaveProgressResult = { ok: true; savedAt: string } | { ok: false; error: string; expired?: boolean };
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const QID_RE = /^[0-9a-f-]{36}$/i;
 
 function allowedExt(ext: string): boolean {
   return ["pdf", "jpg", "jpeg", "png", "webp"].includes(ext);
@@ -31,36 +43,134 @@ function contentTypeFor(ext: string): string {
   return "image/jpeg";
 }
 
-function translateQuizError(raw: string): string {
-  const msg = (raw ?? "").toLowerCase();
-  if (msg.includes("already attempted")) return "سلّمت الامتحان ده قبل كده — لكل طالب محاولة واحدة بس، والنتيجة هتظهر بعد مراجعة المدرس";
-  if (msg.includes("not enrolled")) return "الامتحان ده متاح للطلبة المشتركين في الكورس فقط";
-  if (msg.includes("not published")) return "الامتحان ده مش متاح حاليًا";
-  if (msg.includes("no questions")) return "الامتحان لسه مفيهوش أسئلة";
-  if (msg.includes("quiz not found")) return "الامتحان غير موجود";
-  if (
-    msg.includes("could not find the function") ||
-    msg.includes("schema cache") ||
-    msg.includes("does not exist") ||
-    msg.includes("answer_files") ||
-    msg.includes("question_type")
-  ) {
-    return "تحديث الامتحانات لسه مش متشغّل — الإدارة لازم تشغّل ملف patch_quiz_review.sql في Supabase";
+function sanitizeAnswers(raw: unknown): Record<string, number | string> {
+  const out: Record<string, number | string> = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const [qid, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!QID_RE.test(qid)) continue;
+    if (typeof v === "number" && Number.isInteger(v) && v >= 0) {
+      out[qid] = v;
+    } else if (typeof v === "string" && v.trim()) {
+      out[qid] = v.trim().slice(0, 5000);
+    }
   }
-  return "تعذر تسليم الامتحان، حاول تاني";
+  return out;
+}
+
+function sanitizeStringMap(raw: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (QID_RE.test(k) && typeof v === "string" && v) out[k] = v;
+  }
+  return out;
+}
+
+function buildProgressPayload(
+  answers: Record<string, number> | undefined,
+  texts: Record<string, string> | undefined,
+): Record<string, number | string> {
+  const payload: Record<string, number | string> = {};
+  if (answers && typeof answers === "object") {
+    for (const [qid, v] of Object.entries(answers)) {
+      if (QID_RE.test(qid) && typeof v === "number" && Number.isInteger(v) && v >= 0) payload[qid] = v;
+    }
+  }
+  if (texts && typeof texts === "object") {
+    for (const [qid, v] of Object.entries(texts)) {
+      if (QID_RE.test(qid) && typeof v === "string" && v.trim()) payload[qid] = v.trim().slice(0, 5000);
+    }
+  }
+  return payload;
+}
+
+/** بدء أو استئناف محاولة امتحان (المحاولات والمؤقّت مفروضين من السيرفر) */
+export async function startQuizAttemptAction(quizId: string): Promise<StartQuizResult> {
+  if (!isSupabaseConfigured()) return { ok: false, error: "الامتحانات متاحة بعد ربط قاعدة البيانات." };
+  const id = String(quizId ?? "").trim();
+  if (!UUID_RE.test(id)) return { ok: false, error: "الامتحان غير محدد" };
+
+  const session = await getSession();
+  if (!session) return { ok: false, error: "لازم تسجّل الدخول الأول" };
+  if (session.isDemo) return { ok: false, error: "ده وضع تجريبي — الامتحانات بتتفعّل بعد ربط Supabase." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("start_quiz_attempt", { p_quiz_id: id });
+  if (error) return { ok: false, error: translateQuizError(error.message ?? "") };
+
+  const row = (data ?? null) as Record<string, unknown> | null;
+  if (!row) return { ok: false, error: translateQuizError("") };
+
+  if (row.submitted_expired === true) {
+    return {
+      ok: false,
+      expired: true,
+      error: "انتهى وقت المحاولة واتسلّمت تلقائيًا — حدّث الصفحة عشان تشوف النتيجة",
+    };
+  }
+
+  const attempt: ActiveQuizAttempt = {
+    attempt_id: String(row.attempt_id ?? ""),
+    attempt_number: Number(row.attempt_number ?? 1) || 1,
+    max_attempts: Number(row.max_attempts ?? 1) || 1,
+    started_at: String(row.started_at ?? new Date().toISOString()),
+    expires_at: row.expires_at ? String(row.expires_at) : null,
+    remaining_seconds: typeof row.remaining_seconds === "number" ? row.remaining_seconds : null,
+    answers: sanitizeAnswers(row.answers),
+    answer_files: sanitizeStringMap(row.answer_files),
+  };
+  if (!attempt.attempt_id) return { ok: false, error: translateQuizError("") };
+  return { ok: true, attempt };
+}
+
+/** حفظ تلقائي لمسودة إجابات المحاولة الجارية */
+export async function saveQuizProgressAction(input: {
+  quizId: string;
+  attemptId: string;
+  answers?: Record<string, number>;
+  texts?: Record<string, string>;
+}): Promise<SaveProgressResult> {
+  const quizId = String(input?.quizId ?? "").trim();
+  const attemptId = String(input?.attemptId ?? "").trim();
+  if (!UUID_RE.test(quizId) || !UUID_RE.test(attemptId)) {
+    return { ok: false, error: "المحاولة غير محددة" };
+  }
+  if (!isSupabaseConfigured()) return { ok: false, error: "الامتحانات متاحة بعد ربط قاعدة البيانات." };
+
+  const session = await getSession();
+  if (!session) return { ok: false, error: "لازم تسجّل الدخول الأول" };
+  if (session.isDemo) return { ok: false, error: "ده وضع تجريبي" };
+
+  const supabase = await createClient();
+  const payload = buildProgressPayload(input.answers, input.texts);
+  const { data, error } = await supabase.rpc("save_quiz_progress", {
+    p_quiz_id: quizId,
+    p_attempt_id: attemptId,
+    p_answers: payload,
+    p_answer_files: {},
+  });
+  if (error) {
+    const raw = error.message ?? "";
+    const expired = raw.toLowerCase().includes("time expired");
+    return { ok: false, error: translateQuizError(raw), expired };
+  }
+  const row = (data ?? null) as { saved_at?: string } | null;
+  return { ok: true, savedAt: row?.saved_at ?? new Date().toISOString() };
 }
 
 export async function submitQuizAttemptAction(formData: FormData): Promise<SubmitQuizResult> {
   if (!isSupabaseConfigured()) return { ok: false, error: "الامتحانات متاحة بعد ربط قاعدة البيانات." };
 
   const quizId = String(formData.get("quizId") ?? "").trim();
-  if (!quizId) return { ok: false, error: "الامتحان غير محدد" };
+  if (!UUID_RE.test(quizId)) return { ok: false, error: "الامتحان غير محدد" };
+  const attemptIdRaw = String(formData.get("attemptId") ?? "").trim();
+  const attemptId = UUID_RE.test(attemptIdRaw) ? attemptIdRaw : null;
 
   const session = await getSession();
   if (!session) return { ok: false, error: "لازم تسجّل الدخول الأول" };
   if (session.isDemo) return { ok: false, error: "ده وضع تجريبي — الامتحانات بتتفعّل بعد ربط Supabase." };
 
-  // 1) تجهيز الإجابات: اختيار من متعدد (رقم) + مقالي (نص)
+  // 1) تجهيز الإجابات: اختيار من متعدد/صح وخطأ (رقم) + مقالي (نص)
   let rawAnswers: Record<string, unknown> = {};
   try {
     const parsed = JSON.parse(String(formData.get("answers") ?? "{}"));
@@ -68,16 +178,7 @@ export async function submitQuizAttemptAction(formData: FormData): Promise<Submi
   } catch {
     rawAnswers = {};
   }
-
-  const cleanAnswers: Record<string, number | string> = {};
-  for (const [qid, v] of Object.entries(rawAnswers)) {
-    if (!/^[0-9a-f-]{36}$/i.test(qid)) continue;
-    if (typeof v === "number" && Number.isInteger(v) && v >= 0) {
-      cleanAnswers[qid] = v;
-    } else if (typeof v === "string" && v.trim()) {
-      cleanAnswers[qid] = v.trim().slice(0, 5000);
-    }
-  }
+  const cleanAnswers = sanitizeAnswers(rawAnswers);
 
   // 2) رفع ملفات الإجابات المقالية (PDF / صور) على bucket خاص
   const supabase = await createClient();
@@ -87,7 +188,7 @@ export async function submitQuizAttemptAction(formData: FormData): Promise<Submi
   for (const [key, value] of formData.entries()) {
     if (!key.startsWith("file_")) continue;
     const qid = key.slice(5);
-    if (!/^[0-9a-f-]{36}$/i.test(qid)) continue;
+    if (!QID_RE.test(qid)) continue;
     if (!(value instanceof File) || value.size === 0) continue;
 
     if (value.size > MAX_FILE_BYTES) {
@@ -115,11 +216,12 @@ export async function submitQuizAttemptAction(formData: FormData): Promise<Submi
     fileMap[qid] = path;
   }
 
-  // 3) تسليم المحاولة للداتابيز (تصحيح تلقائي للاختيار من متعدد + إخفاء النتيجة)
-  const { error } = await supabase.rpc("submit_quiz_attempt", {
+  // 3) تسليم المحاولة للداتابيز (تصحيح تلقائي على السيرفر + فرض المؤقّت + إخفاء النتيجة لحد اعتماد المدرس)
+  const { data, error } = await supabase.rpc("submit_quiz_attempt", {
     p_quiz_id: quizId,
     p_answers: cleanAnswers,
     p_answer_files: fileMap,
+    p_attempt_id: attemptId,
   });
 
   if (error) {
@@ -133,5 +235,11 @@ export async function submitQuizAttemptAction(formData: FormData): Promise<Submi
     return { ok: false, error: translateQuizError(error.message ?? "") };
   }
 
-  return { ok: true, pendingReview: true };
+  const row = (data ?? null) as { attempt_number?: number; timed_out?: boolean } | null;
+  return {
+    ok: true,
+    pendingReview: true,
+    attemptNumber: typeof row?.attempt_number === "number" ? row.attempt_number : undefined,
+    timedOut: Boolean(row?.timed_out),
+  };
 }

@@ -3,18 +3,17 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getTeacherAssignmentDetail } from "@/lib/dashboard-queries";
-import { formatCairoDateTime, formatNumber, toCairoLocalInput } from "@/lib/format";
+import { formatCairoDateTime, formatNumber } from "@/lib/format";
 import {
   deleteAssignmentAction,
   gradeAssignmentSubmissionAction,
   updateAssignmentAction,
 } from "@/app/teacher/actions";
+import AssignmentFormFields from "@/components/AssignmentFormFields";
+import ConfirmButton from "@/components/ConfirmButton";
 
 type Params = Promise<{ id: string }>;
 type Search = Promise<{ msg?: string; err?: string }>;
-
-const inputCls =
-  "w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-brand focus:bg-white";
 
 export default async function TeacherAssignmentPage({
   params,
@@ -43,8 +42,16 @@ export default async function TeacherAssignmentPage({
         ← رجوع لإدارة الكورس
       </Link>
 
-      {msg && <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{msg}</p>}
-      {err && <p className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-600">{err}</p>}
+      {msg && (
+        <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
+          {msg}
+        </p>
+      )}
+      {err && (
+        <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-600">
+          {err}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -72,12 +79,13 @@ export default async function TeacherAssignmentPage({
         </div>
         <form action={deleteAssignmentAction}>
           <input type="hidden" name="assignmentId" value={assignment.id} />
-          <button
-            type="submit"
-            className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50"
+          <ConfirmButton
+            message={`متأكد إنك عايز تحذف الواجب "${assignment.title}"؟ هيتم حذف ${submissions.length} تسليم ودرجاتهم نهائيًا، ومش هينفع التراجع.`}
+            className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+            pendingText="جاري الحذف..."
           >
             حذف الواجب
-          </button>
+          </ConfirmButton>
         </form>
       </div>
 
@@ -92,109 +100,18 @@ export default async function TeacherAssignmentPage({
         <h3 className="text-base font-black text-slate-900">إعدادات الواجب</h3>
         <form action={updateAssignmentAction} className="mt-4 grid gap-3 sm:grid-cols-2">
           <input type="hidden" name="assignmentId" value={assignment.id} />
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-slate-600">عنوان الواجب *</label>
-            <input
-              name="title"
-              required
-              maxLength={200}
-              defaultValue={assignment.title}
-              className={inputCls}
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-slate-600">تعليمات / وصف الواجب</label>
-            <textarea
-              name="description"
-              rows={4}
-              maxLength={5000}
-              defaultValue={assignment.description ?? ""}
-              placeholder="اكتب للطلبة المطلوب منهم في الواجب ده بالتفصيل..."
-              className={`${inputCls} leading-7`}
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-slate-600">
-              آخر موعد للتسليم — بتوقيت القاهرة (اختياري)
-            </label>
-            <input
-              name="dueAt"
-              type="datetime-local"
-              defaultValue={toCairoLocalInput(assignment.due_at)}
-              dir="ltr"
-              className={inputCls}
-            />
-            <p className="mt-1 text-[11px] font-semibold text-slate-400">سيبه فاضي = من غير موعد تسليم.</p>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-bold text-slate-600">الدرجة العظمى (من كام) *</label>
-            <input
-              name="maxGrade"
-              type="number"
-              min={1}
-              max={1000}
-              step="0.5"
-              required
-              defaultValue={maxGrade}
-              dir="ltr"
-              className={inputCls}
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-slate-600">
-              مرفق الواجب (اختياري) — PDF/صورة (أقصى حجم 10 ميجا) أو رابط خارجي
-            </label>
-            {assignment.attachment_url && (
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2">
-                {attachmentUrl ? (
-                  <a
-                    href={attachmentUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-extrabold text-brand hover:underline"
-                  >
-                    📎 فتح المرفق الحالي {/^https?:\/\//i.test(assignment.attachment_url) ? "(رابط خارجي)" : "(ملف)"}
-                  </a>
-                ) : (
-                  <span className="text-xs font-semibold text-slate-500">📎 فيه مرفق محفوظ حاليًا</span>
-                )}
-                <label className="flex items-center gap-2 text-xs font-bold text-rose-600">
-                  <input type="checkbox" name="removeAttachment" className="h-4 w-4 accent-rose-600" />
-                  حذف المرفق الحالي
-                </label>
-              </div>
-            )}
-            <input
-              type="file"
-              name="attachmentFile"
-              accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-              className="block w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-indigo-50 file:px-4 file:py-2.5 file:text-xs file:font-extrabold file:text-brand hover:file:bg-indigo-100"
-            />
-            <input
-              name="attachmentLink"
-              type="url"
-              maxLength={1000}
-              dir="ltr"
-              placeholder="أو حط رابط مرفق جديد https://... (استبدل المرفق الحالي)"
-              className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-brand focus:bg-white"
-            />
-            <p className="mt-1 text-[11px] font-semibold text-slate-400">
-              ارفع ملف أو حط رابط — مش الاتنين مع بعض. أي ملف/رابط جديد بيستبدل المرفق الحالي، والطلبة المشتركين بس هيعرفوا
-              يفتحوه. سيبه فاضي لو مش عايز تغيّر المرفق.
-            </p>
-          </div>
-
-          <label className="flex items-center gap-2 text-xs font-bold text-slate-600 sm:col-span-2">
-            <input
-              type="checkbox"
-              name="isPublished"
-              defaultChecked={assignment.is_published}
-              className="h-4 w-4 accent-indigo-600"
-            />
-            نشر الواجب للطلبة (لو شلتها الواجب بيرجع مسودة ومش هيظهر للطلبة)
-          </label>
-
+          <AssignmentFormFields
+            defaults={{
+              title: assignment.title,
+              description: assignment.description,
+              dueAt: assignment.due_at,
+              maxGrade,
+              isPublished: assignment.is_published,
+              attachment_url: assignment.attachment_url,
+            }}
+            existingAttachment
+            attachmentOpenHref={attachmentUrl}
+          />
           <div className="sm:col-span-2">
             <button
               type="submit"
@@ -230,7 +147,8 @@ export default async function TeacherAssignmentPage({
             {submissions.map((s) => {
               const reviewed = Boolean(s.reviewed_at);
               const late =
-                Boolean(assignment.due_at) && new Date(s.submitted_at).getTime() > new Date(assignment.due_at as string).getTime();
+                Boolean(assignment.due_at) &&
+                new Date(s.submitted_at).getTime() > new Date(assignment.due_at as string).getTime();
               return (
                 <div
                   key={s.id}
@@ -248,7 +166,11 @@ export default async function TeacherAssignmentPage({
                       )}
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-400">
                         <span>سلّم: {formatCairoDateTime(s.submitted_at)}</span>
-                        {late && <span className="rounded bg-rose-50 px-1.5 py-0.5 font-extrabold text-rose-600">متأخر عن الموعد</span>}
+                        {late && (
+                          <span className="rounded bg-rose-50 px-1.5 py-0.5 font-extrabold text-rose-600">
+                            متأخر عن الموعد
+                          </span>
+                        )}
                       </div>
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs font-extrabold">

@@ -4,11 +4,13 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import LogoutButton from "@/components/LogoutButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import MobileNav from "@/components/MobileNav";
+import { getUnreadNotificationCount } from "@/lib/notifications";
 
 export default async function Header() {
   const session = isSupabaseConfigured() ? await getSession() : null;
   const role = session?.profile.role;
   const homeHref = role === "admin" ? "/admin" : role === "teacher" ? "/teacher" : "/dashboard";
+  const unread = session ? await getUnreadNotificationCount(session.userId) : 0;
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur">
@@ -52,6 +54,21 @@ export default async function Header() {
           <ThemeToggle />
           {session ? (
             <>
+              <Link
+                href="/notifications"
+                aria-label={unread > 0 ? `الإشعارات — ${unread} غير مقروء` : "الإشعارات"}
+                title="الإشعارات"
+                className="relative grid h-10 w-10 place-items-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-brand"
+              >
+                <span aria-hidden="true" className="text-lg">
+                  🔔
+                </span>
+                {unread > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 grid min-h-[18px] min-w-[18px] place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-black leading-none text-white shadow-sm">
+                    {unread > 99 ? "99+" : unread}
+                  </span>
+                )}
+              </Link>
               <Link
                 href="/profile"
                 className="hidden items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 sm:flex"

@@ -181,13 +181,15 @@ export type Quiz = {
   description: string | null;
   pass_percent: number;
   time_limit_minutes: number | null;
+  max_attempts: number;
+  show_answers: boolean;
   is_published: boolean;
   position: number;
   created_at: string;
   updated_at?: string;
 };
 
-export type QuestionType = "mcq" | "essay";
+export type QuestionType = "mcq" | "essay" | "true_false";
 
 export type QuizQuestion = {
   id: string;
@@ -224,6 +226,10 @@ export type QuizAttempt = {
   percent: number;
   passed: boolean;
   created_at: string;
+  started_at?: string | null;
+  submitted_at?: string | null;
+  expires_at?: string | null;
+  attempt_number?: number;
 };
 
 export type CourseQuizSummary = {
@@ -235,8 +241,11 @@ export type CourseQuizSummary = {
   questions_count: number;
   attempts_count: number;
   pending_review?: boolean;
+  in_progress?: boolean;
   best_percent: number | null;
   passed: boolean;
+  max_attempts?: number;
+  attempts_left?: number;
 };
 
 export type StudentQuizQuestion = {
@@ -255,6 +264,8 @@ export type StudentQuiz = {
   description: string | null;
   pass_percent: number;
   time_limit_minutes: number | null;
+  max_attempts: number;
+  show_answers: boolean;
   questions: StudentQuizQuestion[];
 };
 
@@ -274,12 +285,14 @@ export type QuizReviewItem = {
 export type QuizResult = {
   attempt_id: string;
   quiz_id: string;
+  attempt_number?: number;
   score: number;
   max_score: number;
   percent: number;
   passed: boolean;
   correct_count: number;
   total_questions: number;
+  show_answers?: boolean;
   review: QuizReviewItem[];
 };
 
@@ -287,15 +300,40 @@ export type MyQuizAttempt =
   | {
       status: "pending";
       attempt_id: string;
+      attempt_number?: number;
       submitted_at?: string;
     }
   | {
       status: "released";
       attempt_id: string;
+      attempt_number?: number;
       submitted_at?: string;
       released_at?: string | null;
+      show_answers?: boolean;
       result: QuizResult;
     };
+
+export type QuizHistoryItem = {
+  attempt_id: string;
+  attempt_number: number;
+  submitted_at: string | null;
+  released: boolean;
+  score: number | null;
+  max_score: number | null;
+  percent: number | null;
+  passed: boolean | null;
+};
+
+export type ActiveQuizAttempt = {
+  attempt_id: string;
+  attempt_number: number;
+  max_attempts: number;
+  started_at: string;
+  expires_at: string | null;
+  remaining_seconds: number | null;
+  answers: Record<string, number | string>;
+  answer_files: Record<string, string>;
+};
 
 // ---------- البث المباشر (جلسات Zoom) ----------
 
@@ -376,4 +414,145 @@ export type StudentAssignment = {
   due_at: string | null;
   max_grade: number;
   created_at: string;
+};
+
+// ---------- الشهادات ----------
+
+export type CertificateEligibility = {
+  eligible: boolean;
+  reason: string | null;
+  percent?: number;
+  completed_lessons?: number;
+  total_lessons?: number;
+  required_lessons?: number;
+  required_percent?: number;
+  exams_required?: boolean;
+  passed_exams?: number;
+  published_exams?: number;
+};
+
+export type CertificateRecord = {
+  id: string;
+  certificate_number: string;
+  verification_code: string;
+  issued_at: string;
+  language: "ar" | "en";
+  revoked_at: string | null;
+  revoke_reason: string | null;
+};
+
+export type MyCertificateRow = {
+  course_id: string;
+  course_title: string;
+  course_slug: string | null;
+  teacher_name: string | null;
+  enrolled_at: string;
+  eligibility: CertificateEligibility;
+  certificate: CertificateRecord | null;
+};
+
+export type CertificateDetail = {
+  id: string;
+  certificate_number: string;
+  verification_code: string;
+  issued_at: string;
+  language: "ar" | "en";
+  revoked_at: string | null;
+  revoke_reason: string | null;
+  student_name: string;
+  course_title: string;
+  course_slug: string | null;
+  teacher_name: string;
+};
+
+export type CertificateVerification = {
+  found: boolean;
+  valid?: boolean;
+  certificate_number?: string;
+  student_name?: string;
+  course_title?: string;
+  teacher_name?: string | null;
+  issued_at?: string;
+  revoked_at?: string | null;
+  status?: "valid" | "revoked";
+};
+
+// ---------- الإشعارات ----------
+
+export type NotificationType =
+  | "new_lesson"
+  | "new_quiz"
+  | "exam_result"
+  | "certificate"
+  | "order_paid"
+  | "new_enrollment"
+  | "payout_paid"
+  | "admin_announcement"
+  | "new_assignment"
+  | "assignment_submission"
+  | "assignment_grade"
+  | "general";
+
+export type AppNotification = {
+  id: string;
+  user_id: string;
+  type: NotificationType | string;
+  title: string;
+  body: string | null;
+  link: string | null;
+  dedupe_key: string;
+  read_at: string | null;
+  created_at: string;
+};
+
+// ---------- أرباح المدرس ----------
+
+export type TeacherSaleRow = {
+  id: string;
+  course_id: string;
+  course_title: string;
+  amount: number;
+  platform_fee: number;
+  teacher_share: number;
+  payment_method: string;
+  created_at: string;
+};
+
+export type TeacherCourseEarnings = {
+  course_id: string;
+  title: string;
+  sales_count: number;
+  total_sales: number;
+  commission: number;
+  net: number;
+};
+
+export type TeacherMonthlyEarnings = {
+  month: string;
+  label: string;
+  sales: number;
+  commission: number;
+  net: number;
+  orders: number;
+};
+
+export type TeacherEarningsSummary = {
+  total_sales: number;
+  total_commission: number;
+  net_earnings: number;
+  paid_payouts: number;
+  pending_payouts: number;
+  available_balance: number;
+  paid_orders_count: number;
+};
+
+export type TeacherEarningsData = {
+  summary: TeacherEarningsSummary;
+  sales: TeacherSaleRow[];
+  by_course: TeacherCourseEarnings[];
+  monthly: TeacherMonthlyEarnings[];
+  payouts: Payout[];
+  filters: { from: string; to: string; course: string };
+  course_options: Array<{ id: string; title: string }>;
+  range_error: string | null;
 };

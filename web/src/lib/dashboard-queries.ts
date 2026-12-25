@@ -3,7 +3,13 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { DEMO_USERS } from "@/lib/demo-auth";
 import { demoCategories, demoCourseDetails, demoCourses, demoTeachers } from "@/lib/demo-data";
 import { getStudentProgressSummary, type CourseProgressSummary } from "@/lib/progress";
+import { getMyCertificates } from "@/lib/certificates";
+import { getNotificationSummary } from "@/lib/notifications";
+import type { StudentExamRow } from "@/lib/exams";
+import { aggregateTeacherEarnings, parseEarningsFilters, round2, type RawPaidOrder } from "@/lib/earnings";
+import type { TeacherEarningsData } from "@/lib/types";
 import type {
+  AppNotification,
   Assignment,
   AssignmentSubmission,
   Coupon,
@@ -13,6 +19,7 @@ import type {
   EnrollmentWithCourse,
   Lesson,
   LiveSession,
+  MyCertificateRow,
   Order,
   OrderWithCourse,
   Payout,
@@ -191,11 +198,127 @@ const demoAdminTeachers: Array<{
 //  الطالب
 // ============================================================
 
-export async function getStudentDashboard(userId: string): Promise<{
+export type StudentContinueLearning = {
+  course_id: string;
+  course_title: string;
+  lesson_id: string;
+  lesson_title: string;
+  last_viewed_at: string;
+  percent: number;
+};
+
+export type StudentRecentCourse = {
+  course_id: string;
+  course_title: string;
+  thumbnail_url: string | null;
+  last_accessed_at: string;
+  percent: number;
+  completed: number;
+  total: number;
+};
+
+export type StudentAssignmentOverviewRow = {
+  id: string;
+  course_id: string;
+  course_title: string;
+  title: string;
+  due_at: string | null;
+  max_grade: number;
+  is_published: boolean;
+  submission_status: "not_submitted" | "submitted" | "graded";
+  grade: number | null;
+  submitted_at: string | null;
+};
+
+export type StudentDashboardData = {
   enrollments: EnrollmentWithCourse[];
   orders: OrderWithCourse[];
   progress: Record<string, CourseProgressSummary>;
-}> {
+  certificates: MyCertificateRow[];
+  notifications: { items: AppNotification[]; unread: number };
+  examResults: StudentExamRow[];
+  continueLearning: StudentContinueLearning | null;
+  recentCourses: StudentRecentCourse[];
+  assignments: StudentAssignmentOverviewRow[];
+};
+
+/** واجبات الطالب المنشورة في كورساته + حالة تسليمه/تصحيحه */
+export async function getStudentAssignmentsOverview(
+  studentId: string,
+  courses: Array<{ id: string; title: string }>,
+): Promise<StudentAssignmentOverviewRow[]> {
+  if (!isSupabaseConfigured() || !studentId || courses.length === 0) return [];
+  const titleById = new Map(courses.map((c) => [c.id, c.title]));
+  try {
+    const supabase = await createClient();
+    const { data: rows, error } = await supabase
+      .from("assignments")
+      .select("id, course_id, title, due_at, max_grade, is_published, created_at")
+      .in(
+        "course_id",
+        courses.map((c) => c.id),
+      )
+      .eq("is_published", true)
+      .order("due_at", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error || !rows) return [];
+
+    const list = rows as Array<{
+      id: string;
+      course_id: string;
+      title: string;
+      due_at: string | null;
+      max_grade: number | string;
+      is_published: boolean;
+    }>;
+    const ids = list.map((a) => a.id);
+    const subByAssignment = new Map<
+      string,
+      { grade: number | null; submitted_at: string | null; reviewed_at: string | null }
+    >();
+    if (ids.length > 0) {
+      const { data: subs } = await supabase
+        .from("assignment_submissions")
+        .select("assignment_id, grade, submitted_at, reviewed_at")
+        .eq("student_id", studentId)
+        .in("assignment_id", ids);
+      for (const s of (subs ?? []) as Array<{
+        assignment_id: string;
+        grade: number | string | null;
+        submitted_at: string | null;
+        reviewed_at: string | null;
+      }>) {
+        subByAssignment.set(s.assignment_id, {
+          grade: s.grade === null || s.grade === undefined ? null : Number(s.grade),
+          submitted_at: s.submitted_at,
+          reviewed_at: s.reviewed_at,
+        });
+      }
+    }
+
+    return list.map((a) => {
+      const sub = subByAssignment.get(a.id);
+      const graded = !!sub && (sub.grade !== null || sub.reviewed_at !== null);
+      return {
+        id: a.id,
+        course_id: a.course_id,
+        course_title: titleById.get(a.course_id) ?? "كورس",
+        title: a.title,
+        due_at: a.due_at,
+        max_grade: Number(a.max_grade),
+        is_published: a.is_published,
+        submission_status: !sub ? "not_submitted" : graded ? "graded" : "submitted",
+        grade: sub?.grade ?? null,
+        submitted_at: sub?.submitted_at ?? null,
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
+export async function getStudentDashboard(userId: string): Promise<StudentDashboardData> {
   if (!isSupabaseConfigured()) {
     const enrollments: EnrollmentWithCourse[] = demoCourses.slice(0, 2).map((c, i) => ({
       id: `demo-enr-${i + 1}`,
@@ -215,12 +338,77 @@ export async function getStudentDashboard(userId: string): Promise<{
       },
     }));
     const progress: Record<string, CourseProgressSummary> = {};
-    for (const e of enrollments) {
+    const recentCourses: StudentRecentCourse[] = [];
+    let continueLearning: StudentContinueLearning | null = null;
+    enrollments.forEach((e, idx) => {
       const detail = demoCourseDetails.find((d) => d.id === e.course_id);
-      const total = detail ? detail.sections.reduce((n, s) => n + s.lessons.length, 0) : 0;
-      progress[e.course_id] = { total, completed: 0, percent: 0 };
-    }
-    return { enrollments, orders: demoStudentOrders, progress };
+      const lessons = detail ? detail.sections.flatMap((s) => s.lessons) : [];
+      const total = lessons.length;
+      // في الديمو بنورّي شكل التقدم بشكل بسيط
+      const completed = idx === 1 ? Math.max(1, Math.floor(total / 3)) : 0;
+      const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+      progress[e.course_id] = { total, completed, percent };
+      const lastAccessed = idx === 1 ? "2026-12-20T18:00:00Z" : "2026-12-10T12:00:00Z";
+      if (e.course) {
+        recentCourses.push({
+          course_id: e.course_id,
+          course_title: e.course.title,
+          thumbnail_url: e.course.thumbnail_url,
+          last_accessed_at: lastAccessed,
+          percent,
+          completed,
+          total,
+        });
+      }
+      if (!continueLearning && idx === 1 && lessons.length > 0 && e.course) {
+        continueLearning = {
+          course_id: e.course_id,
+          course_title: e.course.title,
+          lesson_id: lessons[Math.min(completed, lessons.length - 1)]?.id ?? lessons[0].id,
+          lesson_title: lessons[Math.min(completed, lessons.length - 1)]?.title ?? lessons[0].title,
+          last_viewed_at: lastAccessed,
+          percent,
+        };
+      }
+    });
+    recentCourses.sort((a, b) => new Date(b.last_accessed_at).getTime() - new Date(a.last_accessed_at).getTime());
+
+    const demoNotifications: AppNotification[] = [
+      {
+        id: "demo-notif-1",
+        user_id: DEMO_STUDENT_ID,
+        type: "order_paid",
+        title: "تم تأكيد اشتراكك 🎉",
+        body: "اتفعّل الكورس في حسابك، تقدر تبدأ التعلم دلوقتي",
+        link: "/dashboard",
+        dedupe_key: "demo:1",
+        read_at: null,
+        created_at: "2026-12-20T12:00:00Z",
+      },
+      {
+        id: "demo-notif-2",
+        user_id: DEMO_STUDENT_ID,
+        type: "new_lesson",
+        title: "درس جديد متاح",
+        body: "تمت إضافة درس جديد في أحد كورساتك",
+        link: "/dashboard",
+        dedupe_key: "demo:2",
+        read_at: null,
+        created_at: "2026-12-19T10:00:00Z",
+      },
+    ];
+
+    return {
+      enrollments,
+      orders: demoStudentOrders,
+      progress,
+      certificates: [],
+      notifications: { items: demoNotifications, unread: demoNotifications.length },
+      examResults: [],
+      continueLearning,
+      recentCourses: recentCourses.slice(0, 4),
+      assignments: [],
+    };
   }
 
   const supabase = await createClient();
@@ -238,15 +426,114 @@ export async function getStudentDashboard(userId: string): Promise<{
   ]);
 
   const enrollments = (enr as unknown as EnrollmentWithCourse[] | null) ?? [];
-  const progress = await getStudentProgressSummary(
-    userId,
-    Array.from(new Set(enrollments.map((e) => e.course_id).filter(Boolean))),
-  );
+  const courseIds = Array.from(new Set(enrollments.map((e) => e.course_id).filter(Boolean)));
+  const courseTitles = new Map<string, string>();
+  const coursesForAssignments: Array<{ id: string; title: string }> = [];
+  for (const e of enrollments) {
+    const title = e.course?.title ?? "كورس";
+    courseTitles.set(e.course_id, title);
+    coursesForAssignments.push({ id: e.course_id, title });
+  }
+
+  const [progress, certificates, notificationSummary, examGroups, progressRes, assignments] = await Promise.all([
+    getStudentProgressSummary(userId, courseIds),
+    getMyCertificates(),
+    getNotificationSummary(userId, 6),
+    Promise.all(
+      courseIds.map(async (cid): Promise<StudentExamRow[]> => {
+        try {
+          const { data, error } = await supabase.rpc("get_my_course_results", { p_course_id: cid });
+          if (error || !Array.isArray(data)) return [];
+          const rows = data as Array<Omit<StudentExamRow, "course_id" | "course_title">>;
+          return rows.map((row) => ({
+            ...row,
+            course_id: cid,
+            course_title: courseTitles.get(cid) ?? "كورس",
+          }));
+        } catch {
+          return [];
+        }
+      }),
+    ),
+    supabase
+      .from("lesson_progress")
+      .select("lesson_id, course_id, last_viewed_at")
+      .eq("student_id", userId)
+      .not("last_viewed_at", "is", null)
+      .order("last_viewed_at", { ascending: false })
+      .limit(60),
+    getStudentAssignmentsOverview(userId, coursesForAssignments),
+  ]);
+
+  const progRows =
+    (progressRes.data as Array<{ lesson_id: string; course_id: string | null; last_viewed_at: string | null }> | null) ?? [];
+
+  const lessonInfo = new Map<string, { title: string; course_id: string }>();
+  const lessonIds = Array.from(new Set(progRows.slice(0, 15).map((r) => r.lesson_id).filter(Boolean)));
+  if (lessonIds.length > 0) {
+    try {
+      const { data: lessonRows } = await supabase.from("lessons").select("id, title, course_id").in("id", lessonIds);
+      for (const l of (lessonRows ?? []) as Array<{ id: string; title: string; course_id: string }>) {
+        lessonInfo.set(l.id, { title: l.title, course_id: l.course_id });
+      }
+    } catch {
+      // أسماء الدروس اختيارية
+    }
+  }
+
+  const lastAccessByCourse = new Map<string, string>();
+  for (const r of progRows) {
+    if (!r.last_viewed_at) continue;
+    const cid = r.course_id ?? lessonInfo.get(r.lesson_id)?.course_id ?? null;
+    if (!cid || !courseTitles.has(cid)) continue;
+    const prev = lastAccessByCourse.get(cid);
+    if (!prev || r.last_viewed_at > prev) lastAccessByCourse.set(cid, r.last_viewed_at);
+  }
+
+  let continueLearning: StudentContinueLearning | null = null;
+  for (const r of progRows) {
+    const info = lessonInfo.get(r.lesson_id);
+    const cid = r.course_id ?? info?.course_id ?? null;
+    if (!info || !cid || !courseTitles.has(cid)) continue;
+    const pr = progress[cid] ?? { total: 0, completed: 0, percent: 0 };
+    continueLearning = {
+      course_id: cid,
+      course_title: courseTitles.get(cid) ?? "كورس",
+      lesson_id: r.lesson_id,
+      lesson_title: info.title,
+      last_viewed_at: r.last_viewed_at ?? new Date().toISOString(),
+      percent: pr.percent,
+    };
+    break;
+  }
+
+  const recentCourses: StudentRecentCourse[] = enrollments
+    .filter((e) => Boolean(e.course))
+    .map((e) => {
+      const pr = progress[e.course_id] ?? { total: 0, completed: 0, percent: 0 };
+      return {
+        course_id: e.course_id,
+        course_title: e.course?.title ?? "كورس",
+        thumbnail_url: e.course?.thumbnail_url ?? null,
+        last_accessed_at: lastAccessByCourse.get(e.course_id) ?? e.created_at,
+        percent: pr.percent,
+        completed: pr.completed,
+        total: pr.total,
+      };
+    })
+    .sort((a, b) => new Date(b.last_accessed_at).getTime() - new Date(a.last_accessed_at).getTime())
+    .slice(0, 4);
 
   return {
     enrollments,
     orders: (orders as unknown as OrderWithCourse[] | null) ?? [],
     progress,
+    certificates,
+    notifications: notificationSummary,
+    examResults: examGroups.flat(),
+    continueLearning,
+    recentCourses,
+    assignments,
   };
 }
 
@@ -324,6 +611,90 @@ export async function getTeacherOverview(teacherId: string): Promise<{
         balance: 0,
       },
     payouts: (payouts as Payout[] | null) ?? [],
+  };
+}
+
+/**
+ * بيانات لوحة أرباح المدرس:
+ * - الطلبات المدفوعة فقط (status = paid) الخاصة بكورسات المدرس نفسه.
+ * - الملخص كل الفترات، وسجل المبيعات/الأرباح لكل كورس/الرسم الشهري بفلتر التاريخ والكورس (توقيت القاهرة).
+ */
+export async function getTeacherEarningsData(
+  teacherId: string,
+  rawFilters: { from?: string | null; to?: string | null; course?: string | null } = {},
+  now: Date = new Date(),
+): Promise<TeacherEarningsData> {
+  const filters = parseEarningsFilters(rawFilters, now);
+
+  if (!isSupabaseConfigured()) {
+    const courses = demoCourses.filter((c) => c.teacher_id === DEMO_TEACHER_ID);
+    const courseSet = new Set(courses.map((c) => c.id));
+    const orders: RawPaidOrder[] = demoStudentOrders
+      .filter((o) => o.status === "paid" && courseSet.has(o.course_id))
+      .map((o) => ({
+        id: o.id,
+        course_id: o.course_id,
+        amount: o.amount,
+        platform_fee: o.platform_fee,
+        teacher_share: o.teacher_share,
+        payment_method: o.payment_method,
+        created_at: o.created_at,
+      }));
+    const agg = aggregateTeacherEarnings({
+      orders,
+      courses: courses.map((c) => ({ id: c.id, title: c.title })),
+      payouts: [],
+      filters: { fromIso: filters.fromIso, toIso: filters.toIso, course: filters.course },
+      now,
+    });
+    return {
+      ...agg,
+      payouts: [],
+      filters: { from: filters.from, to: filters.to, course: filters.course },
+      course_options: courses.map((c) => ({ id: c.id, title: c.title })),
+      range_error: filters.error,
+    };
+  }
+
+  const supabase = await createClient();
+  const [{ data: courseRows }, { data: payoutRows }] = await Promise.all([
+    supabase.from("courses").select("id, title").eq("teacher_id", teacherId).order("created_at", { ascending: false }),
+    supabase.from("payouts").select("*").eq("teacher_id", teacherId).order("created_at", { ascending: false }),
+  ]);
+  const courses = ((courseRows as Array<{ id: string; title: string }> | null) ?? []).map((c) => ({
+    id: c.id,
+    title: c.title,
+  }));
+
+  let orders: RawPaidOrder[] = [];
+  if (courses.length > 0) {
+    const { data, error } = await supabase
+      .from("orders")
+      .select("id, course_id, amount, platform_fee, teacher_share, payment_method, created_at")
+      .eq("status", "paid")
+      .in("course_id", courses.map((c) => c.id))
+      .order("created_at", { ascending: false });
+    if (!error && Array.isArray(data)) orders = data as unknown as RawPaidOrder[];
+  }
+
+  const payouts = (payoutRows as Payout[] | null) ?? [];
+  const agg = aggregateTeacherEarnings({
+    orders,
+    courses,
+    payouts,
+    filters: { fromIso: filters.fromIso, toIso: filters.toIso, course: filters.course },
+    now,
+  });
+
+  return {
+    summary: agg.summary,
+    sales: agg.sales,
+    by_course: agg.by_course,
+    monthly: agg.monthly,
+    payouts,
+    filters: { from: filters.from, to: filters.to, course: filters.course },
+    course_options: courses,
+    range_error: filters.error,
   };
 }
 
@@ -449,9 +820,13 @@ export type TeacherAssignmentDetail = {
   >;
 };
 
-export async function getTeacherAssignmentDetail(
+/**
+ * تفاصيل واجب + تسليماته.
+ * ownerId = معرّف المدرس (يتحقق إن الكورس بتاعه) — أو null للأدمن (من غير فلتر ملكية).
+ */
+export async function getAssignmentDetail(
   assignmentId: string,
-  teacherId: string,
+  ownerId: string | null,
 ): Promise<TeacherAssignmentDetail | null> {
   if (!isSupabaseConfigured()) return null;
   const supabase = await createClient();
@@ -467,7 +842,7 @@ export async function getTeacherAssignmentDetail(
   type RawAssignment = Assignment & { course: RawCourse | RawCourse[] | null };
   const raw = row as unknown as RawAssignment;
   const courseRaw = Array.isArray(raw.course) ? raw.course[0] : raw.course;
-  if (!courseRaw || courseRaw.teacher_id !== teacherId) return null;
+  if (!courseRaw || (ownerId !== null && courseRaw.teacher_id !== ownerId)) return null;
 
   const { course: _course, ...rest } = raw;
   const assignment: Assignment = { ...(rest as Assignment), max_grade: Number((rest as Assignment).max_grade) };
@@ -527,6 +902,93 @@ export async function getTeacherAssignmentDetail(
   });
 
   return { assignment, course, attachmentUrl, submissions };
+}
+
+/** تفاصيل واجب لمدرس الكورس صاحبه فقط */
+export async function getTeacherAssignmentDetail(
+  assignmentId: string,
+  teacherId: string,
+): Promise<TeacherAssignmentDetail | null> {
+  return getAssignmentDetail(assignmentId, teacherId);
+}
+
+/** تفاصيل واجب للأدمن (أي كورس) */
+export async function getAdminAssignmentDetail(assignmentId: string): Promise<TeacherAssignmentDetail | null> {
+  return getAssignmentDetail(assignmentId, null);
+}
+
+export type AdminAssignmentRow = TeacherAssignmentRow & {
+  course_title: string;
+  course_status: CourseStatus;
+};
+
+/** كل الواجبات على المنصة + كورسات الكورس (فورم الإنشاء) — للإدارة */
+export async function getAdminAssignmentsData(): Promise<{
+  assignments: AdminAssignmentRow[];
+  courses: Array<{ id: string; title: string; status: CourseStatus }>;
+}> {
+  if (!isSupabaseConfigured()) {
+    return {
+      assignments: [],
+      courses: demoCourses.map((c) => ({ id: c.id, title: c.title, status: c.status })),
+    };
+  }
+  const supabase = await createClient();
+  const [{ data: rows, error }, { data: courseRows }] = await Promise.all([
+    supabase
+      .from("assignments")
+      .select("*, course:courses!assignments_course_id_fkey(id, title, status)")
+      .order("created_at", { ascending: false })
+      .limit(300),
+    supabase.from("courses").select("id, title, status").order("created_at", { ascending: false }),
+  ]);
+
+  const courses = ((courseRows as Array<{ id: string; title: string; status: CourseStatus }> | null) ?? []).map((c) => ({
+    id: c.id,
+    title: c.title,
+    status: c.status,
+  }));
+  if (error || !rows) return { assignments: [], courses };
+
+  type RawCourse = { id: string; title: string; status: CourseStatus };
+  type RawRow = Assignment & { course: RawCourse | RawCourse[] | null };
+  const list: AdminAssignmentRow[] = [];
+  for (const row of rows as unknown as RawRow[]) {
+    const { course: courseJoin, ...rest } = row;
+    const c = Array.isArray(courseJoin) ? courseJoin[0] : courseJoin;
+    if (!c) continue;
+    const a = rest as Assignment;
+    list.push({
+      ...a,
+      max_grade: Number(a.max_grade),
+      course_title: c.title,
+      course_status: c.status,
+      submissions_count: 0,
+      reviewed_count: 0,
+    });
+  }
+
+  if (list.length > 0) {
+    const { data: subRows } = await supabase
+      .from("assignment_submissions")
+      .select("assignment_id, reviewed_at")
+      .in(
+        "assignment_id",
+        list.map((a) => a.id),
+      );
+    const total = new Map<string, number>();
+    const reviewed = new Map<string, number>();
+    for (const s of (subRows ?? []) as Array<{ assignment_id: string; reviewed_at: string | null }>) {
+      total.set(s.assignment_id, (total.get(s.assignment_id) ?? 0) + 1);
+      if (s.reviewed_at) reviewed.set(s.assignment_id, (reviewed.get(s.assignment_id) ?? 0) + 1);
+    }
+    for (const a of list) {
+      a.submissions_count = total.get(a.id) ?? 0;
+      a.reviewed_count = reviewed.get(a.id) ?? 0;
+    }
+  }
+
+  return { assignments: list, courses };
 }
 
 export async function getTeacherQuizzes(courseId: string): Promise<TeacherQuizRow[]> {
@@ -602,7 +1064,12 @@ export async function getTeacherQuizDetail(quizId: string, teacherId: string): P
   if (!courseRaw || courseRaw.teacher_id !== teacherId) return null;
 
   const { course: _course, ...quizRest } = raw;
-  const quiz = quizRest as Quiz;
+  const quizPartial = quizRest as Quiz;
+  const quiz: Quiz = {
+    ...quizPartial,
+    max_attempts: Number(quizPartial.max_attempts ?? 1) > 0 ? Number(quizPartial.max_attempts) : 1,
+    show_answers: Boolean(quizPartial.show_answers),
+  };
   const course = { id: courseRaw.id, title: courseRaw.title, slug: courseRaw.slug, status: courseRaw.status };
 
   const [{ data: questionRows }, { data: attemptRows }] = await Promise.all([
@@ -617,8 +1084,13 @@ export async function getTeacherQuizDetail(quizId: string, teacherId: string): P
 
   const questions = ((questionRows as QuizQuestion[] | null) ?? []).map((q) => ({
     ...q,
-    question_type: q.question_type === "essay" ? ("essay" as const) : ("mcq" as const),
-    options: Array.isArray(q.options) ? q.options : [],
+    question_type:
+      q.question_type === "essay"
+        ? ("essay" as const)
+        : q.question_type === "true_false"
+          ? ("true_false" as const)
+          : ("mcq" as const),
+    options: Array.isArray(q.options) ? q.options : q.question_type === "true_false" ? ["صح", "خطأ"] : [],
   }));
 
   type RawAttempt = QuizAttempt & {
@@ -863,47 +1335,110 @@ export async function getAdminOrders(): Promise<Array<OrderWithCourse & { receip
 }
 
 export async function getAdminPayouts(): Promise<{
-  balances: Array<{ teacher_id: string; full_name: string; total_earned: number; total_paid_out: number; balance: number }>;
+  balances: Array<{
+    teacher_id: string;
+    full_name: string;
+    total_earned: number;
+    total_paid_out: number;
+    pending_out: number;
+    balance: number;
+  }>;
   payouts: Array<Payout & { teacher_name: string | null }>;
 }> {
   if (!isSupabaseConfigured()) {
     return {
       balances: demoAdminTeachers
         .filter((t) => t.is_approved)
-        .map((t) => ({ teacher_id: t.id, full_name: t.full_name, total_earned: 0, total_paid_out: 0, balance: 0 })),
+        .map((t) => ({
+          teacher_id: t.id,
+          full_name: t.full_name,
+          total_earned: 0,
+          total_paid_out: 0,
+          pending_out: 0,
+          balance: 0,
+        })),
       payouts: [],
     };
   }
 
   const supabase = await createClient();
-  const [{ data: earnings }, { data: payouts }] = await Promise.all([
-    supabase.from("teacher_earnings").select("teacher_id, total_earned, total_paid_out, balance"),
-    supabase.from("payouts").select("*, teacher:profiles!payouts_teacher_id_fkey(full_name)").order("created_at", { ascending: false }),
+  const [{ data: teacherRows }, { data: payouts }, { data: orderRows }, { data: courseRows }] = await Promise.all([
+    supabase
+      .from("teacher_profiles")
+      .select("id, is_approved, profile:profiles!teacher_profiles_id_fkey(full_name)")
+      .eq("is_approved", true),
+    supabase
+      .from("payouts")
+      .select("*, teacher:profiles!payouts_teacher_id_fkey(full_name)")
+      .order("created_at", { ascending: false }),
+    supabase.from("orders").select("course_id, teacher_share").eq("status", "paid"),
+    supabase.from("courses").select("id, teacher_id"),
   ]);
 
-  const rows = (earnings ?? []) as Array<{ teacher_id: string; total_earned: number; total_paid_out: number; balance: number }>;
-  const teacherIds = rows.map((r) => r.teacher_id);
-  const nameMap = new Map<string, string>();
-  if (teacherIds.length) {
-    const { data: profiles } = await supabase.from("profiles").select("id, full_name").in("id", teacherIds);
-    for (const p of profiles ?? []) nameMap.set(p.id as string, p.full_name as string);
+  // رصيد كل مدرس = نصيبه من الطلبات المدفوعة − التحويلات المنفذة − طلبات التحويل المعلقة
+  const courseOwner = new Map<string, string>();
+  for (const c of (courseRows ?? []) as Array<{ id: string; teacher_id: string }>) courseOwner.set(c.id, c.teacher_id);
+
+  const earnedByTeacher = new Map<string, number>();
+  for (const o of (orderRows ?? []) as Array<{ course_id: string; teacher_share: number | string }>) {
+    const tid = courseOwner.get(o.course_id);
+    if (!tid) continue;
+    earnedByTeacher.set(tid, (earnedByTeacher.get(tid) ?? 0) + (Number(o.teacher_share) || 0));
   }
 
-  const payoutRows = (payouts ?? []) as unknown as Array<Payout & { teacher: { full_name: string } | { full_name: string }[] | null }>;
-  return {
-    balances: rows.map((r) => ({
-      teacher_id: r.teacher_id,
-      full_name: nameMap.get(r.teacher_id) ?? "مدرس",
-      total_earned: Number(r.total_earned),
-      total_paid_out: Number(r.total_paid_out),
-      balance: Number(r.balance),
-    })),
-    payouts: payoutRows.map((p) => {
-      const t = Array.isArray(p.teacher) ? p.teacher[0] : p.teacher;
-      const { teacher: _teacher, ...rest } = p;
-      return { ...rest, teacher_name: t?.full_name ?? null };
-    }),
-  };
+  const payoutRows = (payouts ?? []) as unknown as Array<
+    Payout & { teacher: { full_name: string } | { full_name: string }[] | null }
+  >;
+
+  const paidByTeacher = new Map<string, number>();
+  const pendingByTeacher = new Map<string, number>();
+  for (const p of payoutRows) {
+    const amt = Number(p.amount) || 0;
+    if (p.status === "paid") paidByTeacher.set(p.teacher_id, (paidByTeacher.get(p.teacher_id) ?? 0) + amt);
+    else if (p.status === "pending") pendingByTeacher.set(p.teacher_id, (pendingByTeacher.get(p.teacher_id) ?? 0) + amt);
+  }
+
+  const mappedPayouts = payoutRows.map((p) => {
+    const t = Array.isArray(p.teacher) ? p.teacher[0] : p.teacher;
+    const { teacher: _teacher, ...rest } = p;
+    return { ...rest, teacher_name: t?.full_name ?? null };
+  });
+
+  const teacherList: Array<{ id: string; full_name: string }> = (
+    (teacherRows ?? []) as unknown as Array<{
+      id: string;
+      profile: { full_name: string } | { full_name: string }[] | null;
+    }>
+  ).map((t) => {
+    const pr = Array.isArray(t.profile) ? t.profile[0] : t.profile;
+    return { id: t.id, full_name: pr?.full_name ?? "مدرس" };
+  });
+  // نضمن ظهور أي مدرس عنده تحويلات قديمة حتى لو اعتماده اتوقف
+  const seen = new Set(teacherList.map((t) => t.id));
+  for (const p of mappedPayouts) {
+    if (!seen.has(p.teacher_id)) {
+      seen.add(p.teacher_id);
+      teacherList.push({ id: p.teacher_id, full_name: p.teacher_name ?? "مدرس" });
+    }
+  }
+
+  const balances = teacherList
+    .map((t) => {
+      const total_earned = round2(earnedByTeacher.get(t.id) ?? 0);
+      const total_paid_out = round2(paidByTeacher.get(t.id) ?? 0);
+      const pending_out = round2(pendingByTeacher.get(t.id) ?? 0);
+      return {
+        teacher_id: t.id,
+        full_name: t.full_name,
+        total_earned,
+        total_paid_out,
+        pending_out,
+        balance: round2(total_earned - total_paid_out - pending_out),
+      };
+    })
+    .sort((a, b) => b.balance - a.balance);
+
+  return { balances, payouts: mappedPayouts };
 }
 
 export async function getAdminCoupons(): Promise<Coupon[]> {

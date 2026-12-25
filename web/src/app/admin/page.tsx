@@ -11,6 +11,8 @@ export default async function AdminOverviewPage() {
     { label: "كورسات مستنية مراجعة", value: s.pendingCourses, icon: "⏳", href: "/admin/courses", cls: "border-violet-200 bg-violet-50 text-violet-800" },
     { label: "مدرسون مستنيين اعتماد", value: s.pendingTeachers, icon: "👨‍🏫", href: "/admin/teachers", cls: "border-sky-200 bg-sky-50 text-sky-800" },
     { label: "كورسات منشورة", value: s.publishedCourses, icon: "✅", href: "/admin/courses", cls: "border-emerald-200 bg-emerald-50 text-emerald-800" },
+    { label: "الواجبات والتسليمات", value: "📋", icon: "📝", href: "/admin/assignments", cls: "border-indigo-200 bg-indigo-50 text-brand" },
+    { label: "إعلانات الإدارة", value: "📢", icon: "📨", href: "/admin/announcements", cls: "border-rose-200 bg-rose-50 text-rose-700" },
   ];
 
   return (

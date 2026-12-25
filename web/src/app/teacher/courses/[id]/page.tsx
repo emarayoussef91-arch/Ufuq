@@ -22,6 +22,7 @@ import {
 } from "@/lib/format";
 import CourseForm from "../new/CourseForm";
 import LiveSessionsManager from "@/components/LiveSessionsManager";
+import ConfirmButton from "@/components/ConfirmButton";
 import {
   addLessonAction,
   addSectionAction,
@@ -108,12 +109,16 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
               </button>
             </form>
           )}
-          {(course.status === "draft" || course.status === "rejected") && (
+          {canEditContent && (
             <form action={deleteCourseAction}>
               <input type="hidden" name="courseId" value={course.id} />
-              <button type="submit" className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50">
+              <ConfirmButton
+                message={`⚠️ متأكد إنك عايز تحذف الكورس "${course.title}" نهائيًا؟\n\nهيتم حذف الكورس بكل محتواه (الأقسام والدروس والامتحانات والواجبات والشهادات وتسجيلات الطلبة)، وكمان كل طلبات الشراء المرتبطة بيه — يعني سجل الطلبات والأرباح المرتبطة بالكورس ده هيضيع ومش هيرجع. التحويلات اللي اتعملت قبل كده هتفضل محفوظة.\n\nمش هينفع التراجع.`}
+                className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                pendingText="جاري حذف الكورس..."
+              >
                 حذف الكورس
-              </button>
+              </ConfirmButton>
             </form>
           )}
           {course.status === "published" && (
@@ -343,12 +348,13 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
                   </Link>
                   <form action={deleteAssignmentAction}>
                     <input type="hidden" name="assignmentId" value={a.id} />
-                    <button
-                      type="submit"
-                      className="rounded-xl border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50"
+                    <ConfirmButton
+                      message={`متأكد إنك عايز تحذف الواجب "${a.title}"؟ هيتم حذف ${a.submissions_count} تسليم ودرجاتهم نهائيًا، ومش هينفع التراجع.`}
+                      className="rounded-xl border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                      pendingText="جاري الحذف..."
                     >
                       حذف
-                    </button>
+                    </ConfirmButton>
                   </form>
                 </div>
               </li>
@@ -451,7 +457,7 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
         <div>
           <h2 className="text-lg font-black text-slate-900">📝 الامتحانات والكويزات</h2>
           <p className="mt-1 text-xs font-semibold leading-6 text-slate-400">
-            اعمل امتحانات لطلبة الكورس (اختيار من متعدد أو مقالي) — الطالب بيحل مرة واحدة، والنتيجة متظهرلوش غير لما تراجعها وتعتمدها من هنا.
+            اعمل امتحانات لطلبة الكورس (اختيار من متعدد / صح أو خطأ / مقالي) — حدد عدد المحاولات والوقت ونسبة النجاح، والتصحيح التلقائي بيحصل على السيرفر، والنتيجة متظهرلوش غير لما تراجعها وتعتمدها من هنا.
           </p>
         </div>
 
@@ -486,6 +492,8 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
                     ) : null}
                     <span>•</span>
                     <span>{q.attempts_count} محاولة ({q.pass_count} ناجح)</span>
+                    <span>•</span>
+                    <span>{q.max_attempts ?? 1} محاولة/طالب</span>
                   </div>
                   {q.questions_count === 0 && (
                     <p className="mt-1.5 text-[11px] font-bold text-amber-600">ضيف أسئلة للامتحان عشان الطلبة يقدروا يحلوه.</p>
@@ -500,9 +508,13 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
                   </Link>
                   <form action={deleteQuizAction}>
                     <input type="hidden" name="quizId" value={q.id} />
-                    <button type="submit" className="rounded-xl border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50">
+                    <ConfirmButton
+                      message={`متأكد إنك عايز تحذف الامتحان "${q.title}"؟ هيتم حذف أسئلته ومحاولات الطلبة ونتائجهم عليه نهائيًا، ومش هينفع التراجع.`}
+                      className="rounded-xl border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                      pendingText="جاري الحذف..."
+                    >
                       حذف
-                    </button>
+                    </ConfirmButton>
                   </form>
                 </div>
               </li>
@@ -558,6 +570,19 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
                 className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand"
               />
             </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold text-slate-600">أقصى عدد محاولات للطالب *</label>
+              <input
+                name="maxAttempts"
+                type="number"
+                min={1}
+                max={20}
+                defaultValue={1}
+                required
+                dir="ltr"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand"
+              />
+            </div>
             <div className="sm:col-span-2">
               <label className="mb-1 block text-xs font-bold text-slate-600">ربط بدرس معين (اختياري)</label>
               <select
@@ -572,6 +597,10 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
                 ))}
               </select>
             </div>
+            <label className="flex items-center gap-2 text-xs font-bold text-slate-600 sm:col-span-2">
+              <input type="checkbox" name="showAnswers" className="h-4 w-4 accent-indigo-600" />
+              إظهار الإجابات الصحيحة للطالب بعد اعتماد النتيجة
+            </label>
             <label className="flex items-center gap-2 text-xs font-bold text-slate-600 sm:col-span-2">
               <input type="checkbox" name="isPublished" className="h-4 w-4 accent-indigo-600" />
               نشر الامتحان للطلبة فورًا (سيبه فاضي لو لسه بتجهز الأسئلة)

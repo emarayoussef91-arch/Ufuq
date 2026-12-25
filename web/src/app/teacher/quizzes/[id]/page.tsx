@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth";
 import { getTeacherCourseForEdit, getTeacherQuizDetail } from "@/lib/dashboard-queries";
 import { formatDateTime } from "@/lib/format";
 import QuizQuestionForm from "@/components/QuizQuestionForm";
+import ConfirmButton from "@/components/ConfirmButton";
 import {
   deleteQuestionAction,
   deleteQuizAction,
@@ -31,8 +32,8 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
   const courseData = await getTeacherCourseForEdit(course.id, session.userId);
   const lessons = courseData?.sections.flatMap((s) => s.lessons) ?? [];
   const totalPoints = questions.reduce((sum, q) => sum + Number(q.points), 0);
-  const passCount = attempts.filter((a) => a.passed).length;
-  const waitingCount = attempts.filter((a) => !a.results_released).length;
+  const passCount = attempts.filter((a) => a.submitted_at !== null && a.passed).length;
+  const waitingCount = attempts.filter((a) => a.submitted_at !== null && !a.results_released).length;
   const essayCount = questions.filter((q) => q.question_type === "essay").length;
 
   return (
@@ -63,17 +64,19 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
             ناجح)
           </p>
           <p className="mt-1 text-[11px] font-semibold text-slate-400">
-            🔒 كل طالب له محاولة واحدة فقط — والنتيجة مش بتظهر له غير لما تراجعها من «نتائج الطلبة» تحت وتدوس «إظهار النتيجة للطالب».
+            🔒 كل طالب له {quiz.max_attempts} محاولة كحد أقصى — التصحيح التلقائي (اختيار من متعدد + صح/خطأ) بيحصل على السيرفر، والنتيجة مش بتظهر للطالب غير لما تراجعها من «نتائج الطلبة» تحت وتدوس «إظهار النتيجة للطالب».
+            {quiz.show_answers ? " وإظهار الإجابات الصحيحة مفعّل بعد اعتماد النتيجة." : " وإظهار الإجابات الصحيحة متوقف — الطالب هيشوف الدرجة بس."}
           </p>
         </div>
         <form action={deleteQuizAction}>
           <input type="hidden" name="quizId" value={quiz.id} />
-          <button
-            type="submit"
-            className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50"
+          <ConfirmButton
+            message={`متأكد إنك عايز تحذف الامتحان "${quiz.title}"؟ هيتم حذف ${questions.length} سؤال و${attempts.length} محاولة ونتائجها نهائيًا، ومش هينفع التراجع.`}
+            className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+            pendingText="جاري الحذف..."
           >
             حذف الامتحان
-          </button>
+          </ConfirmButton>
         </form>
       </div>
 
@@ -131,6 +134,34 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-brand focus:bg-white"
             />
           </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-600">أقصى عدد محاولات للطالب *</label>
+            <input
+              name="maxAttempts"
+              type="number"
+              min={1}
+              max={20}
+              required
+              defaultValue={quiz.max_attempts ?? 1}
+              dir="ltr"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-brand focus:bg-white"
+            />
+            <p className="mt-1 text-[11px] font-semibold text-slate-400">
+              من 1 لـ 20 — لو الطالب نجح مش هيقدر يعيد، ولو استنفد المحاولات مش هيقدر يبدأ تاني.
+            </p>
+          </div>
+          <label className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold leading-6 text-slate-600">
+            <input
+              type="checkbox"
+              name="showAnswers"
+              defaultChecked={Boolean(quiz.show_answers)}
+              className="mt-0.5 h-4 w-4 accent-indigo-600"
+            />
+            <span>
+              إظهار الإجابات الصحيحة للطالب بعد اعتماد النتيجة
+              <span className="block text-[11px] font-semibold text-slate-400">لو شلتها الطالب هيشوف الدرجة والنسبة بس من غير مراجعة الإجابات.</span>
+            </span>
+          </label>
           <div className="sm:col-span-2">
             <label className="mb-1 block text-xs font-bold text-slate-600">ربط بدرس معين (اختياري)</label>
             <select
@@ -191,6 +222,11 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                         مقالي ✍️
                       </span>
                     )}
+                    {q.question_type === "true_false" && (
+                      <span className="rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-700">
+                        صح / خطأ ✅
+                      </span>
+                    )}
                     <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-extrabold text-slate-500">
                       {Number(q.points).toLocaleString("ar-EG")} درجة
                     </span>
@@ -220,7 +256,9 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                               : "border-slate-200 bg-slate-50 text-slate-600"
                           }`}
                         >
-                          <span className="font-extrabold">{letters[oi] ?? oi + 1})</span>
+                          <span className="font-extrabold">
+                            {q.question_type === "true_false" ? (oi === 0 ? "✓" : "✗") : (letters[oi] ?? oi + 1) + ")"}
+                          </span>
                           <span className="flex-1">{opt}</span>
                           {isCorrect && <span className="text-[10px] font-extrabold text-emerald-600">✓ الصحيحة</span>}
                         </li>
@@ -235,7 +273,7 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
 
         <details className="mt-5 border-t border-slate-100 pt-4" open={questions.length === 0}>
           <summary className="cursor-pointer select-none text-xs font-extrabold text-brand hover:underline">
-            + إضافة سؤال جديد (اختيار من متعدد أو مقالي)
+            + إضافة سؤال جديد (اختيار من متعدد / صح أو خطأ / مقالي)
           </summary>
           <QuizQuestionForm quizId={quiz.id} />
         </details>
@@ -265,6 +303,31 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
               const essayScores = a.essay_scores ?? {};
               const answerFiles = a.answer_files ?? {};
               const released = Boolean(a.results_released);
+              if (!a.submitted_at) {
+                return (
+                  <div key={a.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2 text-sm font-black text-slate-900">
+                          {a.student_name}
+                          <span className="rounded-lg bg-white px-2 py-0.5 text-[10px] font-extrabold text-slate-500">
+                            المحاولة #{a.attempt_number ?? 1}
+                          </span>
+                        </div>
+                        {a.student_email && (
+                          <div className="text-[11px] font-normal text-slate-400" dir="ltr">
+                            {a.student_email}
+                          </div>
+                        )}
+                        <div className="mt-1 text-[11px] font-semibold text-slate-400">
+                          بدأ: {formatDateTime(a.started_at ?? a.created_at)} — لسه شغال ومسلّمش إجاباته
+                        </div>
+                      </div>
+                      <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-slate-500">⏳ محاولة جارية</span>
+                    </div>
+                  </div>
+                );
+              }
               return (
                 <div
                   key={a.id}
@@ -274,15 +337,23 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <div className="text-sm font-black text-slate-900">{a.student_name}</div>
+                      <div className="flex flex-wrap items-center gap-2 text-sm font-black text-slate-900">
+                        {a.student_name}
+                        {(a.attempt_number ?? 1) > 1 || quiz.max_attempts > 1 ? (
+                          <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold text-slate-500">
+                            المحاولة #{a.attempt_number ?? 1}
+                          </span>
+                        ) : null}
+                      </div>
                       {a.student_email && (
                         <div className="text-[11px] font-normal text-slate-400" dir="ltr">
                           {a.student_email}
                         </div>
                       )}
                       <div className="mt-1 text-[11px] font-semibold text-slate-400">
-                        سلّم: {formatDateTime(a.created_at)}
+                        سلّم: {formatDateTime(a.submitted_at ?? a.created_at)}
                         {released && a.released_at ? ` • اتعرضت للطالب: ${formatDateTime(a.released_at)}` : ""}
+                        {a.submitted_at ? "" : " • محاولة جارية لسه متسلّمتش"}
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">

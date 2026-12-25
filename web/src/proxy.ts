@@ -8,6 +8,8 @@ const protectedRoutes: Array<{ prefix: string; roles: string[] }> = [
   { prefix: "/dashboard", roles: ["student", "teacher", "admin"] },
   { prefix: "/orders", roles: ["student", "teacher", "admin"] },
   { prefix: "/profile", roles: ["student", "teacher", "admin"] },
+  { prefix: "/notifications", roles: ["student", "teacher", "admin"] },
+  { prefix: "/certificates", roles: ["student", "teacher", "admin"] },
   { prefix: "/learn", roles: ["student", "teacher", "admin"] },
   { prefix: "/checkout", roles: ["student"] },
   { prefix: "/teacher", roles: ["teacher"] },

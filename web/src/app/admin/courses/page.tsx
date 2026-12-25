@@ -9,7 +9,8 @@ import {
   formatSectionsCount,
   looksLikeEmailHandle,
 } from "@/lib/format";
-import { publishCourseAction, rejectCourseAction } from "@/app/admin/actions";
+import { deleteCourseAction, publishCourseAction, rejectCourseAction } from "@/app/admin/actions";
+import ConfirmButton from "@/components/ConfirmButton";
 
 type Search = Promise<{ msg?: string; err?: string }>;
 
@@ -98,6 +99,16 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
                       <p className="mt-2 text-xs font-semibold text-rose-700">سبب الرفض: {c.rejection_reason}</p>
                     )}
                   </div>
+                  <form action={deleteCourseAction} className="shrink-0">
+                    <input type="hidden" name="courseId" value={c.id} />
+                    <ConfirmButton
+                      message={`⚠️ متأكد إنك عايز تحذف الكورس "${c.title}" نهائيًا؟\n\nهيتم حذف الكورس بكل محتواه (الأقسام والدروس والامتحانات والواجبات والشهادات وتسجيلات الطلبة)، وكمان كل طلبات الشراء المرتبطة بيه — يعني سجل الطلبات والأرباح المرتبطة بالكورس ده هيضيع ومش هيرجع. التحويلات اللي اتعملت قبل كده هتفضل محفوظة.\n\nمش هينفع التراجع.`}
+                      className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                      pendingText="جاري حذف الكورس..."
+                    >
+                      🗑️ حذف الكورس
+                    </ConfirmButton>
+                  </form>
                 </div>
 
                 {c.status === "pending_review" && (

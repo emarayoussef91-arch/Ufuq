@@ -130,7 +130,14 @@ export default function MobileNav({ isAuthenticated, userName, role, homeHref }:
                 { href: "/courses", label: "الكورسات" },
                 { href: "/teachers", label: "المدرسون" },
                 ...(isAuthenticated ? [{ href: homeHref, label: dashboardLabel }] : []),
-                ...(isAuthenticated ? [{ href: "/orders", label: "طلباتي" }, { href: "/profile", label: "حسابي" }] : []),
+                ...(isAuthenticated
+                  ? [
+                      { href: "/notifications", label: "الإشعارات" },
+                      { href: "/certificates", label: "شهاداتي" },
+                      { href: "/orders", label: "طلباتي" },
+                      { href: "/profile", label: "حسابي" },
+                    ]
+                  : []),
               ].map((item) => {
                 const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
                 return (

@@ -9,8 +9,10 @@ const nav = [
   { href: "/admin/orders", label: "طلبات الشراء", icon: "🧾", badge: "pendingOrders" as const },
   { href: "/admin/courses", label: "مراجعة الكورسات", icon: "📚", badge: "pendingCourses" as const },
   { href: "/admin/teachers", label: "المدرسون", icon: "👨‍🏫", badge: "pendingTeachers" as const },
+  { href: "/admin/assignments", label: "الواجبات والتسليمات", icon: "📋" },
   { href: "/admin/payouts", label: "التحويلات", icon: "💸" },
   { href: "/admin/coupons", label: "الكوبونات", icon: "🎟️" },
+  { href: "/admin/announcements", label: "إعلانات الإدارة", icon: "📢" },
   { href: "/admin/settings", label: "بيانات الدفع", icon: "💳" },
 ];
 
