@@ -165,6 +165,12 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-2">
                       <Link
+                        href={`/admin/reports/assignment/${a.id}`}
+                        className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-extrabold text-brand hover:bg-indigo-100"
+                      >
+                        📊 التقرير
+                      </Link>
+                      <Link
                         href={`/admin/assignments/${a.id}`}
                         className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-brand hover:text-brand"
                       >

@@ -96,6 +96,12 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
           >
             👥 متابعة الطلبة
           </Link>
+          <Link
+            href={`/teacher/reports/course/${course.id}`}
+            className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-extrabold text-brand hover:bg-indigo-100"
+          >
+            📊 تقرير الكورس الشامل
+          </Link>
           {canSubmit && (
             <form action={submitCourseAction}>
               <input type="hidden" name="courseId" value={course.id} />

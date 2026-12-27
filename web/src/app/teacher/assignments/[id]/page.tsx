@@ -77,16 +77,24 @@ export default async function TeacherAssignmentPage({
             {waitingCount > 0 ? ` • ${waitingCount} مستني تصحيحك` : ""})
           </p>
         </div>
-        <form action={deleteAssignmentAction}>
-          <input type="hidden" name="assignmentId" value={assignment.id} />
-          <ConfirmButton
-            message={`متأكد إنك عايز تحذف الواجب "${assignment.title}"؟ هيتم حذف ${submissions.length} تسليم ودرجاتهم نهائيًا، ومش هينفع التراجع.`}
-            className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
-            pendingText="جاري الحذف..."
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/teacher/reports/assignment/${assignment.id}`}
+            className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-extrabold text-brand hover:bg-indigo-100"
           >
-            حذف الواجب
-          </ConfirmButton>
-        </form>
+            📊 تقرير الواجب للطباعة
+          </Link>
+          <form action={deleteAssignmentAction}>
+            <input type="hidden" name="assignmentId" value={assignment.id} />
+            <ConfirmButton
+              message={`متأكد إنك عايز تحذف الواجب "${assignment.title}"؟ هيتم حذف ${submissions.length} تسليم ودرجاتهم نهائيًا، ومش هينفع التراجع.`}
+              className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+              pendingText="جاري الحذف..."
+            >
+              حذف الواجب
+            </ConfirmButton>
+          </form>
+        </div>
       </div>
 
       {!assignment.is_published && (

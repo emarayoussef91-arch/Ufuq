@@ -6,6 +6,7 @@ import { roleHome } from "@/lib/demo-auth";
 
 const nav = [
   { href: "/teacher", label: "نظرة عامة", icon: "📊" },
+  { href: "/teacher/reports", label: "تقارير الدرجات", icon: "📈" },
   { href: "/teacher/courses/new", label: "كورس جديد", icon: "➕" },
   { href: "/teacher/earnings", label: "الأرباح والتحويلات", icon: "💰" },
   { href: "/teacher/profile", label: "بيانات المدرس", icon: "👤" },

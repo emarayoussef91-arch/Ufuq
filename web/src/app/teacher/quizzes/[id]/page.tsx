@@ -68,16 +68,24 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
             {quiz.show_answers ? " وإظهار الإجابات الصحيحة مفعّل بعد اعتماد النتيجة." : " وإظهار الإجابات الصحيحة متوقف — الطالب هيشوف الدرجة بس."}
           </p>
         </div>
-        <form action={deleteQuizAction}>
-          <input type="hidden" name="quizId" value={quiz.id} />
-          <ConfirmButton
-            message={`متأكد إنك عايز تحذف الامتحان "${quiz.title}"؟ هيتم حذف ${questions.length} سؤال و${attempts.length} محاولة ونتائجها نهائيًا، ومش هينفع التراجع.`}
-            className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
-            pendingText="جاري الحذف..."
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/teacher/reports/quiz/${quiz.id}`}
+            className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-extrabold text-brand hover:bg-indigo-100"
           >
-            حذف الامتحان
-          </ConfirmButton>
-        </form>
+            📊 تقرير الامتحان للطباعة
+          </Link>
+          <form action={deleteQuizAction}>
+            <input type="hidden" name="quizId" value={quiz.id} />
+            <ConfirmButton
+              message={`متأكد إنك عايز تحذف الامتحان "${quiz.title}"؟ هيتم حذف ${questions.length} سؤال و${attempts.length} محاولة ونتائجها نهائيًا، ومش هينفع التراجع.`}
+              className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+              pendingText="جاري الحذف..."
+            >
+              حذف الامتحان
+            </ConfirmButton>
+          </form>
+        </div>
       </div>
 
       {!quiz.is_published && questions.length > 0 && (

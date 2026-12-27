@@ -10,6 +10,7 @@ const nav = [
   { href: "/admin/courses", label: "مراجعة الكورسات", icon: "📚", badge: "pendingCourses" as const },
   { href: "/admin/teachers", label: "المدرسون", icon: "👨‍🏫", badge: "pendingTeachers" as const },
   { href: "/admin/assignments", label: "الواجبات والتسليمات", icon: "📋" },
+  { href: "/admin/reports", label: "تقارير الدرجات", icon: "📈" },
   { href: "/admin/payouts", label: "التحويلات", icon: "💸" },
   { href: "/admin/coupons", label: "الكوبونات", icon: "🎟️" },
   { href: "/admin/announcements", label: "إعلانات الإدارة", icon: "📢" },
