@@ -22,9 +22,11 @@ const inputCls =
 export default function RegisterClient({
   initialRole,
   initialNext,
+  whatsappReady,
 }: {
   initialRole: AuthRoleOption;
   initialNext: string | null;
+  whatsappReady: boolean;
 }) {
   const router = useRouter();
   const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
@@ -322,6 +324,13 @@ export default function RegisterClient({
                   ? "هيبعتلك رسالة واتساب فيها كود من 6 أرقام — اتأكد إن رقم الموبايل مكتوب صح وفيه واتساب."
                   : "هيبعتلك كود من 6 أرقام على بريدك الإلكتروني (شوف مجلد Spam لو مش لاقيه)."}
             </p>
+            {configured && !whatsappReady && (
+              <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold leading-5 text-amber-800">
+                💬 إرسال كود واتساب مش متفعّل على السيرفر حاليًا — اختار «البريد الإلكتروني» (أو سجّل بالإيميل) لحد ما
+                مفاتيح الواتساب تتظبط. الإدارة: ضيف <span dir="ltr">ULTRAMSG_INSTANCE_ID</span> و{" "}
+                <span dir="ltr">ULTRAMSG_TOKEN</span> و <span dir="ltr">SUPABASE_SERVICE_ROLE_KEY</span> في متغيرات Vercel.
+              </p>
+            )}
           </div>
 
           {role === "student" && (

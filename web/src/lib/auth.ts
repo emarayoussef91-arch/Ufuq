@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -6,7 +7,7 @@ import type { Profile } from "@/lib/types";
 
 export type SessionInfo = { userId: string; email: string | null; profile: Profile; isDemo: boolean };
 
-export async function getSession(): Promise<SessionInfo | null> {
+async function loadSession(): Promise<SessionInfo | null> {
   // وضع تجريبي بدون Supabase: الجلسة بتتقرأ من كوكي الدور
   if (!isSupabaseConfigured()) {
     const store = await cookies();
@@ -37,6 +38,12 @@ export async function getSession(): Promise<SessionInfo | null> {
     },
   };
 }
+
+/**
+ * الجلسة مقروءة في الهيدر + اللوكال ليّاوت + الصفحة في نفس الريندر،
+ * فبنلفّها بـ cache() عشان استعلام Supabase والكوكيز يتنفذوا مرة واحدة بس لكل طلب.
+ */
+export const getSession = cache(loadSession);
 
 export async function requireSession(): Promise<SessionInfo> {
   const session = await getSession();

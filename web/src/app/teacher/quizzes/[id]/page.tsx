@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth";
 import { getTeacherCourseForEdit, getTeacherQuizDetail } from "@/lib/dashboard-queries";
 import { formatDateTime } from "@/lib/format";
 import QuizQuestionForm from "@/components/QuizQuestionForm";
+import QuizImportForm from "@/components/QuizImportForm";
 import ConfirmButton from "@/components/ConfirmButton";
 import {
   deleteQuestionAction,
@@ -214,7 +215,7 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
 
         {questions.length === 0 ? (
           <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
-            لسه مفيش أسئلة — ضيف أول سؤال من الفورم اللي تحت.
+            لسه مفيش أسئلة — ضيف أول سؤال من الفورم اللي تحت، أو استورد أسئلتك بالجملة من Word / Excel / PDF.
           </p>
         ) : (
           <ol className="mt-5 space-y-4">
@@ -284,6 +285,13 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
             + إضافة سؤال جديد (اختيار من متعدد / صح أو خطأ / مقالي)
           </summary>
           <QuizQuestionForm quizId={quiz.id} />
+        </details>
+
+        <details className="mt-4 border-t border-slate-100 pt-4" open={questions.length === 0}>
+          <summary className="cursor-pointer select-none text-xs font-extrabold text-brand hover:underline">
+            📥 استيراد أسئلة بالجملة من Word / Excel / PDF أو لصق نص (معاينة وتعديل قبل الحفظ)
+          </summary>
+          <QuizImportForm quizId={quiz.id} />
         </details>
       </section>
 

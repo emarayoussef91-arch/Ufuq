@@ -48,7 +48,7 @@ export default async function TeacherEarningsPage({ searchParams }: { searchPara
           </p>
         </div>
         <Link
-          href="/teacher/dashboard"
+          href="/teacher"
           className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-600 hover:border-brand hover:text-brand"
         >
           ← لوحة المدرس

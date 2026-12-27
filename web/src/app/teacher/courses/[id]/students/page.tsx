@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getTeacherCourseStudents, type TeacherStudentQuizRow } from "@/lib/progress";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -22,7 +22,36 @@ export default async function TeacherCourseStudentsPage({ params }: { params: Pa
   if (session.profile.role !== "teacher") redirect("/dashboard");
 
   const data = await getTeacherCourseStudents(id, session.userId);
-  if (!data) notFound();
+  if (!data) {
+    return (
+      <div className="space-y-4">
+        <Link href="/teacher" className="text-xs font-bold text-slate-400 hover:text-brand">
+          ← رجوع للوحة المدرس
+        </Link>
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center">
+          <div className="text-4xl">🔒</div>
+          <h2 className="mt-3 text-lg font-black text-slate-900">مش قادرين نعرض متابعة الطلبة للكورس ده</h2>
+          <p className="mx-auto mt-2 max-w-lg text-sm font-semibold leading-7 text-slate-600">
+            الكورس ده مش موجود أو مش تابع لحسابك — اختار الكورس من لوحة المدرس وشوف الطلبة المشتركين فيه من هناك.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <Link
+              href="/teacher"
+              className="rounded-xl bg-brand px-5 py-2.5 text-xs font-extrabold text-white hover:bg-brand-dark"
+            >
+              الذهاب للوحة المدرس
+            </Link>
+            <Link
+              href="/notifications"
+              className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-extrabold text-slate-600 hover:border-brand hover:text-brand"
+            >
+              الإشعارات
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const { course, lessons, students, schemaWarning } = data;
   const avgPercent =

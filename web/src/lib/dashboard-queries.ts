@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { DEMO_USERS } from "@/lib/demo-auth";
@@ -1177,7 +1178,7 @@ export async function getTeacherProfileData(teacherId: string) {
 //  الإدارة
 // ============================================================
 
-export async function getAdminOverview() {
+async function loadAdminOverview() {
   if (!isSupabaseConfigured()) {
     return {
       pendingOrders: demoAdminOrders.filter((o) => o.status === "pending").length,
@@ -1213,6 +1214,12 @@ export async function getAdminOverview() {
     todayVisits: Number((dailyRes.data as { visits?: number | null } | null)?.visits ?? 0),
   };
 }
+
+/**
+ * ليّاوت الإدارة وصفحة النظرة العامة بينادوا الدالة دي في نفس الريندر،
+ * فـ cache() بيخلي استعلامات الإحصائيات تتنفذ مرة واحدة بس لكل طلب.
+ */
+export const getAdminOverview = cache(loadAdminOverview);
 
 export type AdminTeacherRow = {
   id: string;

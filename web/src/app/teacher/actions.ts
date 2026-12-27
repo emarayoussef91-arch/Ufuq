@@ -21,6 +21,17 @@ import {
   uploadAssignmentAttachment,
 } from "@/lib/assignment-storage";
 import { deleteCourseWithCleanup } from "@/lib/course-delete";
+import {
+  MAX_IMPORT_FILE_BYTES,
+  MAX_IMPORT_QUESTIONS,
+  importFileExtension,
+  parseImportRows,
+  parseQuestionsFromText,
+  validateImportDrafts,
+  type ImportDraft,
+  type ImportFileParseResult,
+  type ImportQuestionsResult,
+} from "@/lib/quiz-import";
 
 const DEMO_MSG = "ده وضع تجريبي — اربط Supabase عشان تعدّل البيانات وتتحفظ.";
 const LESSON_TYPES = ["video", "pdf", "text"] as const;
@@ -544,6 +555,152 @@ export async function addQuestionAction(formData: FormData): Promise<void> {
         ? "تمت إضافة سؤال صح/خطأ ✅"
         : "تمت إضافة السؤال ✅";
   quizBack(quizId, successMsg);
+}
+
+/**
+ * قراءة ملف أسئلة (Word / Excel / PDF / نص) وتحويله لمسودات قابلة للتعديل في المتصفح.
+ * مش بتحفظ حاجة في قاعدة البيانات — الحفظ بيتم من importQuestionsAction بعد مراجعة المدرس.
+ */
+export async function parseImportFileAction(formData: FormData): Promise<ImportFileParseResult> {
+  const quizId = String(formData.get("quizId") ?? "");
+  const file = formData.get("file");
+
+  await checkOwnQuiz(quizId);
+
+  if (!(file instanceof File)) return { ok: false, error: "اختار ملف الأسئلة الأول" };
+  if (file.size === 0) return { ok: false, error: "الملف فاضي — اختار ملف فيه أسئلة" };
+  if (file.size > MAX_IMPORT_FILE_BYTES) {
+    return {
+      ok: false,
+      error: `حجم الملف أكبر من ${Math.round(MAX_IMPORT_FILE_BYTES / (1024 * 1024))} ميجا — قسّمه على أكتر من ملف.`,
+    };
+  }
+
+  const ext = importFileExtension(file.name);
+  if (!ext) {
+    return {
+      ok: false,
+      error: "نوع الملف مش مدعوم — استخدم Word (.docx) أو Excel (.xlsx/.xls/.csv) أو PDF أو نص (.txt).",
+    };
+  }
+
+  const buffer = await file.arrayBuffer();
+
+  try {
+    if (ext === "xlsx" || ext === "xls" || ext === "csv") {
+      const XLSX = await import("xlsx");
+      const source =
+        ext === "csv"
+          ? new TextDecoder("utf-8").decode(new Uint8Array(buffer)).replace(/^\uFEFF/, "")
+          : buffer;
+      const workbook = XLSX.read(source, { type: ext === "csv" ? "string" : "array" });
+      const firstSheetName = workbook.SheetNames[0];
+      const sheet = firstSheetName ? workbook.Sheets[firstSheetName] : null;
+      if (!sheet) return { ok: false, error: "ملف Excel مفيهوش أي شيت فيه بيانات." };
+      const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+        header: 1,
+        raw: false,
+        defval: "",
+        blankrows: false,
+      });
+      const res = parseImportRows(rows);
+      return { ok: true, ...res, fileName: file.name, fileKind: "excel" };
+    }
+
+    if (ext === "docx") {
+      const mammoth = await import("mammoth");
+      const { value } = await mammoth.extractRawText({ buffer: Buffer.from(buffer) });
+      const res = parseQuestionsFromText(value ?? "");
+      return { ok: true, ...res, fileName: file.name, fileKind: "word" };
+    }
+
+    if (ext === "pdf") {
+      const { extractText, getDocumentProxy } = await import("unpdf");
+      const pdf = await getDocumentProxy(new Uint8Array(buffer));
+      const extracted = await extractText(pdf, { mergePages: true });
+      const text = Array.isArray(extracted.text) ? extracted.text.join("\n") : extracted.text;
+      if (!text || !text.trim()) {
+        return {
+          ok: false,
+          error:
+            "ملف PDF مفيهوش نص قابل للقراءة (غالبًا صور ممسوحة ضوئيًا) — حوّله لـ Word/Excel أو الصق الأسئلة يدويًا.",
+        };
+      }
+      const res = parseQuestionsFromText(text);
+      return { ok: true, ...res, fileName: file.name, fileKind: "pdf" };
+    }
+
+    const text = new TextDecoder("utf-8").decode(new Uint8Array(buffer)).replace(/^\uFEFF/, "");
+    const res = parseQuestionsFromText(text);
+    return { ok: true, ...res, fileName: file.name, fileKind: "text" };
+  } catch (err) {
+    console.error("parseImportFileAction error:", err);
+    return {
+      ok: false,
+      error:
+        ext === "pdf"
+          ? "تعذر قراءة ملف PDF — اتأكد إنه مش محمي بكلمة سر ومش تالف، أو حوّله لـ Word/Excel."
+          : "تعذر قراءة الملف — اتأكد إنه مش تالف ومش محمي بكلمة سر، وجرّب تاني.",
+    };
+  }
+}
+
+/** حفظ كل الأسئلة المستوردة مرة واحدة بعد التحقق من الملكية ومن بيانات كل سؤال */
+export async function importQuestionsAction(input: {
+  quizId: string;
+  drafts: ImportDraft[];
+}): Promise<ImportQuestionsResult> {
+  const quizId = typeof input?.quizId === "string" ? input.quizId : "";
+  const rawDrafts = Array.isArray(input?.drafts) ? input.drafts : [];
+
+  const { supabase, quiz } = await checkOwnQuiz(quizId);
+
+  if (rawDrafts.length === 0) return { ok: false, error: "مفيش أسئلة جاهزة للحفظ" };
+  if (rawDrafts.length > MAX_IMPORT_QUESTIONS) {
+    return { ok: false, error: `أقصى عدد أسئلة في المرة الواحدة ${MAX_IMPORT_QUESTIONS} سؤال` };
+  }
+
+  const { values, errors } = validateImportDrafts(rawDrafts);
+  if (errors.length > 0) {
+    const first = errors[0];
+    return {
+      ok: false,
+      error: `فيه ${errors.length} سؤال محتاج تعديل — أول مشكلة في سؤال رقم ${first.index + 1}: ${first.error}`,
+    };
+  }
+
+  const { count } = await supabase
+    .from("quiz_questions")
+    .select("id", { count: "exact", head: true })
+    .eq("quiz_id", quizId);
+  const startPosition = count ?? 0;
+
+  const payload = values.map((q, i) => ({
+    quiz_id: quizId,
+    question_text: q.question_text,
+    question_type: q.question_type,
+    options: q.options,
+    correct_option: q.correct_option,
+    points: q.points,
+    position: startPosition + i,
+  }));
+
+  const { error } = await supabase.from("quiz_questions").insert(payload);
+  if (error) {
+    const msg = (error.message ?? "").toLowerCase();
+    if (msg.includes("question_type") || msg.includes("schema cache") || msg.includes("does not exist")) {
+      return {
+        ok: false,
+        error:
+          "أنواع الأسئلة (صح/خطأ والمقالي) لسه مش متفعّلة في قاعدة البيانات — شغّل ملف patch_full_platform.sql و patch_quiz_review.sql في Supabase الأول.",
+      };
+    }
+    return { ok: false, error: "تعذر حفظ الأسئلة، حاول تاني" };
+  }
+
+  revalidatePath(`/teacher/quizzes/${quizId}`);
+  revalidatePath(`/teacher/courses/${quiz.course_id}`);
+  return { ok: true, inserted: values.length };
 }
 
 /**

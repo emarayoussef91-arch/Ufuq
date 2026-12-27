@@ -28,9 +28,9 @@ export type AuthResult = {
 const DEMO_ERR = "الوضع التجريبي شغال دلوقتي — اختر حساب تجريبي من الأزرار تحت.";
 function whatsappNotReady(): string {
   if (!isWhatsAppConfigured()) {
-    return "إرسال الكود على واتساب (أو التسجيل بالموبايل) محتاج مفاتيح واتساب في .env.local: ULTRAMSG_INSTANCE_ID و ULTRAMSG_TOKEN — أو اختار «الإيميل» مؤقتًا.";
+    return "إرسال الكود على واتساب (أو التسجيل بالموبايل) محتاج مفاتيح واتساب: ULTRAMSG_INSTANCE_ID و ULTRAMSG_TOKEN (أو مفاتيح Meta) في إعدادات Vercel / .env.local — أو اختار «الإيميل» مؤقتًا.";
   }
-  return "إرسال الكود على واتساب محتاج SUPABASE_SERVICE_ROLE_KEY في .env.local (من Supabase → Project Settings → API Keys) — أو اختار «الإيميل» مؤقتًا.";
+  return "إرسال الكود على واتساب محتاج SUPABASE_SERVICE_ROLE_KEY في إعدادات Vercel / .env.local (من Supabase → Project Settings → API Keys) — أو اختار «الإيميل» مؤقتًا.";
 }
 
 function isEmail(v: string): boolean {

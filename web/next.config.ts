@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
       // رفع الإيصالات وصور الكورسات وملفات PDF من خلال Server Actions
       bodySizeLimit: "25mb",
     },
+    // تنقّل أسرع: إعادة استخدام صفحات Next المخزّنة مؤقتًا أثناء التنقل بين الصفحات
+    staleTimes: {
+      dynamic: 30,
+      static: 180,
+    },
   },
   turbopack: {
     rules: {

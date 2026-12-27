@@ -57,7 +57,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
             </form>
           )}
           <Link
-            href={session.profile.role === "admin" ? "/admin" : session.profile.role === "teacher" ? "/teacher/dashboard" : "/dashboard"}
+            href={session.profile.role === "admin" ? "/admin" : session.profile.role === "teacher" ? "/teacher" : "/dashboard"}
             className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-600 hover:border-brand hover:text-brand"
           >
             ← رجوع
