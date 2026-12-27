@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { signUpAction } from "@/app/actions/auth";
 import { roleHome } from "@/lib/demo-auth";
 import { normalizeEgyptPhone } from "@/lib/phone";
+import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
 import UfuqLogo from "@/components/UfuqLogo";
 import {
   buildAuthUrl,
@@ -22,14 +23,14 @@ const inputCls =
 export default function RegisterClient({
   initialRole,
   initialNext,
-  whatsappReady,
 }: {
   initialRole: AuthRoleOption;
   initialNext: string | null;
-  whatsappReady: boolean;
 }) {
   const router = useRouter();
   const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  // مؤقتًا: التسجيل وكود التفعيل بالإيميل فقط (الواتساب مقفول لحد ما مزوّده يتظبط)
+  const whatsappEnabled = WHATSAPP_OTP_ENABLED;
   const [role, setRole] = useState<AuthRoleOption>(initialRole);
   const [identifier, setIdentifier] = useState<Identifier>("email");
   const [channel, setChannel] = useState<Channel>("email");
@@ -55,7 +56,7 @@ export default function RegisterClient({
 
   function chooseIdentifier(next: Identifier) {
     setIdentifier(next);
-    if (next === "phone") setChannel("whatsapp");
+    if (whatsappEnabled && next === "phone") setChannel("whatsapp");
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -71,7 +72,7 @@ export default function RegisterClient({
       setError("اكتب اسمك الكامل");
       return;
     }
-    if (identifier === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if ((!whatsappEnabled || identifier === "email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError("اكتب بريد إلكتروني صحيح");
       return;
     }
@@ -79,12 +80,12 @@ export default function RegisterClient({
       setError("رقم الموبايل مش صحيح — اكتبه بصيغة 01xxxxxxxxx");
       return;
     }
-    if (identifier === "phone" && !phone.trim()) {
+    if (whatsappEnabled && identifier === "phone" && !phone.trim()) {
       setError("اكتب رقم الموبايل بتاعك");
       return;
     }
-    const effectiveChannel: Channel = identifier === "phone" ? "whatsapp" : channel;
-    if (effectiveChannel === "whatsapp" && !phone.trim()) {
+    const effectiveChannel: Channel = !whatsappEnabled ? "email" : identifier === "phone" ? "whatsapp" : channel;
+    if (whatsappEnabled && effectiveChannel === "whatsapp" && !phone.trim()) {
       setError("عشان يوصلك الكود على واتساب اكتب رقم الموبايل الأول");
       return;
     }
@@ -108,8 +109,8 @@ export default function RegisterClient({
         fullName,
         role,
         password,
-        identifier,
-        email: identifier === "email" ? email : undefined,
+        identifier: whatsappEnabled ? identifier : "email",
+        email: whatsappEnabled && identifier === "phone" ? undefined : email,
         phone,
         guardianPhone: role === "student" ? guardianPhone : undefined,
         codeChannel: effectiveChannel,
@@ -146,7 +147,7 @@ export default function RegisterClient({
     });
   }
 
-  const effectiveChannel: Channel = identifier === "phone" ? "whatsapp" : channel;
+  const effectiveChannel: Channel = !whatsappEnabled ? "email" : identifier === "phone" ? "whatsapp" : channel;
   const loginHref = buildAuthUrl("/login", { next: initialNext });
   const isCheckoutIntent = Boolean(initialNext?.startsWith("/checkout/"));
 
@@ -227,33 +228,35 @@ export default function RegisterClient({
             />
           </div>
 
-          <div>
-            <span className="mb-1.5 block text-sm font-bold text-slate-700">هتسجّل بإيه؟</span>
-            <div role="group" aria-label="طريقة التسجيل" className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5">
-              <button
-                type="button"
-                aria-pressed={identifier === "email"}
-                onClick={() => chooseIdentifier("email")}
-                className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition sm:text-sm ${
-                  identifier === "email" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <span aria-hidden="true">📧 </span>البريد الإلكتروني
-              </button>
-              <button
-                type="button"
-                aria-pressed={identifier === "phone"}
-                onClick={() => chooseIdentifier("phone")}
-                className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition sm:text-sm ${
-                  identifier === "phone" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <span aria-hidden="true">📱 </span>رقم الموبايل
-              </button>
+          {whatsappEnabled && (
+            <div>
+              <span className="mb-1.5 block text-sm font-bold text-slate-700">هتسجّل بإيه؟</span>
+              <div role="group" aria-label="طريقة التسجيل" className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5">
+                <button
+                  type="button"
+                  aria-pressed={identifier === "email"}
+                  onClick={() => chooseIdentifier("email")}
+                  className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition sm:text-sm ${
+                    identifier === "email" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <span aria-hidden="true">📧 </span>البريد الإلكتروني
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={identifier === "phone"}
+                  onClick={() => chooseIdentifier("phone")}
+                  className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition sm:text-sm ${
+                    identifier === "phone" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <span aria-hidden="true">📱 </span>رقم الموبايل
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
-          {identifier === "email" && (
+          {(!whatsappEnabled || identifier === "email") && (
             <div>
               <label htmlFor="reg-email" className="mb-1.5 block text-sm font-bold text-slate-700">
                 البريد الإلكتروني *
@@ -274,9 +277,9 @@ export default function RegisterClient({
 
           <div>
             <label htmlFor="reg-phone" className="mb-1.5 block text-sm font-bold text-slate-700">
-              {identifier === "phone" ? "رقم الموبايل (واتساب) *" : "رقم الموبايل / واتساب"}
-              {identifier === "email" && effectiveChannel === "email" && (
-                <span className="mr-1 text-xs font-semibold text-slate-500">(اختياري — مطلوب لو عايز الكود على واتساب)</span>
+              {whatsappEnabled && identifier === "phone" ? "رقم الموبايل (واتساب) *" : "رقم الموبايل (اختياري)"}
+              {whatsappEnabled && identifier === "email" && effectiveChannel === "email" && (
+                <span className="mr-1 text-xs font-semibold text-slate-500">(مطلوب لو عايز الكود على واتساب)</span>
               )}
             </label>
             <input
@@ -287,51 +290,50 @@ export default function RegisterClient({
               placeholder="01xxxxxxxxx"
               dir="ltr"
               autoComplete="tel"
-              required={identifier === "phone" || effectiveChannel === "whatsapp"}
+              required={whatsappEnabled && (identifier === "phone" || effectiveChannel === "whatsapp")}
               className={inputCls}
             />
           </div>
 
-          <div>
-            <span className="mb-1.5 block text-sm font-bold text-slate-700">كود التفعيل يوصلك فين؟</span>
-            <div role="group" aria-label="قناة إرسال كود التفعيل" className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5">
-              <button
-                type="button"
-                disabled={identifier === "phone"}
-                aria-pressed={effectiveChannel === "email"}
-                onClick={() => setChannel("email")}
-                className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm ${
-                  effectiveChannel === "email" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <span aria-hidden="true">📧 </span>على الإيميل
-              </button>
-              <button
-                type="button"
-                aria-pressed={effectiveChannel === "whatsapp"}
-                onClick={() => setChannel("whatsapp")}
-                className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition sm:text-sm ${
-                  effectiveChannel === "whatsapp" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <span aria-hidden="true">💬 </span>على واتساب
-              </button>
-            </div>
-            <p className="mt-1.5 text-xs font-semibold leading-5 text-slate-600">
-              {identifier === "phone"
-                ? "لو سجّلت برقم الموبايل، كود التفعيل هيوصلك رسالة واتساب من أُفُق."
-                : effectiveChannel === "whatsapp"
-                  ? "هيبعتلك رسالة واتساب فيها كود من 6 أرقام — اتأكد إن رقم الموبايل مكتوب صح وفيه واتساب."
-                  : "هيبعتلك كود من 6 أرقام على بريدك الإلكتروني (شوف مجلد Spam لو مش لاقيه)."}
-            </p>
-            {configured && !whatsappReady && (
-              <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold leading-5 text-amber-800">
-                💬 إرسال كود واتساب مش متفعّل على السيرفر حاليًا — اختار «البريد الإلكتروني» (أو سجّل بالإيميل) لحد ما
-                مفاتيح الواتساب تتظبط. الإدارة: ضيف <span dir="ltr">ULTRAMSG_INSTANCE_ID</span> و{" "}
-                <span dir="ltr">ULTRAMSG_TOKEN</span> و <span dir="ltr">SUPABASE_SERVICE_ROLE_KEY</span> في متغيرات Vercel.
+          {whatsappEnabled ? (
+            <div>
+              <span className="mb-1.5 block text-sm font-bold text-slate-700">كود التفعيل يوصلك فين؟</span>
+              <div role="group" aria-label="قناة إرسال كود التفعيل" className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5">
+                <button
+                  type="button"
+                  disabled={identifier === "phone"}
+                  aria-pressed={effectiveChannel === "email"}
+                  onClick={() => setChannel("email")}
+                  className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm ${
+                    effectiveChannel === "email" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <span aria-hidden="true">📧 </span>على الإيميل
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={effectiveChannel === "whatsapp"}
+                  onClick={() => setChannel("whatsapp")}
+                  className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition sm:text-sm ${
+                    effectiveChannel === "whatsapp" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <span aria-hidden="true">💬 </span>على واتساب
+                </button>
+              </div>
+              <p className="mt-1.5 text-xs font-semibold leading-5 text-slate-600">
+                {identifier === "phone"
+                  ? "لو سجّلت برقم الموبايل، كود التفعيل هيوصلك رسالة واتساب من أُفُق."
+                  : effectiveChannel === "whatsapp"
+                    ? "هيبعتلك رسالة واتساب فيها كود من 6 أرقام — اتأكد إن رقم الموبايل مكتوب صح وفيه واتساب."
+                    : "هيبعتلك كود من 6 أرقام على بريدك الإلكتروني (شوف مجلد Spam لو مش لاقيه)."}
               </p>
-            )}
-          </div>
+            </div>
+          ) : (
+            <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-semibold leading-6 text-slate-600">
+              📧 كود التفعيل هيوصلك على بريدك الإلكتروني (شوف مجلد Spam لو مش لاقيه).
+            </p>
+          )}
 
           {role === "student" && (
             <div>

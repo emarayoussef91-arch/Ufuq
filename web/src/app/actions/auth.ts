@@ -9,6 +9,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { DEMO_COOKIE, DEMO_USERS, isDemoRole, type DemoRole } from "@/lib/demo-auth";
 import { normalizeEgyptPhone, toE164 } from "@/lib/phone";
 import { isWhatsAppConfigured, sendWhatsAppCode } from "@/lib/whatsapp";
+import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
 import { resolvePostAuthDestination } from "@/lib/safe-redirect";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -24,6 +25,8 @@ export type AuthResult = {
   verifyChannel?: "email" | "whatsapp";
   verifyKind?: "email" | "phone";
 };
+
+const WHATSAPP_OTP_OFF_ERR = "كود التفعيل حاليًا بيتبعت على البريد الإلكتروني بس — سجّل ببريدك الإلكتروني وهنبعتلك الكود عليه.";
 
 const DEMO_ERR = "الوضع التجريبي شغال دلوقتي — اختر حساب تجريبي من الأزرار تحت.";
 function whatsappNotReady(): string {
@@ -52,10 +55,20 @@ function genCode(): string {
 export async function signInAction(identifier: string, password: string): Promise<AuthResult> {
   if (!isSupabaseConfigured()) return { ok: false, error: DEMO_ERR };
   const raw = identifier.trim();
-  if (!raw || !password) return { ok: false, error: "اكتب البريد الإلكتروني أو رقم الموبايل وكلمة المرور" };
+  if (!raw || !password) {
+    return {
+      ok: false,
+      error: WHATSAPP_OTP_ENABLED
+        ? "اكتب البريد الإلكتروني أو رقم الموبايل وكلمة المرور"
+        : "اكتب البريد الإلكتروني وكلمة المرور",
+    };
+  }
 
   const supabase = await createClient();
   const byEmail = raw.includes("@");
+  if (!WHATSAPP_OTP_ENABLED && !byEmail) {
+    return { ok: false, error: "تسجيل الدخول حاليًا بالبريد الإلكتروني بس — اكتب بريدك الإلكتروني" };
+  }
   let emailToUse = raw.toLowerCase();
   if (!byEmail) {
     const local = normalizeEgyptPhone(raw);
@@ -108,6 +121,10 @@ export type SignUpInput = {
 
 export async function signUpAction(input: SignUpInput): Promise<AuthResult> {
   if (!isSupabaseConfigured()) return { ok: false, error: DEMO_ERR };
+  // مؤقتًا: كود التفعيل على الإيميل فقط (التسجيل بالموبايل/واتساب مقفول)
+  if (!WHATSAPP_OTP_ENABLED && (input.identifier !== "email" || input.codeChannel !== "email")) {
+    return { ok: false, error: WHATSAPP_OTP_OFF_ERR };
+  }
 
   const fullName = input.fullName.trim();
   const role: "student" | "teacher" = input.role === "teacher" ? "teacher" : "student";
@@ -337,6 +354,9 @@ export async function resendVerificationCodeAction(email: string): Promise<AuthR
 // ============================================================
 export async function verifyCustomCodeAction(target: string, code: string): Promise<AuthResult> {
   if (!isSupabaseConfigured()) return { ok: false, error: DEMO_ERR };
+  if (!WHATSAPP_OTP_ENABLED) {
+    return { ok: false, error: "تفعيل الحساب بكود واتساب متوقف مؤقتًا — كود التفعيل حاليًا بيتبعت على البريد الإلكتروني بس." };
+  }
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: whatsappNotReady() };
 
@@ -411,6 +431,9 @@ export async function verifyCustomCodeAction(target: string, code: string): Prom
 /** إعادة إرسال كود واتساب */
 export async function resendCustomCodeAction(target: string): Promise<AuthResult> {
   if (!isSupabaseConfigured()) return { ok: false, error: DEMO_ERR };
+  if (!WHATSAPP_OTP_ENABLED) {
+    return { ok: false, error: "إرسال الكود على واتساب متوقف مؤقتًا — كود التفعيل حاليًا بيتبعت على البريد الإلكتروني بس." };
+  }
   if (!isWhatsAppConfigured()) return { ok: false, error: whatsappNotReady() };
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: whatsappNotReady() };

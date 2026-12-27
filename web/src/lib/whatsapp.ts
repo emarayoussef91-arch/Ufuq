@@ -12,6 +12,8 @@
  *      WHATSAPP_TEMPLATE_LANG   = (اختياري) لغة القالب، الافتراضي ar
  */
 
+import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
+
 export type WhatsAppProvider = "ultramsg" | "meta" | null;
 
 export function getWhatsAppProvider(): WhatsAppProvider {
@@ -21,7 +23,7 @@ export function getWhatsAppProvider(): WhatsAppProvider {
 }
 
 export function isWhatsAppConfigured(): boolean {
-  return getWhatsAppProvider() !== null;
+  return WHATSAPP_OTP_ENABLED && getWhatsAppProvider() !== null;
 }
 
 function codeMessage(code: string): string {
@@ -29,6 +31,7 @@ function codeMessage(code: string): string {
 }
 
 export async function sendWhatsAppCode(toE164: string, code: string): Promise<boolean> {
+  if (!WHATSAPP_OTP_ENABLED) return false;
   const provider = getWhatsAppProvider();
   if (!provider) return false;
   const to = toE164.replace(/[^\d]/g, "");

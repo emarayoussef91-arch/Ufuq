@@ -11,6 +11,7 @@ import {
 } from "@/app/actions/auth";
 import { roleHome } from "@/lib/demo-auth";
 import { buildAuthUrl, resolvePostAuthDestination } from "@/lib/safe-redirect";
+import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
 
 type Channel = "email" | "whatsapp";
 
@@ -27,8 +28,10 @@ export default function VerifyEmailClient({
   initialNext: string | null;
 }) {
   const router = useRouter();
+  // مؤقتًا: كود التفعيل على الإيميل فقط (خيار واتساب مخفي لحد ما مزوّده يتظبط)
+  const whatsappEnabled = WHATSAPP_OTP_ENABLED;
   const [target, setTarget] = useState(initialTarget);
-  const [channel, setChannel] = useState<Channel>(initialChannel);
+  const [channel, setChannel] = useState<Channel>(whatsappEnabled ? initialChannel : "email");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -113,28 +116,30 @@ export default function VerifyEmailClient({
           </p>
         </div>
 
-        <div role="group" aria-label="قناة استلام الكود" className="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5">
-          <button
-            type="button"
-            aria-pressed={channel === "email"}
-            onClick={() => setChannel("email")}
-            className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition sm:text-sm ${
-              channel === "email" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span aria-hidden="true">📧 </span>الكود على الإيميل
-          </button>
-          <button
-            type="button"
-            aria-pressed={channel === "whatsapp"}
-            onClick={() => setChannel("whatsapp")}
-            className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition sm:text-sm ${
-              channel === "whatsapp" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span aria-hidden="true">💬 </span>الكود على واتساب
-          </button>
-        </div>
+        {whatsappEnabled && (
+          <div role="group" aria-label="قناة استلام الكود" className="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5">
+            <button
+              type="button"
+              aria-pressed={channel === "email"}
+              onClick={() => setChannel("email")}
+              className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition sm:text-sm ${
+                channel === "email" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <span aria-hidden="true">📧 </span>الكود على الإيميل
+            </button>
+            <button
+              type="button"
+              aria-pressed={channel === "whatsapp"}
+              onClick={() => setChannel("whatsapp")}
+              className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition sm:text-sm ${
+                channel === "whatsapp" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <span aria-hidden="true">💬 </span>الكود على واتساب
+            </button>
+          </div>
+        )}
 
         <form onSubmit={handleVerify} className="mt-5 space-y-4" noValidate>
           <div>

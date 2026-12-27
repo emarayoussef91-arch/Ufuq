@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { demoSignInAction, signInAction } from "@/app/actions/auth";
 import { roleHome, type DemoRole } from "@/lib/demo-auth";
 import { buildAuthUrl, resolvePostAuthDestination } from "@/lib/safe-redirect";
+import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
 
 const demoAccounts: Array<{ role: DemoRole; label: string; desc: string; icon: string }> = [
   { role: "student", label: "طالب", desc: "يتفرج على الكورسات، يشتري، ويتعلم", icon: "🎓" },
@@ -16,6 +17,8 @@ const demoAccounts: Array<{ role: DemoRole; label: string; desc: string; icon: s
 export default function LoginClient({ initialNext }: { initialNext: string | null }) {
   const router = useRouter();
   const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  // مؤقتًا: الدخول بالإيميل فقط (خيار الموبايل/واتساب مقفول)
+  const whatsappEnabled = WHATSAPP_OTP_ENABLED;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -32,7 +35,11 @@ export default function LoginClient({ initialNext }: { initialNext: string | nul
     e.preventDefault();
     setError("");
     if (!email.trim() || !password) {
-      setError("من فضلك اكتب البريد الإلكتروني أو رقم الموبايل وكلمة المرور");
+      setError(
+        whatsappEnabled
+          ? "من فضلك اكتب البريد الإلكتروني أو رقم الموبايل وكلمة المرور"
+          : "من فضلك اكتب البريد الإلكتروني وكلمة المرور",
+      );
       return;
     }
     startTransition(async () => {
@@ -100,14 +107,14 @@ export default function LoginClient({ initialNext }: { initialNext: string | nul
           <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
             <div>
               <label htmlFor="login-identifier" className="mb-1.5 block text-sm font-bold text-slate-700">
-                البريد الإلكتروني أو رقم الموبايل
+                {whatsappEnabled ? "البريد الإلكتروني أو رقم الموبايل" : "البريد الإلكتروني"}
               </label>
               <input
                 id="login-identifier"
-                type="text"
+                type={whatsappEnabled ? "text" : "email"}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com أو 01012345678"
+                placeholder={whatsappEnabled ? "you@example.com أو 01012345678" : "you@example.com"}
                 dir="ltr"
                 autoComplete="username"
                 required
@@ -145,8 +152,8 @@ export default function LoginClient({ initialNext }: { initialNext: string | nul
                   <Link
                     href={buildAuthUrl("/verify-email", {
                       target: email.trim(),
-                      channel: email.trim().includes("@") ? "email" : "whatsapp",
-                      kind: email.trim().includes("@") ? "email" : "phone",
+                      channel: whatsappEnabled && !email.trim().includes("@") ? "whatsapp" : "email",
+                      kind: whatsappEnabled && !email.trim().includes("@") ? "phone" : "email",
                       next: initialNext,
                     })}
                     className="mt-2 block text-xs font-extrabold text-brand underline"

@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import VerifyEmailClient from "./VerifyEmailClient";
 import { sanitizeNextPath } from "@/lib/safe-redirect";
+import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
 
 type SearchParams = Promise<{ target?: string; email?: string; channel?: string; next?: string }>;
 
@@ -8,8 +9,16 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
   await connection();
   const { target, email, channel, next } = await searchParams;
   const initialTarget = (target || email || "").trim();
-  const initialChannel: "email" | "whatsapp" =
-    channel === "whatsapp" ? "whatsapp" : channel === "email" ? "email" : initialTarget && !initialTarget.includes("@") ? "whatsapp" : "email";
+  // مؤقتًا: التفعيل بالبريد الإلكتروني فقط
+  const initialChannel: "email" | "whatsapp" = WHATSAPP_OTP_ENABLED
+    ? channel === "whatsapp"
+      ? "whatsapp"
+      : channel === "email"
+        ? "email"
+        : initialTarget && !initialTarget.includes("@")
+          ? "whatsapp"
+          : "email"
+    : "email";
 
   return (
     <VerifyEmailClient
