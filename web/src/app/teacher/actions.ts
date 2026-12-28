@@ -1,10 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/auth";
 import { slugify } from "@/lib/format";
+import { resolvePublicTenantId } from "@/lib/tenant";
 import {
   ASSIGN_PATCH_MSG,
   BOTH_ATTACH_MSG,
@@ -51,44 +52,83 @@ async function teacherClient(): Promise<TeacherCtx> {
 
 export type CourseFormResult = { ok: boolean; error?: string; id?: string };
 
+function revalidatePublicCatalog() {
+  const tenantId = resolvePublicTenantId();
+  revalidatePath("/");
+  revalidatePath("/courses");
+  revalidatePath("/teachers");
+  revalidateTag(`public-courses-${tenantId}`, { expire: 0 });
+  revalidateTag(`public-teachers-${tenantId}`, { expire: 0 });
+}
+
+function isMissingTeacherAvatarColumn(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  return (error.message ?? "").toLowerCase().includes("teacher_avatar_url");
+}
+
 export async function createCourseAction(formData: FormData): Promise<CourseFormResult> {
   const ctx = await teacherClient();
   if ("error" in ctx) return { ok: false, error: ctx.error };
   const { session, supabase } = ctx;
+
+  // Enforce server-side approval check: unapproved or suspended teachers cannot create courses.
+  const { data: teacherProfile } = await supabase
+    .from("teacher_profiles")
+    .select("is_approved")
+    .eq("id", session.userId)
+    .maybeSingle();
+  if (!teacherProfile?.is_approved) {
+    return { ok: false, error: "حساب المدرس غير معتمد أو موقوف حاليًا — تواصل مع الإدارة لتفعيل حسابك قبل إنشاء الكورسات." };
+  }
 
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const price = Number(formData.get("price") ?? 0);
   const categoryId = String(formData.get("categoryId") ?? "").trim();
   const thumbnailUrl = String(formData.get("thumbnailUrl") ?? "").trim();
+  const teacherAvatarUrl = String(formData.get("teacherAvatarUrl") ?? "").trim();
 
   if (!title) return { ok: false, error: "اكتب عنوان الكورس" };
   if (!Number.isFinite(price) || price < 0) return { ok: false, error: "السعر غير صحيح" };
 
   const slug = `${slugify(title)}-${Math.random().toString(36).slice(2, 6)}`;
-  const { data, error } = await supabase
+  const basePayload = {
+    teacher_id: session.userId,
+    title,
+    slug,
+    description: description || null,
+    price,
+    category_id: categoryId ? Number(categoryId) : null,
+    thumbnail_url: thumbnailUrl || null,
+  };
+
+  let { data, error } = await supabase
     .from("courses")
-    .insert({
-      teacher_id: session.userId,
-      title,
-      slug,
-      description: description || null,
-      price,
-      category_id: categoryId ? Number(categoryId) : null,
-      thumbnail_url: thumbnailUrl || null,
-    })
+    .insert({ ...basePayload, teacher_avatar_url: teacherAvatarUrl || null })
     .select("id")
     .single();
+
+  // Backward-compatible fallback if patch_public_courses_and_teachers.sql has not been run yet
+  if (isMissingTeacherAvatarColumn(error)) {
+    const retry = await supabase.from("courses").insert(basePayload).select("id").single();
+    data = retry.data;
+    error = retry.error;
+  }
 
   if (error || !data) {
     const msg = (error?.message ?? "").toLowerCase();
     if (msg.includes("row-level security") || msg.includes("row level security")) {
-      return { ok: false, error: "حساب المدرس لسه محتاج موافقة الإدارة قبل إنشاء كورسات" };
+      return { ok: false, error: "حساب المدرس غير معتمد أو موقوف حاليًا — لازم موافقة الإدارة قبل إنشاء الكورسات." };
     }
     return { ok: false, error: "تعذر إنشاء الكورس، حاول تاني" };
   }
 
+  if (teacherAvatarUrl && !session.profile.avatar_url) {
+    await supabase.from("profiles").update({ avatar_url: teacherAvatarUrl }).eq("id", session.userId);
+  }
+
   revalidatePath("/teacher");
+  revalidatePublicCatalog();
   return { ok: true, id: data.id as string };
 }
 
@@ -103,27 +143,45 @@ export async function updateCourseAction(formData: FormData): Promise<CourseForm
   const price = Number(formData.get("price") ?? 0);
   const categoryId = String(formData.get("categoryId") ?? "").trim();
   const thumbnailUrl = String(formData.get("thumbnailUrl") ?? "").trim();
+  const teacherAvatarUrl = String(formData.get("teacherAvatarUrl") ?? "").trim();
 
   if (!courseId) return { ok: false, error: "الكورس غير محدد" };
   if (!title) return { ok: false, error: "اكتب عنوان الكورس" };
   if (!Number.isFinite(price) || price < 0) return { ok: false, error: "السعر غير صحيح" };
 
-  const { error } = await supabase
+  const baseUpdate = {
+    title,
+    description: description || null,
+    price,
+    category_id: categoryId ? Number(categoryId) : null,
+    thumbnail_url: thumbnailUrl || null,
+  };
+
+  let { error } = await supabase
     .from("courses")
-    .update({
-      title,
-      description: description || null,
-      price,
-      category_id: categoryId ? Number(categoryId) : null,
-      thumbnail_url: thumbnailUrl || null,
-    })
+    .update({ ...baseUpdate, teacher_avatar_url: teacherAvatarUrl || null })
     .eq("id", courseId)
     .eq("teacher_id", session.userId);
 
+  if (isMissingTeacherAvatarColumn(error)) {
+    const retry = await supabase
+      .from("courses")
+      .update(baseUpdate)
+      .eq("id", courseId)
+      .eq("teacher_id", session.userId);
+    error = retry.error;
+  }
+
   if (error) return { ok: false, error: "تعذر حفظ التعديلات" };
+
+  if (teacherAvatarUrl) {
+    await supabase.from("profiles").update({ avatar_url: teacherAvatarUrl }).eq("id", session.userId);
+  }
+
   revalidatePath(`/teacher/courses/${courseId}`);
   revalidatePath(`/learn/${courseId}`);
   revalidatePath("/teacher");
+  revalidatePublicCatalog();
   return { ok: true, id: courseId };
 }
 
@@ -185,7 +243,7 @@ export async function deleteCourseAction(formData: FormData): Promise<void> {
   if (!res.ok) redirect(`/teacher/courses/${courseId}?err=${encodeURIComponent(res.error)}`);
 
   revalidatePath("/teacher");
-  revalidatePath("/courses");
+  revalidatePublicCatalog();
   revalidatePath("/dashboard");
   revalidatePath("/admin/courses");
   revalidatePath("/admin/orders");
@@ -289,25 +347,62 @@ export async function deleteLessonAction(formData: FormData): Promise<void> {
 
 export type UploadResult = { ok: boolean; url?: string; error?: string };
 
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const ALLOWED_IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp"]);
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+
+function validateImageFile(file: FormDataEntryValue | null, label: string): { ok: true; file: File; ext: string } | { ok: false; error: string } {
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: `اختار ${label} الأول` };
+  }
+  const ext = (file.name.split(".").pop() ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (!ALLOWED_IMAGE_TYPES.has(file.type) || (ext && !ALLOWED_IMAGE_EXTS.has(ext))) {
+    return { ok: false, error: "الملف لازم يكون صورة فقط (JPG / PNG / WebP)" };
+  }
+  if (file.size > MAX_IMAGE_BYTES) {
+    return { ok: false, error: `حجم ${label} أكبر من 3 ميجا` };
+  }
+  const safeExt = ext && ALLOWED_IMAGE_EXTS.has(ext) ? ext : file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+  return { ok: true, file, ext: safeExt };
+}
+
 export async function uploadThumbnailAction(formData: FormData): Promise<UploadResult> {
   const ctx = await teacherClient();
   if ("error" in ctx) return { ok: false, error: ctx.error };
   const { session, supabase } = ctx;
 
-  const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "اختار صورة الكورس الأول" };
-  if (!file.type.startsWith("image/")) return { ok: false, error: "الملف لازم يكون صورة (JPG / PNG / WebP)" };
-  if (file.size > 3 * 1024 * 1024) return { ok: false, error: "حجم صورة الكورس أكبر من 3 ميجا" };
+  const validated = validateImageFile(formData.get("file"), "صورة الكورس");
+  if (!validated.ok) return { ok: false, error: validated.error };
 
-  const ext = (file.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-  const path = `${session.userId}/${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
+  const path = `${session.userId}/${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${validated.ext}`;
 
-  const { error } = await supabase.storage.from("thumbnails").upload(path, file, {
+  const { error } = await supabase.storage.from("thumbnails").upload(path, validated.file, {
     cacheControl: "3600",
     upsert: false,
-    contentType: file.type || "image/jpeg",
+    contentType: validated.file.type,
   });
   if (error) return { ok: false, error: "تعذر رفع صورة الكورس — جرّب صورة أصغر أو حاول تاني" };
+
+  const { data } = supabase.storage.from("thumbnails").getPublicUrl(path);
+  return { ok: true, url: data.publicUrl };
+}
+
+export async function uploadTeacherPhotoAction(formData: FormData): Promise<UploadResult> {
+  const ctx = await teacherClient();
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+  const { session, supabase } = ctx;
+
+  const validated = validateImageFile(formData.get("file"), "صورة المدرس");
+  if (!validated.ok) return { ok: false, error: validated.error };
+
+  const path = `${session.userId}/teacher-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${validated.ext}`;
+
+  const { error } = await supabase.storage.from("thumbnails").upload(path, validated.file, {
+    cacheControl: "3600",
+    upsert: false,
+    contentType: validated.file.type,
+  });
+  if (error) return { ok: false, error: "تعذر رفع صورة المدرس — جرّب صورة أصغر أو حاول تاني" };
 
   const { data } = supabase.storage.from("thumbnails").getPublicUrl(path);
   return { ok: true, url: data.publicUrl };

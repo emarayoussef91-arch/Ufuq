@@ -1,10 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/auth";
 import { emailHtml, getSiteOrigin, sendEmail } from "@/lib/email";
+import { resolvePublicTenantId } from "@/lib/tenant";
 import {
   ASSIGN_PATCH_MSG,
   BOTH_ATTACH_MSG,
@@ -43,6 +44,15 @@ function back(path: string, key: "msg" | "err", text: string): never {
 
 // ---------- المدرسون ----------
 
+function revalidatePublicCatalog() {
+  const tenantId = resolvePublicTenantId();
+  revalidatePath("/");
+  revalidatePath("/courses");
+  revalidatePath("/teachers");
+  revalidateTag(`public-courses-${tenantId}`, { expire: 0 });
+  revalidateTag(`public-teachers-${tenantId}`, { expire: 0 });
+}
+
 export async function approveTeacherAction(formData: FormData): Promise<void> {
   const path = "/admin/teachers";
   const teacherId = String(formData.get("teacherId") ?? "");
@@ -61,6 +71,7 @@ export async function approveTeacherAction(formData: FormData): Promise<void> {
     .eq("id", teacherId);
   if (error) back(path, "err", "تعذر تحديث بيانات المدرس");
   revalidatePath(path);
+  revalidatePublicCatalog();
   back(path, "msg", approve ? "تم اعتماد المدرس وتحديث نسبة العمولة ✅" : "تم إيقاف اعتماد المدرس");
 }
 
@@ -104,8 +115,8 @@ export async function publishCourseAction(formData: FormData): Promise<void> {
     .eq("id", courseId);
   if (error) back(path, "err", "تعذر نشر الكورس");
   revalidatePath(path);
-  revalidatePath("/courses");
-  back(path, "msg", "تم نشر الكورس وأصبح متاح للطلبة ✅");
+  revalidatePublicCatalog();
+  back(path, "msg", "تم نشر الكورس وأصبح متاح للطلبة وعلى الصفحة الرئيسية ✅");
 }
 
 export async function rejectCourseAction(formData: FormData): Promise<void> {
@@ -123,6 +134,7 @@ export async function rejectCourseAction(formData: FormData): Promise<void> {
     .eq("id", courseId);
   if (error) back(path, "err", "تعذر رفض الكورس");
   revalidatePath(path);
+  revalidatePublicCatalog();
   back(path, "msg", "تم رفض الكورس وإبلاغ المدرس بالسبب");
 }
 
@@ -550,7 +562,7 @@ export async function deleteCourseAction(formData: FormData): Promise<void> {
   revalidatePath("/admin/orders");
   revalidatePath("/admin/assignments");
   revalidatePath("/admin/payouts");
-  revalidatePath("/courses");
+  revalidatePublicCatalog();
   revalidatePath("/dashboard");
   revalidatePath("/teacher");
   const msg =

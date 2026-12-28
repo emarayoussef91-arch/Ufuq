@@ -19,7 +19,7 @@ function first<T>(value: T | T[] | null | undefined): T | null {
   return value ?? null;
 }
 
-type RawTeacher = Pick<Profile, "id" | "full_name"> & {
+type RawTeacher = Pick<Profile, "id" | "full_name" | "avatar_url"> & {
   teacher_profiles?:
     | Pick<TeacherProfile, "subject" | "bio" | "experience_years">
     | Pick<TeacherProfile, "subject" | "bio" | "experience_years">[]
@@ -33,6 +33,7 @@ function mapTeacher(raw: RawTeacher | RawTeacher[] | null | undefined): CourseTe
   return {
     id: p.id,
     full_name: p.full_name,
+    avatar_url: p.avatar_url ?? null,
     subject: tp?.subject ?? null,
     bio: tp?.bio ?? null,
     experience_years: tp?.experience_years ?? null,
@@ -40,11 +41,12 @@ function mapTeacher(raw: RawTeacher | RawTeacher[] | null | undefined): CourseTe
 }
 
 const COURSE_SELECT =
-  "*, category:categories(id,name,slug,icon), teacher:profiles!courses_teacher_id_fkey(id, full_name, teacher_profiles(subject, bio, experience_years))";
+  "*, category:categories(id,name,slug,icon), teacher:profiles!courses_teacher_id_fkey(id, full_name, avatar_url, teacher_profiles(subject, bio, experience_years))";
 
 export type PublicTeacherItem = {
   id: string;
   full_name: string;
+  avatar_url: string | null;
   subject: string | null;
   bio: string | null;
   experience_years: number | null;
@@ -126,9 +128,10 @@ async function loadPublishedCourses(tenantId: string): Promise<CourseCardData[]>
 
 async function loadTeachers(tenantId: string): Promise<PublicTeacherItem[]> {
   if (!isSupabaseConfigured()) {
-    return demoTeachers.map(({ id, full_name, subject, bio, experience_years, courses_count }) => ({
+    return demoTeachers.map(({ id, full_name, avatar_url, subject, bio, experience_years, courses_count }) => ({
       id,
       full_name,
+      avatar_url: avatar_url ?? null,
       subject,
       bio,
       experience_years,
@@ -137,13 +140,6 @@ async function loadTeachers(tenantId: string): Promise<PublicTeacherItem[]> {
   }
   const supabase = createPublicAnonClient();
   if (!supabase) return [];
-
-  const { data, error } = await supabase
-    .from("teacher_profiles")
-    .select("subject, bio, experience_years, profiles!teacher_profiles_id_fkey(id, full_name)")
-    .eq("tenant_id", tenantId)
-    .eq("is_approved", true);
-  if (error || !data) return [];
 
   const { data: published } = await supabase
     .from("courses")
@@ -156,18 +152,56 @@ async function loadTeachers(tenantId: string): Promise<PublicTeacherItem[]> {
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }
 
+  // Prefer the safe SECURITY DEFINER RPC (lists approved teachers only with public fields).
+  const { data: rpcData, error: rpcError } = await supabase.rpc("get_public_teachers_directory");
+  if (!rpcError && Array.isArray(rpcData)) {
+    return (
+      rpcData as Array<{
+        id: string;
+        full_name: string;
+        avatar_url: string | null;
+        subject: string | null;
+        bio: string | null;
+        experience_years: number | null;
+        is_approved?: boolean | null;
+      }>
+    )
+      .filter((row) => row.is_approved === true)
+      .map((row) => ({
+        id: row.id,
+        full_name: row.full_name,
+        avatar_url: row.avatar_url ?? null,
+        subject: row.subject ?? null,
+        bio: row.bio ?? null,
+        experience_years: row.experience_years ?? null,
+        courses_count: counts.get(row.id) ?? 0,
+      }));
+  }
+
+  // Fallback for databases where patch_public_courses_and_teachers.sql has not been run yet.
+  const { data, error } = await supabase
+    .from("teacher_profiles")
+    .select("subject, bio, experience_years, profiles!teacher_profiles_id_fkey(id, full_name, avatar_url)")
+    .eq("tenant_id", tenantId)
+    .eq("is_approved", true);
+  if (error || !data) return [];
+
   const result: PublicTeacherItem[] = [];
   for (const row of data as unknown as Array<{
     subject: string | null;
     bio: string | null;
     experience_years: number | null;
-    profiles: { id: string; full_name: string } | { id: string; full_name: string }[] | null;
+    profiles:
+      | { id: string; full_name: string; avatar_url?: string | null }
+      | { id: string; full_name: string; avatar_url?: string | null }[]
+      | null;
   }>) {
     const p = first(row.profiles);
     if (!p) continue;
     result.push({
       id: p.id,
       full_name: p.full_name,
+      avatar_url: p.avatar_url ?? null,
       subject: row.subject,
       bio: row.bio,
       experience_years: row.experience_years,

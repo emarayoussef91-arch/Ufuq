@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CourseCard from "@/components/CourseCard";
 import JsonLd from "@/components/JsonLd";
+import TeacherAvatar from "@/components/TeacherAvatar";
 import { getTeacherById } from "@/lib/queries";
 import { formatCoursesCount, formatInstructorName, formatNumber, formatYearsCount } from "@/lib/format";
 import { SITE_NAME, absoluteUrl } from "@/lib/site-url";
@@ -48,6 +49,10 @@ export default async function TeacherPage({ params }: { params: Params }) {
 
   const { teacher, courses } = data;
   const teacherName = formatInstructorName(teacher.full_name);
+  const teacherPhoto =
+    teacher.avatar_url ||
+    courses.find((c) => c.teacher_avatar_url)?.teacher_avatar_url ||
+    null;
 
   const breadcrumbLd = {
     "@context": "https://schema.org",
@@ -65,9 +70,13 @@ export default async function TeacherPage({ params }: { params: Params }) {
 
       <div className="rounded-3xl bg-slate-900 p-6 text-white sm:p-8">
         <div className="flex flex-wrap items-center gap-5">
-          <span aria-hidden="true" className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand to-violet-600 text-3xl font-black">
-            {teacherName.slice(0, 1)}
-          </span>
+          <TeacherAvatar
+            src={teacherPhoto}
+            name={teacherName}
+            sizeClass="h-20 w-20"
+            textClass="text-3xl"
+            roundedClass="rounded-2xl"
+          />
           <div className="min-w-0 flex-1">
             <h1 className="break-words text-2xl font-black md:text-3xl"><bdi>{teacherName}</bdi></h1>
             <p className="mt-1 text-sm font-bold text-indigo-200">{teacher.subject ?? "مدرس معتمد"}</p>

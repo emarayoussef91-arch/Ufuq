@@ -1,9 +1,14 @@
 import { connection } from "next/server";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
 import { getAdminOverview } from "@/lib/dashboard-queries";
 
 export default async function AdminOverviewPage() {
   await connection();
+  const session = await getSession();
+  if (!session) redirect("/login?next=/admin");
+  if (session.profile.role !== "admin") redirect("/dashboard");
   const s = await getAdminOverview();
 
   const cards = [
@@ -32,14 +37,22 @@ export default async function AdminOverviewPage() {
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
         <h2 className="text-lg font-black text-slate-900">ملخص سريع</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <div className="text-xs font-bold text-slate-500">زوار اليوم</div>
+            <div className="mt-1 text-2xl font-black text-indigo-600">{s.todayVisits.toLocaleString("ar-EG")}</div>
+          </div>
           <div>
             <div className="text-xs font-bold text-slate-500">إجمالي الزيارات</div>
             <div className="mt-1 text-2xl font-black text-slate-900">{s.totalVisits.toLocaleString("ar-EG")}</div>
           </div>
           <div>
-            <div className="text-xs font-bold text-slate-500">زيارات اليوم</div>
-            <div className="mt-1 text-2xl font-black text-indigo-600">{s.todayVisits.toLocaleString("ar-EG")}</div>
+            <div className="text-xs font-bold text-slate-500">المستفيدين (مشتركين)</div>
+            <div className="mt-1 text-2xl font-black text-emerald-600">{s.beneficiaries.toLocaleString("ar-EG")}</div>
+          </div>
+          <div>
+            <div className="text-xs font-bold text-slate-500">إجمالي الحسابات</div>
+            <div className="mt-1 text-2xl font-black text-slate-900">{s.totalAccounts.toLocaleString("ar-EG")}</div>
           </div>
           <div>
             <div className="text-xs font-bold text-slate-500">إجمالي الطلبات</div>
