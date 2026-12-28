@@ -119,7 +119,7 @@ export default function LoginClient({ initialNext }: { initialNext: string | nul
                 autoComplete="username"
                 required
                 aria-invalid={Boolean(error && !email.trim())}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
               />
             </div>
             <div>
@@ -141,7 +141,7 @@ export default function LoginClient({ initialNext }: { initialNext: string | nul
                 autoComplete="current-password"
                 required
                 aria-invalid={Boolean(error && !password)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
               />
             </div>
 
@@ -167,7 +167,7 @@ export default function LoginClient({ initialNext }: { initialNext: string | nul
             <button
               type="submit"
               disabled={pending}
-              className="min-h-[48px] w-full rounded-xl bg-brand px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-brand-dark disabled:opacity-60"
+              className="btn-primary min-h-[48px] w-full rounded-xl px-6 py-3.5 text-sm font-extrabold shadow-lg shadow-[#246bfd]/25 disabled:opacity-60"
             >
               {pending ? "جاري الدخول..." : "دخول"}
             </button>

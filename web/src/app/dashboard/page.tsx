@@ -105,7 +105,7 @@ export default async function DashboardPage() {
           <h1 className="text-3xl font-black text-slate-900">لوحة التحكم</h1>
           <p className="mt-2 text-sm text-slate-500">أهلاً بيك {session.profile.full_name} 👋 — كمّل من حيث وقفت</p>
         </div>
-        <Link href="/courses" className="rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark">
+        <Link href="/courses" className="btn-primary rounded-xl px-5 py-2.5 text-sm font-bold">
           + اشترِ كورس جديد
         </Link>
       </div>
@@ -176,7 +176,7 @@ export default async function DashboardPage() {
               <div className="mt-3 flex items-center gap-3">
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-white">
                   <div
-                    className="h-full rounded-full bg-gradient-to-l from-brand to-violet-500"
+                    className="h-full rounded-full bg-gradient-to-l from-[#21b8a6] to-brand"
                     style={{ width: `${Math.min(100, Math.max(0, continueLearning.percent))}%` }}
                   />
                 </div>
@@ -185,7 +185,7 @@ export default async function DashboardPage() {
             </div>
             <Link
               href={`/learn/${continueLearning.course_id}?lesson=${encodeURIComponent(continueLearning.lesson_id)}`}
-              className="rounded-xl bg-brand px-5 py-2.5 text-sm font-extrabold text-white hover:bg-brand-dark"
+              className="btn-primary rounded-xl px-5 py-2.5 text-sm font-extrabold"
             >
               أكمل الدرس ←
             </Link>
@@ -371,7 +371,7 @@ export default async function DashboardPage() {
                         </div>
                         <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
                           <div
-                            className="h-full rounded-full bg-gradient-to-l from-brand to-violet-500 transition-all"
+                            className="h-full rounded-full bg-gradient-to-l from-[#21b8a6] to-brand transition-all"
                             style={{ width: `${pr.percent}%` }}
                           />
                         </div>
