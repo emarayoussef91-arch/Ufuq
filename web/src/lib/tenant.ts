@@ -12,6 +12,21 @@ export function resolvePublicSignupTenantId(): string {
 }
 
 /**
+ * Tenant whose public pages (home, courses, teachers) are served/cached.
+ * Comes only from trusted server configuration (`UFUQ_PUBLIC_TENANT_ID`),
+ * falling back to the default tenant. Never read from client input.
+ */
+export function resolvePublicTenantId(
+  configuredTenantId: string | null | undefined = process.env.UFUQ_PUBLIC_TENANT_ID,
+): string {
+  const candidate = typeof configuredTenantId === "string" ? configuredTenantId.trim() : "";
+  if (candidate && UUID_RE.test(candidate)) {
+    return candidate.toLowerCase();
+  }
+  return DEFAULT_TENANT_ID;
+}
+
+/**
  * Strictly validates a tenant_id coming from a trusted server-side record
  * (e.g. an order row loaded by the server). Never pass client input here.
  * Unlike resolveSessionTenantId, invalid/missing values throw instead of

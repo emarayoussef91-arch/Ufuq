@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import Link from "next/link";
-import { getTeachers } from "@/lib/queries";
+import { getPublicTeachers } from "@/lib/public-queries";
 import { formatCoursesCount, formatInstructorName, formatYearsCount } from "@/lib/format";
 import { SITE_NAME } from "@/lib/site-url";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: `المدرسون | ${SITE_NAME}`,
@@ -12,8 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function TeachersPage() {
-  await connection();
-  const teachers = await getTeachers();
+  const teachers = await getPublicTeachers();
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
