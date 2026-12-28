@@ -132,18 +132,41 @@ export async function getPublishedCourses(opts?: {
 }
 
 export async function getCourseBySlug(slug: string): Promise<CourseDetail | null> {
+  let decodedSlug = slug;
+  try {
+    decodedSlug = decodeURIComponent(slug);
+  } catch {
+    decodedSlug = slug;
+  }
+
   if (!isSupabaseConfigured()) {
-    return demoCourseDetails.find((c) => c.slug === slug) ?? null;
+    return demoCourseDetails.find((c) => c.slug === decodedSlug || c.slug === slug) ?? null;
   }
 
   const supabase = await createClient();
-  const { data: row, error } = await supabase
+  let { data: row, error } = await supabase
     .from("courses")
     .select(COURSE_SELECT)
-    .eq("slug", slug)
+    .eq("slug", decodedSlug)
     .eq("status", "published")
     .maybeSingle();
-  if (error || !row) return null;
+
+  if (!row && !error && decodedSlug !== slug) {
+    const fallback = await supabase
+      .from("courses")
+      .select(COURSE_SELECT)
+      .eq("slug", slug)
+      .eq("status", "published")
+      .maybeSingle();
+    row = fallback.data;
+    error = fallback.error;
+  }
+
+  if (error) {
+    console.error("getCourseBySlug error:", error.code, error.message);
+    return null;
+  }
+  if (!row) return null;
 
   const r = row as unknown as Course & { category: Category | Category[] | null; teacher: RawTeacher | RawTeacher[] | null };
 
