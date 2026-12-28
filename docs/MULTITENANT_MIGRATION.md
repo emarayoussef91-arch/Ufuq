@@ -8,6 +8,12 @@
 |-------|-------|------------------|
 | `supabase/patch_multitenant.sql` | إضافة `tenant_id` + RLS للجداول الأساسية + تأمين الـ RPCs الأساسية | بعد كل الـ patches القديمة |
 | `supabase/patch_tenant_enforcement.sql` | تأمين باقي جداول ودوال `SECURITY DEFINER` (امتحانات، شهادات، إشعارات، واجبات، لايف، زيارات، Paymob، `verification_codes`) | **آخر ملف** بعد كل حاجة |
+| `supabase/verify_pre_multitenant.sql` | فحص Read-only قبل الترقية على قاعدة شغالة | قبل `patch_multitenant.sql` |
+| `supabase/verify_post_multitenant.sql` | فحص Read-only بعد الترحيل (131 فحص) | بعد `patch_tenant_enforcement.sql` |
+| `scripts/staging-migrate.ps1` | سكريبت تنفيذ Staging (Backup + Preflight + تطبيق + Postflight) | على Staging فقط |
+| `docs/STAGING_DEPLOY_RUNBOOK.md` | خطوات التنفيذ والـ Smoke Test والنشر للإنتاج | مرجع التشغيل |
+
+> **للتنفيذ الجاهز خطوة بخطوة:** استخدم [`STAGING_DEPLOY_RUNBOOK.md`](./STAGING_DEPLOY_RUNBOOK.md) مع `scripts/staging-migrate.ps1`.
 
 ---
 
