@@ -100,3 +100,8 @@ select relname, relrowsecurity
 from pg_class
 where relname in ('profiles','courses','orders','lessons','enrollments');
 ```
+
+## ترقية Multi-Tenant وترتيب الـ Patches
+
+لو بتحدّث قاعدة شغالة بالفعل أو بتعمل تثبيت كامل بكل الـ patches (الامتحانات، الدفع، الواجبات، الجلسات المباشرة، الـ Multi-Tenant)، اتبع الترتيب المكتوب بالتفصيل في
+[`MULTITENANT_MIGRATION.md`](./MULTITENANT_MIGRATION.md): Backup أولًا، بعدها كل الـ patches القديمة بالترتيب، وبعدها `patch_multitenant.sql` ثم `patch_tenant_enforcement.sql` آخر ملف.
