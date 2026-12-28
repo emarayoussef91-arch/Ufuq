@@ -237,6 +237,153 @@ values (
   'required by payment/admin queries'
 );
 
+-- 8b) Phase 1 security hardening (tenant isolation + least privilege)
+insert into pg_temp._postflight_multitenant (check_name, ok, detail)
+values
+  (
+    'lesson_outline view is tenant-filtered and security_barrier',
+    coalesce((
+      select position('current_tenant_id' in pg_get_viewdef(c.oid, true)) > 0
+        and coalesce('security_barrier=true' = any(c.reloptions), false)
+      from pg_class c
+      join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relname = 'lesson_outline' and c.relkind = 'v'
+    ), false),
+    'expected current_tenant_id predicate + security_barrier in lesson_outline'
+  ),
+  (
+    'teacher_private_profiles view is tenant/admin/self-scoped and authenticated-only',
+    coalesce((
+      select position('current_tenant_id' in pg_get_viewdef(c.oid, true)) > 0
+        and position('is_admin' in pg_get_viewdef(c.oid, true)) > 0
+        and coalesce('security_barrier=true' = any(c.reloptions), false)
+      from pg_class c
+      join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relname = 'teacher_private_profiles' and c.relkind = 'v'
+    ), false)
+      and not exists (
+        select 1 from pg_class c
+        join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relname = 'teacher_private_profiles' and c.relkind = 'v'
+          and has_table_privilege('anon', c.oid, 'SELECT')
+      )
+      and exists (
+        select 1 from pg_class c
+        join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relname = 'teacher_private_profiles' and c.relkind = 'v'
+          and has_table_privilege('authenticated', c.oid, 'SELECT')
+      ),
+    'expected restricted view granted only to authenticated'
+  ),
+  (
+    'teacher_profiles anon sensitive columns revoked',
+    not coalesce(has_column_privilege('anon', 'public.teacher_profiles', 'payout_details', 'SELECT'), false)
+      and not coalesce(has_column_privilege('anon', 'public.teacher_profiles', 'payout_method', 'SELECT'), false)
+      and not coalesce(has_column_privilege('anon', 'public.teacher_profiles', 'commission_rate', 'SELECT'), false),
+    'expected payout/commission columns not selectable by anon'
+  ),
+  (
+    'teacher_profiles authenticated sensitive columns revoked',
+    not coalesce(has_column_privilege('authenticated', 'public.teacher_profiles', 'payout_details', 'SELECT'), false)
+      and not coalesce(has_column_privilege('authenticated', 'public.teacher_profiles', 'payout_method', 'SELECT'), false)
+      and not coalesce(has_column_privilege('authenticated', 'public.teacher_profiles', 'commission_rate', 'SELECT'), false),
+    'expected payout/commission columns not selectable directly by authenticated'
+  ),
+  (
+    'profiles anon PII columns revoked',
+    not coalesce(has_column_privilege('anon', 'public.profiles', 'email', 'SELECT'), false)
+      and not coalesce(has_column_privilege('anon', 'public.profiles', 'phone', 'SELECT'), false)
+      and not coalesce(has_column_privilege('anon', 'public.profiles', 'guardian_phone', 'SELECT'), false),
+    'expected email/phone/guardian_phone not selectable by anon'
+  ),
+  (
+    'public teacher/profile columns still granted',
+    coalesce(has_column_privilege('anon', 'public.profiles', 'full_name', 'SELECT'), false)
+      and coalesce(has_column_privilege('anon', 'public.profiles', 'avatar_url', 'SELECT'), false)
+      and coalesce(has_column_privilege('anon', 'public.teacher_profiles', 'subject', 'SELECT'), false)
+      and coalesce(has_column_privilege('anon', 'public.teacher_profiles', 'bio', 'SELECT'), false)
+      and coalesce(has_column_privilege('anon', 'public.teacher_profiles', 'experience_years', 'SELECT'), false)
+      and coalesce(has_column_privilege('authenticated', 'public.teacher_profiles', 'subject', 'SELECT'), false)
+      and coalesce(has_column_privilege('authenticated', 'public.teacher_profiles', 'is_approved', 'SELECT'), false),
+    'expected public catalog columns to remain readable'
+  ),
+  (
+    'teacher_profiles least-privilege select policies',
+    not exists (
+      select 1 from pg_policies
+      where schemaname = 'public' and tablename = 'teacher_profiles' and policyname = 'teacher_profiles_select_all'
+    )
+      and exists (
+        select 1 from pg_policies
+        where schemaname = 'public' and tablename = 'teacher_profiles' and policyname = 'teacher_profiles_select_public'
+      )
+      and exists (
+        select 1 from pg_policies
+        where schemaname = 'public' and tablename = 'teacher_profiles' and policyname = 'teacher_profiles_select_own'
+      ),
+    'expected select_public/select_own and no select_all policy'
+  ),
+  (
+    'teacher_profiles_protect_fields covers INSERT and UPDATE',
+    exists (
+      select 1
+      from pg_trigger t
+      join pg_class c on c.oid = t.tgrelid
+      join pg_namespace n on n.oid = c.relnamespace
+      join pg_proc p on p.oid = t.tgfoid
+      where n.nspname = 'public'
+        and c.relname = 'teacher_profiles'
+        and t.tgname = 'teacher_profiles_protect_fields'
+        and not t.tgisinternal
+        and t.tgenabled <> 'D'
+        and (t.tgtype & 4) = 4
+        and (t.tgtype & 16) = 16
+        and position('new.is_approved := false' in lower(p.prosrc)) > 0
+        and position('new.commission_rate := 20.00' in lower(p.prosrc)) > 0
+        and position('only admins can approve teachers' in lower(p.prosrc)) > 0
+        and position('only admins can change the commission rate' in lower(p.prosrc)) > 0
+    ),
+    'expected BEFORE INSERT OR UPDATE trigger and guard logic'
+  ),
+  (
+    'request_payout serializes concurrent calls',
+    exists (
+      select 1 from pg_proc p
+      where p.oid = to_regprocedure('public.request_payout(numeric,text,text)')
+        and position('pg_advisory_xact_lock' in lower(p.prosrc)) > 0
+    ),
+    'expected pg_advisory_xact_lock in request_payout'
+  ),
+  (
+    'storage admin policies are tenant-scoped',
+    (
+      select count(*) = 0
+      from pg_policies
+      where schemaname = 'storage' and tablename = 'objects'
+        and (coalesce(qual, '') || ' ' || coalesce(with_check, '')) ilike '%is_admin%'
+        and (coalesce(qual, '') || ' ' || coalesce(with_check, '')) not ilike '%current_tenant_id%'
+    ),
+    'every storage admin policy must also filter current_tenant_id'
+  ),
+  (
+    'storage private bucket policies present',
+    not exists (
+      select 1
+      from unnest(array[
+        'assignment_files_insert_student','assignment_files_select','assignment_files_delete_admin',
+        'quiz_answers_insert_student','quiz_answers_select','quiz_answers_delete_admin',
+        'receipts_insert_own','receipts_select_own_or_admin','receipts_delete_admin',
+        'thumbnails_public_read','thumbnails_insert_own','thumbnails_update_own','thumbnails_delete_own',
+        'course_files_select','course_files_insert','course_files_update','course_files_delete'
+      ]) as expected(policy_name)
+      where not exists (
+        select 1 from pg_policies p
+        where p.schemaname = 'storage' and p.tablename = 'objects' and p.policyname = expected.policy_name
+      )
+    ),
+    'expected all 17 private bucket storage policies'
+  );
+
 -- 9) Report + fail loudly if any check failed
 select
   check_name,

@@ -50,7 +50,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\staging-migrate.ps1 `
 4. يشغّل ملفات SQL بالترتيب (`ON_ERROR_STOP=1`):
    - Fresh: `schema.sql` → `storage.sql` → `patch_exams_payments.sql` → `patch_quiz_review.sql` → `patch_platform_updates.sql` → `patch_settings.sql` → `patch_visits.sql` → `patch_assignments.sql` → `patch_live_sessions.sql` → `patch_audit_fixes.sql` → `patch_full_platform.sql` → `patch_multitenant.sql` → `patch_tenant_enforcement.sql`.
    - Upgrade: `patch_multitenant.sql` → `patch_tenant_enforcement.sql`.
-5. يشغّل `verify_post_multitenant.sql` (131 فحص) ولو فيه أي FAIL يرمي Exception ويوقف.
+5. يشغّل `verify_post_multitenant.sql` (142 فحص) ولو فيه أي FAIL يرمي Exception ويوقف.
 
 ### لو هتعمل الخطوات يدويًا في SQL Editor
 
@@ -65,7 +65,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\staging-migrate.ps1 `
 لازم تشوف في آخر مخرجات `verify_post_multitenant.sql`:
 
 ```
-POSTFLIGHT OK: 131 checks passed
+POSTFLIGHT OK: 142 checks passed
 ```
 
 وللتأكد محليًا (بدون Supabase إنتاج):

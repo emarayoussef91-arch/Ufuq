@@ -1162,7 +1162,7 @@ export async function getTeacherProfileData(teacherId: string) {
     };
   }
   const supabase = await createClient();
-  const { data } = await supabase.from("teacher_profiles").select("*").eq("id", teacherId).maybeSingle();
+  const { data } = await supabase.from("teacher_private_profiles").select("*").eq("id", teacherId).maybeSingle();
   return {
     bio: (data?.bio as string | null) ?? "",
     subject: (data?.subject as string | null) ?? "",
@@ -1238,10 +1238,13 @@ export async function getAdminTeachers(): Promise<AdminTeacherRow[]> {
   if (!isSupabaseConfigured()) return demoAdminTeachers;
   const supabase = await createClient();
   const { data } = await supabase
-    .from("teacher_profiles")
-    .select("commission_rate, is_approved, subject, bio, experience_years, payout_method, payout_details, profiles!teacher_profiles_id_fkey(id, full_name, email)")
+    .from("teacher_private_profiles")
+    .select("id, full_name, email, commission_rate, is_approved, subject, bio, experience_years, payout_method, payout_details")
     .order("is_approved", { ascending: true });
   const rows = (data ?? []) as unknown as Array<{
+    id: string;
+    full_name: string;
+    email: string | null;
     commission_rate: number;
     is_approved: boolean;
     subject: string | null;
@@ -1249,26 +1252,19 @@ export async function getAdminTeachers(): Promise<AdminTeacherRow[]> {
     experience_years: number | null;
     payout_method: string | null;
     payout_details: string | null;
-    profiles: { id: string; full_name: string; email: string | null } | { id: string; full_name: string; email: string | null }[] | null;
   }>;
-  return rows.flatMap((row) => {
-    const p = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
-    if (!p) return [];
-    return [
-      {
-        id: p.id,
-        full_name: p.full_name,
-        email: p.email,
-        subject: row.subject,
-        bio: row.bio,
-        experience_years: row.experience_years,
-        commission_rate: Number(row.commission_rate),
-        is_approved: row.is_approved,
-        payout_method: row.payout_method,
-        payout_details: row.payout_details,
-      },
-    ];
-  });
+  return rows.map((row) => ({
+    id: row.id,
+    full_name: row.full_name,
+    email: row.email,
+    subject: row.subject,
+    bio: row.bio,
+    experience_years: row.experience_years,
+    commission_rate: Number(row.commission_rate),
+    is_approved: row.is_approved,
+    payout_method: row.payout_method,
+    payout_details: row.payout_details,
+  }));
 }
 
 export type AdminCourseRow = Course & {

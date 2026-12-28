@@ -2591,4 +2591,491 @@ begin
 end;
 $$;
 
+-- ------------------------------------------------------------
+-- 13) Phase 1 security hardening (tenant isolation + least privilege)
+-- ------------------------------------------------------------
+
+-- 13.1 lesson_outline: keep safe public metadata for anon public pages, but
+-- authenticated users must only see the outline of their own tenant.
+create or replace view public.lesson_outline
+with (security_barrier = true) as
+select
+  l.id,
+  l.course_id,
+  l.section_id,
+  l.title,
+  l.type,
+  l.duration_seconds,
+  l.is_free_preview,
+  l.position
+from public.lessons l
+join public.courses c
+  on c.id = l.course_id
+ and c.tenant_id = l.tenant_id
+where (
+    c.status = 'published'
+    or public.owns_course(l.course_id)
+    or public.is_admin()
+  )
+  and (
+    auth.uid() is null
+    or l.tenant_id = public.current_tenant_id()
+  );
+
+grant select on public.lesson_outline to anon, authenticated;
+
+-- 13.2 teacher_profiles: never expose payout/commission columns through the
+-- public API. Teachers/admins read private fields through the guarded view.
+revoke select on public.teacher_profiles from anon, authenticated;
+grant select (id, tenant_id, bio, subject, experience_years, is_approved)
+  on public.teacher_profiles to anon, authenticated;
+
+drop policy if exists "teacher_profiles_select_all" on public.teacher_profiles;
+drop policy if exists "teacher_profiles_select_public" on public.teacher_profiles;
+drop policy if exists "teacher_profiles_select_own" on public.teacher_profiles;
+
+create policy "teacher_profiles_select_public"
+  on public.teacher_profiles for select to anon, authenticated
+  using (is_approved = true);
+
+create policy "teacher_profiles_select_own"
+  on public.teacher_profiles for select to authenticated
+  using (id = auth.uid());
+
+create or replace view public.teacher_private_profiles
+with (security_barrier = true) as
+select
+  tp.id,
+  tp.tenant_id,
+  p.full_name,
+  p.email,
+  tp.bio,
+  tp.subject,
+  tp.experience_years,
+  tp.commission_rate,
+  tp.payout_method,
+  tp.payout_details,
+  tp.is_approved,
+  tp.created_at,
+  tp.updated_at
+from public.teacher_profiles tp
+join public.profiles p
+  on p.id = tp.id
+ and p.tenant_id = tp.tenant_id
+where tp.tenant_id = public.current_tenant_id()
+  and (tp.id = auth.uid() or public.is_admin());
+
+revoke all on public.teacher_private_profiles from public, anon, authenticated;
+grant select on public.teacher_private_profiles to authenticated;
+
+-- 13.3 profiles: anon visitors only need the public teacher card columns.
+revoke select on public.profiles from anon;
+grant select (id, tenant_id, full_name, avatar_url)
+  on public.profiles to anon;
+
+-- 13.4 A non-admin must not be able to self-approve or pick their commission
+-- on the first INSERT into teacher_profiles; the same guard applies to UPDATE.
+create or replace function public.protect_teacher_fields()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is not null and not public.is_admin() then
+    if tg_op = 'INSERT' then
+      new.is_approved := false;
+      new.commission_rate := 20.00;
+    else
+      if new.is_approved is distinct from old.is_approved then
+        raise exception 'Only admins can approve teachers';
+      end if;
+      if new.commission_rate is distinct from old.commission_rate then
+        raise exception 'Only admins can change the commission rate';
+      end if;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists teacher_profiles_protect_fields on public.teacher_profiles;
+create trigger teacher_profiles_protect_fields
+  before insert or update on public.teacher_profiles
+  for each row execute function public.protect_teacher_fields();
+
+-- 13.5 Serialize payout requests per tenant/teacher so concurrent calls cannot
+-- both pass the available-balance check and overdraw the balance.
+create or replace function public.request_payout(
+  p_amount  numeric,
+  p_method  text default null,
+  p_details text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid       uuid := auth.uid();
+  v_tenant    uuid := public.current_tenant_id();
+  v_role      text;
+  v_approved  boolean := false;
+  v_earned    numeric := 0;
+  v_paid      numeric := 0;
+  v_pending   numeric := 0;
+  v_available numeric := 0;
+  v_amount    numeric;
+  v_id        uuid;
+begin
+  if v_uid is null then
+    raise exception 'You must be logged in';
+  end if;
+
+  select role::text into v_role
+  from public.profiles
+  where id = v_uid and tenant_id = v_tenant;
+  select coalesce(is_approved, false) into v_approved
+  from public.teacher_profiles
+  where id = v_uid and tenant_id = v_tenant;
+  if v_role is distinct from 'teacher' or not v_approved then
+    raise exception 'Not an approved teacher';
+  end if;
+
+  if p_amount is null or p_amount <= 0 or p_amount <> p_amount then
+    raise exception 'Invalid amount';
+  end if;
+  v_amount := round(p_amount, 2);
+  if v_amount < 1 then
+    raise exception 'Invalid amount';
+  end if;
+
+  perform pg_advisory_xact_lock(
+    hashtextextended('request_payout:' || v_tenant::text || ':' || v_uid::text, 0)
+  );
+
+  select coalesce(sum(o.teacher_share), 0) into v_earned
+  from public.orders o
+  join public.courses c on c.id = o.course_id and c.tenant_id = o.tenant_id
+  where c.teacher_id = v_uid
+    and c.tenant_id = v_tenant
+    and o.tenant_id = v_tenant
+    and o.status = 'paid';
+
+  select
+    coalesce(sum(amount) filter (where status = 'paid'), 0),
+    coalesce(sum(amount) filter (where status = 'pending'), 0)
+  into v_paid, v_pending
+  from public.payouts
+  where teacher_id = v_uid and tenant_id = v_tenant;
+
+  v_available := round(v_earned - v_paid - v_pending, 2);
+  if v_amount > v_available + 0.005 then
+    raise exception 'Amount exceeds available balance';
+  end if;
+
+  insert into public.payouts (tenant_id, teacher_id, amount, method, note, status, created_by, paid_at)
+  values (
+    v_tenant,
+    v_uid,
+    v_amount,
+    nullif(left(btrim(coalesce(p_method, '')), 100), ''),
+    nullif(left(btrim(coalesce(p_details, '')), 500), ''),
+    'pending',
+    v_uid,
+    null
+  )
+  returning id into v_id;
+
+  return jsonb_build_object(
+    'ok', true,
+    'payout_id', v_id,
+    'amount', v_amount,
+    'available_after', round(v_available - v_amount, 2)
+  );
+end;
+$$;
+
+revoke all on function public.request_payout(numeric, text, text) from public, anon;
+grant execute on function public.request_payout(numeric, text, text) to authenticated;
+
+-- 13.6 Storage policies: admin access must be scoped to the admin's tenant
+-- (storage.objects has no tenant_id column, so derive it from the path parent).
+do $storage_security$
+begin
+  if to_regclass('storage.objects') is null then
+    return;
+  end if;
+
+  execute $pol$drop policy if exists "assignment_files_insert_student" on storage.objects$pol$;
+  execute $pol$create policy "assignment_files_insert_student"
+    on storage.objects for insert to authenticated
+    with check (
+      bucket_id = 'assignment-files'
+      and (storage.foldername(name))[2] = auth.uid()::text
+      and exists (
+        select 1 from public.assignments a
+        where a.id::text = (storage.foldername(name))[1]
+          and a.tenant_id = public.current_tenant_id()
+          and a.is_published
+          and (
+            public.is_enrolled(a.course_id)
+            or public.owns_course(a.course_id)
+            or public.is_admin()
+          )
+      )
+    )$pol$;
+
+  execute $pol$drop policy if exists "assignment_files_select" on storage.objects$pol$;
+  execute $pol$create policy "assignment_files_select"
+    on storage.objects for select to authenticated
+    using (
+      bucket_id = 'assignment-files'
+      and (
+        (storage.foldername(name))[2] = auth.uid()::text
+        or exists (
+          select 1 from public.assignments a
+          where a.id::text = (storage.foldername(name))[1]
+            and a.tenant_id = public.current_tenant_id()
+            and (public.owns_course(a.course_id) or public.is_admin())
+        )
+      )
+    )$pol$;
+
+  execute $pol$drop policy if exists "assignment_files_delete_admin" on storage.objects$pol$;
+  execute $pol$create policy "assignment_files_delete_admin"
+    on storage.objects for delete to authenticated
+    using (
+      bucket_id = 'assignment-files'
+      and public.is_admin()
+      and exists (
+        select 1 from public.assignments a
+        where a.id::text = (storage.foldername(name))[1]
+          and a.tenant_id = public.current_tenant_id()
+      )
+    )$pol$;
+
+  execute $pol$drop policy if exists "quiz_answers_insert_student" on storage.objects$pol$;
+  execute $pol$create policy "quiz_answers_insert_student"
+    on storage.objects for insert to authenticated
+    with check (
+      bucket_id = 'quiz-answers'
+      and (storage.foldername(name))[2] = auth.uid()::text
+      and exists (
+        select 1 from public.quizzes q
+        where q.id::text = (storage.foldername(name))[1]
+          and q.tenant_id = public.current_tenant_id()
+          and q.is_published
+          and (
+            public.is_enrolled(q.course_id)
+            or public.owns_course(q.course_id)
+            or public.is_admin()
+          )
+      )
+    )$pol$;
+
+  execute $pol$drop policy if exists "quiz_answers_select" on storage.objects$pol$;
+  execute $pol$create policy "quiz_answers_select"
+    on storage.objects for select to authenticated
+    using (
+      bucket_id = 'quiz-answers'
+      and (
+        (storage.foldername(name))[2] = auth.uid()::text
+        or exists (
+          select 1 from public.quizzes q
+          where q.id::text = (storage.foldername(name))[1]
+            and q.tenant_id = public.current_tenant_id()
+            and (public.owns_course(q.course_id) or public.is_admin())
+        )
+      )
+    )$pol$;
+
+  execute $pol$drop policy if exists "quiz_answers_delete_admin" on storage.objects$pol$;
+  execute $pol$create policy "quiz_answers_delete_admin"
+    on storage.objects for delete to authenticated
+    using (
+      bucket_id = 'quiz-answers'
+      and public.is_admin()
+      and exists (
+        select 1 from public.quizzes q
+        where q.id::text = (storage.foldername(name))[1]
+          and q.tenant_id = public.current_tenant_id()
+      )
+    )$pol$;
+
+  if to_regclass('storage.buckets') is not null then
+    execute $pol$drop policy if exists "receipts_insert_own" on storage.objects$pol$;
+    execute $pol$create policy "receipts_insert_own"
+      on storage.objects for insert to authenticated
+      with check (
+        bucket_id = 'receipts'
+        and (storage.foldername(name))[1] = auth.uid()::text
+      )$pol$;
+
+    execute $pol$drop policy if exists "receipts_select_own_or_admin" on storage.objects$pol$;
+    execute $pol$create policy "receipts_select_own_or_admin"
+      on storage.objects for select to authenticated
+      using (
+        bucket_id = 'receipts'
+        and (
+          (storage.foldername(name))[1] = auth.uid()::text
+          or (
+            public.is_admin()
+            and exists (
+              select 1 from public.profiles p
+              where p.id::text = (storage.foldername(name))[1]
+                and p.tenant_id = public.current_tenant_id()
+            )
+          )
+        )
+      )$pol$;
+
+    execute $pol$drop policy if exists "receipts_delete_admin" on storage.objects$pol$;
+    execute $pol$create policy "receipts_delete_admin"
+      on storage.objects for delete to authenticated
+      using (
+        bucket_id = 'receipts'
+        and public.is_admin()
+        and exists (
+          select 1 from public.profiles p
+          where p.id::text = (storage.foldername(name))[1]
+            and p.tenant_id = public.current_tenant_id()
+        )
+      )$pol$;
+
+    execute $pol$drop policy if exists "thumbnails_public_read" on storage.objects$pol$;
+    execute $pol$create policy "thumbnails_public_read"
+      on storage.objects for select to anon, authenticated
+      using (bucket_id = 'thumbnails')$pol$;
+
+    execute $pol$drop policy if exists "thumbnails_insert_own" on storage.objects$pol$;
+    execute $pol$create policy "thumbnails_insert_own"
+      on storage.objects for insert to authenticated
+      with check (
+        bucket_id = 'thumbnails'
+        and (
+          (storage.foldername(name))[1] = auth.uid()::text
+          or (
+            public.is_admin()
+            and exists (
+              select 1 from public.profiles p
+              where p.id::text = (storage.foldername(name))[1]
+                and p.tenant_id = public.current_tenant_id()
+            )
+          )
+        )
+      )$pol$;
+
+    execute $pol$drop policy if exists "thumbnails_update_own" on storage.objects$pol$;
+    execute $pol$create policy "thumbnails_update_own"
+      on storage.objects for update to authenticated
+      using (
+        bucket_id = 'thumbnails'
+        and (
+          (storage.foldername(name))[1] = auth.uid()::text
+          or (
+            public.is_admin()
+            and exists (
+              select 1 from public.profiles p
+              where p.id::text = (storage.foldername(name))[1]
+                and p.tenant_id = public.current_tenant_id()
+            )
+          )
+        )
+      )$pol$;
+
+    execute $pol$drop policy if exists "thumbnails_delete_own" on storage.objects$pol$;
+    execute $pol$create policy "thumbnails_delete_own"
+      on storage.objects for delete to authenticated
+      using (
+        bucket_id = 'thumbnails'
+        and (
+          (storage.foldername(name))[1] = auth.uid()::text
+          or (
+            public.is_admin()
+            and exists (
+              select 1 from public.profiles p
+              where p.id::text = (storage.foldername(name))[1]
+                and p.tenant_id = public.current_tenant_id()
+            )
+          )
+        )
+      )$pol$;
+
+    execute $pol$drop policy if exists "course_files_select" on storage.objects$pol$;
+    execute $pol$create policy "course_files_select"
+      on storage.objects for select to authenticated
+      using (
+        bucket_id = 'course-files'
+        and (
+          public.owns_course(((storage.foldername(name))[1])::uuid)
+          or public.is_enrolled(((storage.foldername(name))[1])::uuid)
+          or (
+            public.is_admin()
+            and exists (
+              select 1 from public.courses c
+              where c.id::text = (storage.foldername(name))[1]
+                and c.tenant_id = public.current_tenant_id()
+            )
+          )
+        )
+      )$pol$;
+
+    execute $pol$drop policy if exists "course_files_insert" on storage.objects$pol$;
+    execute $pol$create policy "course_files_insert"
+      on storage.objects for insert to authenticated
+      with check (
+        bucket_id = 'course-files'
+        and (
+          public.owns_course(((storage.foldername(name))[1])::uuid)
+          or (
+            public.is_admin()
+            and exists (
+              select 1 from public.courses c
+              where c.id::text = (storage.foldername(name))[1]
+                and c.tenant_id = public.current_tenant_id()
+            )
+          )
+        )
+      )$pol$;
+
+    execute $pol$drop policy if exists "course_files_update" on storage.objects$pol$;
+    execute $pol$create policy "course_files_update"
+      on storage.objects for update to authenticated
+      using (
+        bucket_id = 'course-files'
+        and (
+          public.owns_course(((storage.foldername(name))[1])::uuid)
+          or (
+            public.is_admin()
+            and exists (
+              select 1 from public.courses c
+              where c.id::text = (storage.foldername(name))[1]
+                and c.tenant_id = public.current_tenant_id()
+            )
+          )
+        )
+      )$pol$;
+
+    execute $pol$drop policy if exists "course_files_delete" on storage.objects$pol$;
+    execute $pol$create policy "course_files_delete"
+      on storage.objects for delete to authenticated
+      using (
+        bucket_id = 'course-files'
+        and (
+          public.owns_course(((storage.foldername(name))[1])::uuid)
+          or (
+            public.is_admin()
+            and exists (
+              select 1 from public.courses c
+              where c.id::text = (storage.foldername(name))[1]
+                and c.tenant_id = public.current_tenant_id()
+            )
+          )
+        )
+      )$pol$;
+  end if;
+end
+$storage_security$;
+
 commit;

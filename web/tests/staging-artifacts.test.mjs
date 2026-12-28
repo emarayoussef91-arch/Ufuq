@@ -71,6 +71,9 @@ test("pre/postflight SQL files fail loudly and cover tenant safety", () => {
   assert.match(post, /submit_quiz_attempt/);
   assert.match(post, /verification_codes_tenant_target_idx/);
   assert.match(post, /daily_visits PK/);
+  assert.match(post, /teacher_private_profiles/);
+  assert.match(post, /request_payout serializes concurrent calls/);
+  assert.match(post, /storage admin policies are tenant-scoped/);
 
   assert.match(runbook, /Mode fresh -ConfirmStaging/);
   assert.match(runbook, /Mode upgrade -ConfirmStaging/);
@@ -92,5 +95,5 @@ test("postflight SQL passes on the local patched PostgreSQL container", (t) => {
   );
   assert.equal(res.status, 0, res.stderr);
   // RAISE NOTICE is emitted on stderr by psql.
-  assert.match(`${res.stdout}\n${res.stderr}`, /POSTFLIGHT OK: 131 checks passed/);
+  assert.match(`${res.stdout}\n${res.stderr}`, /POSTFLIGHT OK: 142 checks passed/);
 });
