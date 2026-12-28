@@ -3,6 +3,29 @@ export const DEFAULT_TENANT_ID = "00000000-0000-0000-0000-000000000001";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
+ * Tenant used by unauthenticated public signup / verification flows.
+ * Always the server-side default tenant; never read from form fields, headers,
+ * query params, or cookies.
+ */
+export function resolvePublicSignupTenantId(): string {
+  return DEFAULT_TENANT_ID;
+}
+
+/**
+ * Strictly validates a tenant_id coming from a trusted server-side record
+ * (e.g. an order row loaded by the server). Never pass client input here.
+ * Unlike resolveSessionTenantId, invalid/missing values throw instead of
+ * silently falling back to the default tenant.
+ */
+export function resolveTrustedTenantId(recordTenantId: string | null | undefined): string {
+  const candidate = typeof recordTenantId === "string" ? recordTenantId.trim() : "";
+  if (!candidate || !UUID_RE.test(candidate)) {
+    throw new Error("TENANT_FORBIDDEN");
+  }
+  return candidate.toLowerCase();
+}
+
+/**
  * Resolves tenant_id strictly from the authenticated server-side session profile.
  * Never trusts client-supplied headers, query params, or request body fields.
  */

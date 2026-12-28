@@ -45,6 +45,9 @@ alter table public.daily_visits
 alter table public.site_settings
   add column if not exists tenant_id uuid not null default '00000000-0000-0000-0000-000000000001'
   references public.tenants(id);
+alter table public.verification_codes
+  add column if not exists tenant_id uuid not null default '00000000-0000-0000-0000-000000000001'
+  references public.tenants(id);
 
 -- daily_visits was keyed by date only; scope the counter per tenant.
 do $$
@@ -106,6 +109,9 @@ from public.courses c where ls.course_id = c.id and ls.tenant_id is distinct fro
 update public.live_session_links l set tenant_id = s.tenant_id
 from public.live_sessions s where l.session_id = s.id and l.tenant_id is distinct from s.tenant_id;
 
+update public.verification_codes vc set tenant_id = p.tenant_id
+from public.profiles p where vc.user_id = p.id and vc.tenant_id is distinct from p.tenant_id;
+
 create index if not exists quizzes_tenant_course_idx on public.quizzes(tenant_id, course_id);
 create index if not exists quiz_questions_tenant_quiz_idx on public.quiz_questions(tenant_id, quiz_id);
 create index if not exists quiz_attempts_tenant_quiz_idx on public.quiz_attempts(tenant_id, quiz_id, student_id);
@@ -118,6 +124,8 @@ create index if not exists live_sessions_tenant_idx on public.live_sessions(tena
 create index if not exists live_session_links_tenant_idx on public.live_session_links(tenant_id);
 create index if not exists daily_visits_tenant_idx on public.daily_visits(tenant_id, visit_date);
 create index if not exists site_settings_tenant_idx on public.site_settings(tenant_id);
+create index if not exists verification_codes_tenant_target_idx
+  on public.verification_codes(tenant_id, target, created_at desc);
 
 -- ------------------------------------------------------------
 -- 2) Protect tenant_id + restrictive RLS on the remaining tables
@@ -129,7 +137,7 @@ begin
   foreach tbl in array array[
     'quizzes', 'quiz_questions', 'quiz_attempts', 'certificates', 'notifications',
     'lesson_progress', 'assignments', 'assignment_submissions',
-    'live_sessions', 'live_session_links', 'daily_visits'
+    'live_sessions', 'live_session_links', 'daily_visits', 'verification_codes'
   ] loop
     execute format('alter table public.%I enable row level security', tbl);
 

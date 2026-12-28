@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient, createServiceRoleClient } from "@/lib/supabase/admin";
+import { resolveTrustedTenantId } from "@/lib/tenant";
 import { adminEmails, emailHtml, getSiteOrigin, sendEmail } from "@/lib/email";
 
 const PAYMOB_BASE = "https://accept.paymob.com/api";
@@ -222,25 +223,36 @@ export async function createPaymobCheckout(input: PaymobCheckoutInput): Promise<
   }
 }
 
-async function notifyOrderPaid(orderId: string) {
+async function notifyOrderPaid(orderId: string, rawTenantId: string | null | undefined) {
   try {
-    const admin = createAdminClient();
-    if (!admin) return;
+    // Tenant must come from the trusted order row loaded on the server, never from the request.
+    let tenantId: string;
+    try {
+      tenantId = resolveTrustedTenantId(rawTenantId);
+    } catch {
+      return;
+    }
+    const adminCtx = createAdminClient(tenantId);
+    if (!adminCtx) return;
+    const { client: admin } = adminCtx;
     const { data } = await admin
       .from("orders")
       .select(
-        "amount, student:profiles!orders_student_id_fkey(email, full_name), course:courses(id, title, slug)",
+        "tenant_id, amount, student:profiles!orders_student_id_fkey(email, full_name), course:courses(id, title, slug)",
       )
       .eq("id", orderId)
+      .eq("tenant_id", adminCtx.tenantId)
       .maybeSingle();
     if (!data) return;
 
     type Row = {
+      tenant_id?: string | null;
       amount: number;
       student: { email: string | null; full_name: string } | Array<{ email: string | null; full_name: string }> | null;
       course: { id: string; title: string; slug: string } | Array<{ id: string; title: string; slug: string }> | null;
     };
     const row = data as unknown as Row;
+    if (resolveTrustedTenantId(row.tenant_id) !== adminCtx.tenantId) return;
     const student = Array.isArray(row.student) ? row.student[0] : row.student;
     const course = Array.isArray(row.course) ? row.course[0] : row.course;
     if (!student?.email) return;
@@ -287,19 +299,41 @@ export async function confirmPaymobOrder(
   const pid = String(paymobOrderId ?? "").trim();
   if (!pid) return null;
 
-  const admin = createAdminClient();
-  if (!admin) {
+  const bootstrap = createServiceRoleClient();
+  if (!bootstrap) {
     console.error("confirmPaymobOrder: SUPABASE_SERVICE_ROLE_KEY مش موجود في متغيرات البيئة");
     return null;
   }
 
   const ref = `paymob:${pid}`;
-  const { data: existing } = await admin
+  // Bootstrap lookup: Paymob order id is HMAC-verified and the tenant is read from
+  // the matched order row itself (trusted DB data), then every operation below is
+  // performed by an admin client bound to that tenant.
+  const { data: existingRow } = await bootstrap
     .from("orders")
-    .select("id, status")
+    .select("id, status, tenant_id")
     .eq("payment_method", "paymob")
     .eq("payment_reference", ref)
+    .order("created_at", { ascending: false })
+    .limit(1)
     .maybeSingle();
+  type ExistingOrder = { id?: string; status?: string; tenant_id?: string | null };
+  const existing = existingRow as ExistingOrder | null;
+
+  let tenantId: string;
+  try {
+    tenantId = resolveTrustedTenantId(existing?.tenant_id);
+  } catch {
+    console.error("confirmPaymobOrder: order not found or missing tenant");
+    return null;
+  }
+
+  const adminCtx = createAdminClient(tenantId);
+  if (!adminCtx) {
+    console.error("confirmPaymobOrder: SUPABASE_SERVICE_ROLE_KEY مش موجود في متغيرات البيئة");
+    return null;
+  }
+  const { client: admin } = adminCtx;
 
   const { data, error } = await admin.rpc("confirm_online_order", {
     p_paymob_order_id: pid,
@@ -310,12 +344,27 @@ export async function confirmPaymobOrder(
     return null;
   }
 
-  const row = (Array.isArray(data) ? data[0] : data) as { id?: string } | null;
-  const orderId = row?.id ? String(row.id) : existing?.id ? String(existing.id) : null;
+  const row = (Array.isArray(data) ? data[0] : data) as { id?: string; tenant_id?: string | null } | null;
+  const orderId = row?.id ? String(row.id) : null;
   if (!orderId) return null;
 
+  let confirmedTenant: string;
+  try {
+    confirmedTenant = resolveTrustedTenantId(row?.tenant_id);
+  } catch {
+    return null;
+  }
+  if (confirmedTenant !== adminCtx.tenantId) {
+    console.error("confirmPaymobOrder: confirmed order tenant mismatch");
+    return null;
+  }
+  if (existing?.id && String(existing.id) !== orderId) {
+    console.error("confirmPaymobOrder: confirmed order id mismatch");
+    return null;
+  }
+
   if (existing?.id && existing.status !== "paid") {
-    await notifyOrderPaid(String(existing.id));
+    await notifyOrderPaid(orderId, adminCtx.tenantId);
   }
   return { id: orderId };
 }

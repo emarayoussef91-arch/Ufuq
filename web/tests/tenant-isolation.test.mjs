@@ -160,7 +160,7 @@ test("SECURITY DEFINER RPCs enforce tenant boundaries and tenant tables have RLS
         'profiles','teacher_profiles','categories','courses','sections','lessons','coupons',
         'orders','enrollments','payouts','quizzes','quiz_questions','quiz_attempts',
         'certificates','notifications','lesson_progress','assignments','assignment_submissions',
-        'live_sessions','live_session_links','daily_visits','site_settings'
+        'live_sessions','live_session_links','daily_visits','site_settings','verification_codes'
       ];
     BEGIN
       FOREACH tbl IN ARRAY expected LOOP

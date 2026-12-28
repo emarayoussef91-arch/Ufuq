@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { resolvePublicSignupTenantId } from "@/lib/tenant";
 import { DEMO_COOKIE, DEMO_USERS, isDemoRole, type DemoRole } from "@/lib/demo-auth";
 import { normalizeEgyptPhone, toE164 } from "@/lib/phone";
 import { isWhatsAppConfigured, sendWhatsAppCode } from "@/lib/whatsapp";
@@ -190,19 +191,34 @@ export async function signUpAction(input: SignUpInput): Promise<AuthResult> {
 
   // ---------- المسار 2: تسجيل بالتليفون أو الكود على واتساب (كود 6 أرقام من عندنا) ----------
   if (!isWhatsAppConfigured()) return { ok: false, error: whatsappNotReady() };
-  const admin = createAdminClient();
-  if (!admin) return { ok: false, error: whatsappNotReady() };
+  // Public signup has no session; tenant comes from server config only (never form input).
+  const tenantId = resolvePublicSignupTenantId();
+  const adminCtx = createAdminClient(tenantId);
+  if (!adminCtx) return { ok: false, error: whatsappNotReady() };
+  const { client: admin } = adminCtx;
 
   const loginEmail = identifier === "phone" ? phoneLoginEmail(phoneLocal as string) : email;
   const target = identifier === "phone" ? (phoneLocal as string) : email;
   const phoneE164 = phoneLocal ? toE164(phoneLocal) : null;
 
-  // منع التكرار
+  // منع التكرار (في نفس الـ tenant بس)
   if (identifier === "email") {
-    const { data: existing } = await admin.from("profiles").select("id").eq("email", email).limit(1).maybeSingle();
+    const { data: existing } = await admin
+      .from("profiles")
+      .select("id")
+      .eq("tenant_id", adminCtx.tenantId)
+      .eq("email", email)
+      .limit(1)
+      .maybeSingle();
     if (existing) return { ok: false, error: "الإيميل ده مسجّل بالفعل — جرّب تسجيل الدخول" };
   } else {
-    const { data: existing } = await admin.from("profiles").select("id").eq("phone", phoneLocal).limit(1).maybeSingle();
+    const { data: existing } = await admin
+      .from("profiles")
+      .select("id")
+      .eq("tenant_id", adminCtx.tenantId)
+      .eq("phone", phoneLocal)
+      .limit(1)
+      .maybeSingle();
     if (existing) return { ok: false, error: "رقم الموبايل ده مسجّل بالفعل — جرّب تسجيل الدخول" };
   }
 
@@ -236,6 +252,7 @@ export async function signUpAction(input: SignUpInput): Promise<AuthResult> {
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
   const { error: codeError } = await admin.from("verification_codes").insert({
+    tenant_id: adminCtx.tenantId,
     user_id: userId,
     target,
     channel: "whatsapp",
@@ -256,7 +273,11 @@ export async function signUpAction(input: SignUpInput): Promise<AuthResult> {
   const sent = await sendWhatsAppCode(phoneE164 as string, code);
   if (!sent) {
     // نرجع الحساب عشان المستخدم يقدر يعيد المحاولة
-    await admin.from("verification_codes").delete().eq("user_id", userId);
+    await admin
+      .from("verification_codes")
+      .delete()
+      .eq("tenant_id", adminCtx.tenantId)
+      .eq("user_id", userId);
     try {
       await admin.auth.admin.deleteUser(userId);
     } catch {
@@ -357,8 +378,11 @@ export async function verifyCustomCodeAction(target: string, code: string): Prom
   if (!WHATSAPP_OTP_ENABLED) {
     return { ok: false, error: "تفعيل الحساب بكود واتساب متوقف مؤقتًا — كود التفعيل حاليًا بيتبعت على البريد الإلكتروني بس." };
   }
-  const admin = createAdminClient();
-  if (!admin) return { ok: false, error: whatsappNotReady() };
+  // Verification has no session yet; tenant comes from server config only (never client input).
+  const tenantId = resolvePublicSignupTenantId();
+  const adminCtx = createAdminClient(tenantId);
+  if (!adminCtx) return { ok: false, error: whatsappNotReady() };
+  const { client: admin } = adminCtx;
 
   const raw = target.trim();
   const cleanTarget = raw.includes("@") ? raw.toLowerCase() : normalizeEgyptPhone(raw) ?? raw;
@@ -369,6 +393,7 @@ export async function verifyCustomCodeAction(target: string, code: string): Prom
   const { data: row } = await admin
     .from("verification_codes")
     .select("*")
+    .eq("tenant_id", adminCtx.tenantId)
     .eq("target", cleanTarget)
     .order("created_at", { ascending: false })
     .limit(1)
@@ -399,14 +424,27 @@ export async function verifyCustomCodeAction(target: string, code: string): Prom
     return { ok: false, error: "حاولت كتير — اطلب كود جديد من تحت" };
   }
   if (codeRow.code !== cleanCode) {
-    await admin.from("verification_codes").update({ attempts: codeRow.attempts + 1 }).eq("id", codeRow.id);
+    await admin
+      .from("verification_codes")
+      .update({ attempts: codeRow.attempts + 1 })
+      .eq("tenant_id", adminCtx.tenantId)
+      .eq("id", codeRow.id);
     return { ok: false, error: "الكود غلط — اتأكد من الأرقام اللي وصلك على واتساب" };
   }
 
-  await admin.from("verification_codes").update({ consumed_at: new Date().toISOString() }).eq("id", codeRow.id);
+  await admin
+    .from("verification_codes")
+    .update({ consumed_at: new Date().toISOString() })
+    .eq("tenant_id", adminCtx.tenantId)
+    .eq("id", codeRow.id);
   await admin.auth.admin.updateUserById(codeRow.user_id, { email_confirm: true });
 
-  const { data: profile } = await admin.from("profiles").select("role").eq("id", codeRow.user_id).maybeSingle();
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("role")
+    .eq("tenant_id", adminCtx.tenantId)
+    .eq("id", codeRow.user_id)
+    .maybeSingle();
   const role = (profile?.role as string | undefined) ?? "student";
 
   // توليد جلسة دخول تلقائية للمستخدم بعد التفعيل
@@ -435,8 +473,11 @@ export async function resendCustomCodeAction(target: string): Promise<AuthResult
     return { ok: false, error: "إرسال الكود على واتساب متوقف مؤقتًا — كود التفعيل حاليًا بيتبعت على البريد الإلكتروني بس." };
   }
   if (!isWhatsAppConfigured()) return { ok: false, error: whatsappNotReady() };
-  const admin = createAdminClient();
-  if (!admin) return { ok: false, error: whatsappNotReady() };
+  // Resend has no session yet; tenant comes from server config only (never client input).
+  const tenantId = resolvePublicSignupTenantId();
+  const adminCtx = createAdminClient(tenantId);
+  if (!adminCtx) return { ok: false, error: whatsappNotReady() };
+  const { client: admin } = adminCtx;
 
   const raw = target.trim();
   const cleanTarget = raw.includes("@") ? raw.toLowerCase() : normalizeEgyptPhone(raw) ?? raw;
@@ -445,6 +486,7 @@ export async function resendCustomCodeAction(target: string): Promise<AuthResult
   const { data: row } = await admin
     .from("verification_codes")
     .select("*")
+    .eq("tenant_id", adminCtx.tenantId)
     .eq("target", cleanTarget)
     .order("created_at", { ascending: false })
     .limit(1)
@@ -469,6 +511,7 @@ export async function resendCustomCodeAction(target: string): Promise<AuthResult
 
   const code = genCode();
   const { error: insertError } = await admin.from("verification_codes").insert({
+    tenant_id: adminCtx.tenantId,
     user_id: last.user_id,
     target: last.target,
     channel: "whatsapp",
