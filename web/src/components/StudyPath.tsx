@@ -1,0 +1,117 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import type { Lesson } from "@/lib/types";
+
+type Props = {
+  lessons: Lesson[];
+  completedMap: Record<string, string>;
+  activeLessonId: string | null;
+  onSelect: (lessonId: string) => void;
+  /** Default true inside CoursePlayer (already gated by server + RLS). */
+  canOpen?: boolean;
+};
+
+/**
+ * طريق المذاكرة: يعرض دروس الكورس كمحطات متصلة.
+ * - المحطات المكتملة منوّرة باللون الأخضر مع علامة ✓
+ * - المحطة الحالية مميّزة بإطار أزرق/بنفسجي ويتم عمل scroll تلقائي لها
+ * موبايل أولاً وRTL بدون أي مكتبات خارجية.
+ */
+export default function StudyPath({ lessons, completedMap, activeLessonId, onSelect, canOpen = true }: Props) {
+  const activeRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!activeLessonId || !activeRef.current) return;
+    activeRef.current.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [activeLessonId]);
+
+  if (lessons.length === 0) return null;
+
+  const completedCount = lessons.filter((l) => Boolean(completedMap[l.id])).length;
+  const percent = Math.round((completedCount / lessons.length) * 100);
+
+  return (
+    <section
+      aria-label="طريق المذاكرة"
+      dir="rtl"
+      className="rounded-2xl border border-slate-200 bg-white p-4"
+    >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-black text-slate-900">طريق المذاكرة</h2>
+          <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-extrabold text-brand">
+            {completedCount} / {lessons.length} • {percent}%
+          </span>
+        </div>
+        <div className="h-2 w-28 overflow-hidden rounded-full bg-slate-100 sm:w-40" aria-hidden="true">
+          <div
+            className="h-full rounded-full bg-gradient-to-l from-emerald-500 to-brand transition-all duration-300"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+      </div>
+
+      <ol className="flex items-start gap-0 overflow-x-auto pb-2 pt-1">
+        {lessons.map((lesson, idx) => {
+          const isDone = Boolean(completedMap[lesson.id]);
+          const isActive = lesson.id === activeLessonId;
+          const prevDone = idx > 0 && Boolean(completedMap[lessons[idx - 1].id]);
+
+          return (
+            <li key={lesson.id} className="flex shrink-0 items-start">
+              {idx > 0 && (
+                <span
+                  aria-hidden="true"
+                  className={`mt-4 h-1 w-6 rounded-full sm:w-10 transition-colors ${
+                    prevDone && isDone
+                      ? "bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.55)]"
+                      : prevDone
+                        ? "bg-gradient-to-l from-emerald-400 to-slate-200"
+                        : "bg-slate-200"
+                  }`}
+                />
+              )}
+              <button
+                ref={isActive ? activeRef : null}
+                type="button"
+                disabled={!canOpen}
+                onClick={() => {
+                  if (canOpen) onSelect(lesson.id);
+                }}
+                title={canOpen ? lesson.title : "غير متاح — اشترك في الكورس لفتح الدرس"}
+                aria-current={isActive ? "step" : undefined}
+                className={`group flex w-20 flex-col items-center gap-1.5 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-24 ${
+                  canOpen ? "cursor-pointer" : "cursor-not-allowed opacity-70"
+                }`}
+              >
+                <span
+                  className={`grid h-9 w-9 place-items-center rounded-full text-xs font-black transition-all ${
+                    isDone
+                      ? "bg-emerald-500 text-white shadow-[0_0_12px_rgba(16,185,129,0.65)] ring-4 ring-emerald-100"
+                      : isActive
+                        ? "bg-brand text-white ring-4 ring-indigo-100"
+                        : "border-2 border-slate-300 bg-slate-50 text-slate-500 group-hover:border-brand group-hover:text-brand"
+                  }`}
+                >
+                  {isDone ? "✓" : idx + 1}
+                </span>
+                <span
+                  className={`line-clamp-2 w-full px-0.5 text-[11px] leading-4 ${
+                    isActive
+                      ? "font-extrabold text-brand"
+                      : isDone
+                        ? "font-bold text-emerald-700"
+                        : "font-semibold text-slate-600"
+                  }`}
+                >
+                  {lesson.title}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}

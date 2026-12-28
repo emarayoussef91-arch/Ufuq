@@ -6,6 +6,7 @@ import type { CourseAssignmentSummary, CourseQuizSummary, Lesson, LiveSessionPub
 import { formatCairoDateTime, formatDuration, formatNumber, lessonTypeLabels, toEmbedUrl } from "@/lib/format";
 import { markLessonProgressAction } from "@/app/actions/progress";
 import LiveSessionsBanner from "@/components/LiveSessionsBanner";
+import StudyPath from "@/components/StudyPath";
 
 type ProgressItem = {
   lesson_id: string;
@@ -112,6 +113,17 @@ export default function CoursePlayer({
       {liveSessions.length > 0 && serverNow && (
         <div className="mb-5">
           <LiveSessionsBanner sessions={liveSessions} serverNow={serverNow} canJoinAnytime={canJoinAnytime} />
+        </div>
+      )}
+
+      {flat.length > 0 && (
+        <div className="mb-5">
+          <StudyPath
+            lessons={flat}
+            completedMap={completed}
+            activeLessonId={active?.id ?? null}
+            onSelect={(id) => setActiveId(id)}
+          />
         </div>
       )}
 

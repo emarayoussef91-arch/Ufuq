@@ -44,6 +44,7 @@ export type Course = {
   slug: string;
   description: string | null;
   thumbnail_url: string | null;
+  teacher_avatar_url?: string | null;
   price: number;
   status: CourseStatus;
   rejection_reason: string | null;
@@ -82,6 +83,7 @@ export type SectionWithLessons = Section & { lessons: LessonOutline[] };
 export type CourseTeacher = {
   id: string;
   full_name: string;
+  avatar_url?: string | null;
   subject?: string | null;
   bio?: string | null;
   experience_years?: number | null;

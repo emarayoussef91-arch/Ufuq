@@ -18,6 +18,7 @@ import {
 import CategoryIcon from "@/components/CategoryIcon";
 import CourseThumbnail from "@/components/CourseThumbnail";
 import JsonLd from "@/components/JsonLd";
+import TeacherAvatar from "@/components/TeacherAvatar";
 import { SITE_NAME, absoluteUrl, resolveOgImageUrl } from "@/lib/site-url";
 
 type Params = Promise<{ slug: string }>;
@@ -117,6 +118,7 @@ export default async function CoursePage({ params }: { params: Params }) {
   const eligibility = getCoursePurchaseEligibility(course);
   const benefits = getCourseBenefitItems({ sections: publicSections, total_minutes });
   const teacherName = teacher ? formatInstructorName(teacher.full_name) : null;
+  const teacherPhoto = course.teacher_avatar_url || teacher?.avatar_url || null;
   const canonicalUrl = absoluteUrl(`/courses/${encodeURIComponent(course.slug)}`);
   const hasKnownDuration = total_minutes > 0;
   const freePreviewCount = publicSections.reduce(
@@ -256,9 +258,13 @@ export default async function CoursePage({ params }: { params: Params }) {
                 href={`/teachers/${teacher.id}`}
                 className="mt-5 inline-flex max-w-full items-center gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 transition hover:bg-white/15"
               >
-                <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand to-violet-600 font-black text-white">
-                  {teacherName.slice(0, 1)}
-                </span>
+                <TeacherAvatar
+                  src={teacherPhoto}
+                  name={teacherName}
+                  sizeClass="h-10 w-10"
+                  textClass="text-sm"
+                  roundedClass="rounded-xl"
+                />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-extrabold text-white"><bdi>{teacherName}</bdi></span>
                   <span className="block truncate text-xs text-slate-200">
@@ -424,9 +430,13 @@ export default async function CoursePage({ params }: { params: Params }) {
             <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
               <h2 className="text-xl font-black text-slate-900">عن المدرس</h2>
               <div className="mt-4 flex flex-wrap items-start gap-4">
-                <span aria-hidden="true" className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand to-violet-600 text-2xl font-black text-white">
-                  {teacherName.slice(0, 1)}
-                </span>
+                <TeacherAvatar
+                  src={teacherPhoto}
+                  name={teacherName}
+                  sizeClass="h-16 w-16"
+                  textClass="text-2xl"
+                  roundedClass="rounded-2xl"
+                />
                 <div className="min-w-0 flex-1">
                   <h3 className="break-words text-lg font-extrabold text-slate-900"><bdi>{teacherName}</bdi></h3>
                   <p className="text-xs font-bold text-brand">

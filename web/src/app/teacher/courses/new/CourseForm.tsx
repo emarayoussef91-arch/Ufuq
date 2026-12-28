@@ -2,8 +2,26 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { createCourseAction, updateCourseAction, uploadThumbnailAction } from "@/app/teacher/actions";
+import {
+  createCourseAction,
+  updateCourseAction,
+  uploadTeacherPhotoAction,
+  uploadThumbnailAction,
+} from "@/app/teacher/actions";
 import type { Course } from "@/lib/types";
+
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+
+function validateClientImage(file: File, label: string): string | null {
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    return `${label} لازم تكون صورة فقط (JPG / PNG / WebP)`;
+  }
+  if (file.size > MAX_IMAGE_BYTES) {
+    return `حجم ${label} أكبر من 3 ميجا`;
+  }
+  return null;
+}
 
 type Category = { id: number; name: string };
 
@@ -18,6 +36,8 @@ export default function CourseForm({ categories, course }: Props) {
   const [categoryId, setCategoryId] = useState(course?.category_id ? String(course.category_id) : "");
   const [thumbnailUrl, setThumbnailUrl] = useState(course?.thumbnail_url ?? "");
   const [thumbFile, setThumbFile] = useState<File | null>(null);
+  const [teacherAvatarUrl, setTeacherAvatarUrl] = useState(course?.teacher_avatar_url ?? "");
+  const [teacherPhotoFile, setTeacherPhotoFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -28,6 +48,21 @@ export default function CourseForm({ categories, course }: Props) {
     setError("");
     setSaved(false);
     const categoryValue = categoryId;
+
+    if (thumbFile) {
+      const err = validateClientImage(thumbFile, "صورة الكورس");
+      if (err) {
+        setError(err);
+        return;
+      }
+    }
+    if (teacherPhotoFile) {
+      const err = validateClientImage(teacherPhotoFile, "صورة المدرس");
+      if (err) {
+        setError(err);
+        return;
+      }
+    }
 
     startTransition(async () => {
       let finalThumb = thumbnailUrl.trim();
@@ -46,12 +81,29 @@ export default function CourseForm({ categories, course }: Props) {
         setThumbFile(null);
       }
 
+      let finalTeacherPhoto = teacherAvatarUrl.trim();
+      if (teacherPhotoFile) {
+        setUploading(true);
+        const pfd = new FormData();
+        pfd.set("file", teacherPhotoFile);
+        const up = await uploadTeacherPhotoAction(pfd);
+        setUploading(false);
+        if (!up.ok || !up.url) {
+          setError(up.error ?? "تعذر رفع صورة المدرس");
+          return;
+        }
+        finalTeacherPhoto = up.url;
+        setTeacherAvatarUrl(up.url);
+        setTeacherPhotoFile(null);
+      }
+
       const fd = new FormData();
       fd.set("title", title);
       fd.set("description", description);
       fd.set("price", price || "0");
       fd.set("categoryId", categoryValue);
       fd.set("thumbnailUrl", finalThumb);
+      fd.set("teacherAvatarUrl", finalTeacherPhoto);
       if (course) fd.set("courseId", course.id);
 
       const res = editing ? await updateCourseAction(fd) : await createCourseAction(fd);
@@ -144,8 +196,19 @@ export default function CourseForm({ categories, course }: Props) {
                 accept="image/png,image/jpeg,image/webp"
                 onChange={(e) => {
                   const f = e.target.files?.[0] ?? null;
-                  setThumbFile(f);
-                  if (f) setThumbnailUrl(URL.createObjectURL(f));
+                  if (f) {
+                    const err = validateClientImage(f, "صورة الكورس");
+                    if (err) {
+                      setError(err);
+                      e.target.value = "";
+                      return;
+                    }
+                    setError("");
+                    setThumbFile(f);
+                    setThumbnailUrl(URL.createObjectURL(f));
+                  } else {
+                    setThumbFile(null);
+                  }
                 }}
                 className="block w-full cursor-pointer rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-500 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-indigo-50 file:px-4 file:py-3 file:text-xs file:font-extrabold file:text-brand hover:file:bg-indigo-100"
               />
@@ -155,6 +218,56 @@ export default function CourseForm({ categories, course }: Props) {
                 onChange={(e) => {
                   setThumbFile(null);
                   setThumbnailUrl(e.target.value);
+                }}
+                placeholder="أو الصق رابط صورة https://..."
+                dir="ltr"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 outline-none focus:border-brand"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-sm font-bold text-slate-700">صورة المدرس على الكورس (اختياري)</label>
+          <div className="flex flex-wrap items-start gap-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4">
+            {teacherAvatarUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={teacherAvatarUrl}
+                alt="صورة المدرس"
+                className="h-20 w-20 shrink-0 rounded-2xl border border-slate-200 bg-white object-cover"
+              />
+            )}
+            <div className="min-w-[220px] flex-1 space-y-2.5">
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={(e) => {
+                  const f = e.target.files?.[0] ?? null;
+                  if (f) {
+                    const err = validateClientImage(f, "صورة المدرس");
+                    if (err) {
+                      setError(err);
+                      e.target.value = "";
+                      return;
+                    }
+                    setError("");
+                    setTeacherPhotoFile(f);
+                    setTeacherAvatarUrl(URL.createObjectURL(f));
+                  } else {
+                    setTeacherPhotoFile(null);
+                  }
+                }}
+                className="block w-full cursor-pointer rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-500 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-indigo-50 file:px-4 file:py-3 file:text-xs file:font-extrabold file:text-brand hover:file:bg-indigo-100"
+              />
+              <p className="text-[11px] font-semibold text-slate-400">
+                JPG / PNG / WebP — أقصى حجم 3 ميجا (صور فقط). بتظهر على كارت الكورس وصفحة الكورس ودليل المدرسين.
+              </p>
+              <input
+                value={teacherAvatarUrl.startsWith("blob:") ? "" : teacherAvatarUrl}
+                onChange={(e) => {
+                  setTeacherPhotoFile(null);
+                  setTeacherAvatarUrl(e.target.value);
                 }}
                 placeholder="أو الصق رابط صورة https://..."
                 dir="ltr"

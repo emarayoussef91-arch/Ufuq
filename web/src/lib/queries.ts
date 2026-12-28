@@ -25,7 +25,7 @@ function first<T>(value: T | T[] | null | undefined): T | null {
   return value ?? null;
 }
 
-type RawTeacher = Pick<Profile, "id" | "full_name"> & {
+type RawTeacher = Pick<Profile, "id" | "full_name" | "avatar_url"> & {
   teacher_profiles?: Pick<TeacherProfile, "subject" | "bio" | "experience_years"> | Pick<TeacherProfile, "subject" | "bio" | "experience_years">[] | null;
 };
 
@@ -36,6 +36,7 @@ function mapTeacher(raw: RawTeacher | RawTeacher[] | null | undefined): CourseTe
   return {
     id: p.id,
     full_name: p.full_name,
+    avatar_url: p.avatar_url ?? null,
     subject: tp?.subject ?? null,
     bio: tp?.bio ?? null,
     experience_years: tp?.experience_years ?? null,
@@ -43,11 +44,12 @@ function mapTeacher(raw: RawTeacher | RawTeacher[] | null | undefined): CourseTe
 }
 
 const COURSE_SELECT =
-  "*, category:categories(id,name,slug,icon), teacher:profiles!courses_teacher_id_fkey(id, full_name, teacher_profiles(subject, bio, experience_years))";
+  "*, category:categories(id,name,slug,icon), teacher:profiles!courses_teacher_id_fkey(id, full_name, avatar_url, teacher_profiles(subject, bio, experience_years))";
 
 export type DemoTeacherItem = {
   id: string;
   full_name: string;
+  avatar_url: string | null;
   subject: string | null;
   bio: string | null;
   experience_years: number | null;
@@ -172,18 +174,12 @@ export async function getCourseBySlug(slug: string): Promise<CourseDetail | null
 
 export async function getTeachers(): Promise<DemoTeacherItem[]> {
   if (!isSupabaseConfigured()) {
-    return demoTeachers.map(({ id, full_name, subject, bio, experience_years, courses_count }) => ({
-      id, full_name, subject, bio, experience_years, courses_count,
+    return demoTeachers.map(({ id, full_name, avatar_url, subject, bio, experience_years, courses_count }) => ({
+      id, full_name, avatar_url: avatar_url ?? null, subject, bio, experience_years, courses_count,
     }));
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("teacher_profiles")
-    .select("subject, bio, experience_years, profiles!teacher_profiles_id_fkey(id, full_name)")
-    .eq("is_approved", true);
-  if (error || !data) return [];
-
   const { data: published } = await supabase.from("courses").select("teacher_id").eq("status", "published");
   const counts = new Map<string, number>();
   for (const row of published ?? []) {
@@ -191,13 +187,53 @@ export async function getTeachers(): Promise<DemoTeacherItem[]> {
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }
 
+  const { data: rpcData, error: rpcError } = await supabase.rpc("get_public_teachers_directory");
+  if (!rpcError && Array.isArray(rpcData)) {
+    return (
+      rpcData as Array<{
+        id: string;
+        full_name: string;
+        avatar_url: string | null;
+        subject: string | null;
+        bio: string | null;
+        experience_years: number | null;
+        is_approved?: boolean | null;
+      }>
+    )
+      .filter((row) => row.is_approved === true)
+      .map((row) => ({
+        id: row.id,
+        full_name: row.full_name,
+        avatar_url: row.avatar_url ?? null,
+        subject: row.subject ?? null,
+        bio: row.bio ?? null,
+        experience_years: row.experience_years ?? null,
+        courses_count: counts.get(row.id) ?? 0,
+      }));
+  }
+
+  const { data, error } = await supabase
+    .from("teacher_profiles")
+    .select("subject, bio, experience_years, profiles!teacher_profiles_id_fkey(id, full_name, avatar_url)")
+    .eq("is_approved", true);
+  if (error || !data) return [];
+
   const result: DemoTeacherItem[] = [];
-  for (const row of data as unknown as Array<{ subject: string | null; bio: string | null; experience_years: number | null; profiles: { id: string; full_name: string } | { id: string; full_name: string }[] | null }>) {
+  for (const row of data as unknown as Array<{
+    subject: string | null;
+    bio: string | null;
+    experience_years: number | null;
+    profiles:
+      | { id: string; full_name: string; avatar_url?: string | null }
+      | { id: string; full_name: string; avatar_url?: string | null }[]
+      | null;
+  }>) {
     const p = first(row.profiles);
     if (!p) continue;
     result.push({
       id: p.id,
       full_name: p.full_name,
+      avatar_url: p.avatar_url ?? null,
       subject: row.subject,
       bio: row.bio,
       experience_years: row.experience_years,
@@ -211,26 +247,76 @@ export async function getTeacherById(id: string): Promise<{ teacher: DemoTeacher
   if (!isSupabaseConfigured()) {
     const t = demoTeachers.find((x) => x.id === id);
     if (!t) return null;
-    const courses = demoCourses.filter((c) => c.teacher_id === id);
+    const courses = demoCourses.filter((c) => c.teacher_id === id && c.status === "published");
     return {
-      teacher: { id: t.id, full_name: t.full_name, subject: t.subject, bio: t.bio, experience_years: t.experience_years, courses_count: courses.length },
+      teacher: {
+        id: t.id,
+        full_name: t.full_name,
+        avatar_url: t.avatar_url ?? null,
+        subject: t.subject,
+        bio: t.bio,
+        experience_years: t.experience_years,
+        courses_count: courses.length,
+      },
       courses,
     };
   }
 
   const supabase = await createClient();
+  const { data: rpcData, error: rpcError } = await supabase.rpc("get_public_teachers_directory");
+  if (!rpcError && Array.isArray(rpcData)) {
+    const found = (
+      rpcData as Array<{
+        id: string;
+        full_name: string;
+        avatar_url: string | null;
+        subject: string | null;
+        bio: string | null;
+        experience_years: number | null;
+        is_approved?: boolean | null;
+      }>
+    ).find((row) => row.id === id && row.is_approved === true);
+    if (!found) return null;
+    const courses = await getPublishedCourses({ teacherId: id });
+    return {
+      teacher: {
+        id: found.id,
+        full_name: found.full_name,
+        avatar_url: found.avatar_url ?? null,
+        subject: found.subject ?? null,
+        bio: found.bio ?? null,
+        experience_years: found.experience_years ?? null,
+        courses_count: courses.length,
+      },
+      courses,
+    };
+  }
+
   const { data: tp } = await supabase
     .from("teacher_profiles")
-    .select("subject, bio, experience_years, is_approved, profiles!teacher_profiles_id_fkey(id, full_name)")
+    .select("subject, bio, experience_years, is_approved, profiles!teacher_profiles_id_fkey(id, full_name, avatar_url)")
     .eq("id", id)
     .maybeSingle();
   if (!tp || !tp.is_approved) return null;
-  const p = first(tp.profiles as unknown as { id: string; full_name: string } | { id: string; full_name: string }[] | null);
+  const p = first(
+    tp.profiles as unknown as
+      | { id: string; full_name: string; avatar_url?: string | null }
+      | { id: string; full_name: string; avatar_url?: string | null }[]
+      | null,
+  );
   if (!p) return null;
 
   const courses = await getPublishedCourses({ teacherId: id });
   return {
-    teacher: { id: p.id, full_name: p.full_name, subject: tp.subject, bio: tp.bio, experience_years: tp.experience_years, courses_count: courses.length },
+    teacher: {
+      id: p.id,
+      full_name: p.full_name,
+      avatar_url: p.avatar_url ?? null,
+      subject: tp.subject,
+      bio: tp.bio,
+      experience_years: tp.experience_years,
+      courses_count: courses.length,
+    },
     courses,
   };
 }

@@ -9,10 +9,12 @@ import {
 } from "@/lib/format";
 import CategoryIcon from "@/components/CategoryIcon";
 import CourseThumbnail from "@/components/CourseThumbnail";
+import TeacherAvatar from "@/components/TeacherAvatar";
 
 export default function CourseCard({ course }: { course: CourseCardData }) {
   const eligibility = getCoursePurchaseEligibility(course);
   const teacherName = course.teacher ? formatInstructorName(course.teacher.full_name) : null;
+  const teacherPhoto = course.teacher_avatar_url || course.teacher?.avatar_url || null;
 
   return (
     <Link
@@ -52,7 +54,18 @@ export default function CourseCard({ course }: { course: CourseCardData }) {
         )}
 
         <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-slate-600">
-          {teacherName && <span className="truncate font-bold text-slate-800"><bdi>{teacherName}</bdi></span>}
+          {teacherName && (
+            <span className="inline-flex min-w-0 items-center gap-1.5 font-bold text-slate-800">
+              <TeacherAvatar
+                src={teacherPhoto}
+                name={teacherName}
+                sizeClass="h-6 w-6"
+                textClass="text-[11px]"
+                roundedClass="rounded-full"
+              />
+              <span className="truncate"><bdi>{teacherName}</bdi></span>
+            </span>
+          )}
           {course.lessons_count > 0 ? (
             <>
               <span aria-hidden="true">•</span>

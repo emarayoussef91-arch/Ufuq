@@ -1189,20 +1189,38 @@ async function loadAdminOverview() {
       paidOrders: demoAdminOrders.filter((o) => o.status === "paid").length,
       totalVisits: 0,
       todayVisits: 0,
+      beneficiaries: 0,
+      totalAccounts: demoAdminTeachers.length + 1,
     };
   }
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    throw new Error("UNAUTHORIZED");
+  }
+  const { data: me } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  if ((me as { role?: string } | null)?.role !== "admin") {
+    throw new Error("FORBIDDEN");
+  }
+
   const todayCairo = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
-  const [orders, courses, teachers, settingsRes, dailyRes] = await Promise.all([
+  const [orders, courses, teachers, settingsRes, dailyRes, enrollmentsRes, profilesCountRes] = await Promise.all([
     supabase.from("orders").select("id, status"),
     supabase.from("courses").select("id, status"),
     supabase.from("teacher_profiles").select("id, is_approved"),
     supabase.from("site_settings").select("total_visits").eq("id", 1).maybeSingle(),
     supabase.from("daily_visits").select("visits").eq("visit_date", todayCairo).maybeSingle(),
+    supabase.from("enrollments").select("student_id"),
+    supabase.from("profiles").select("id", { count: "exact", head: true }),
   ]);
   const o = (orders.data ?? []) as Array<{ status: string }>;
   const c = (courses.data ?? []) as Array<{ status: string }>;
   const t = (teachers.data ?? []) as Array<{ is_approved: boolean }>;
+  const uniqueBeneficiaries = new Set(
+    ((enrollmentsRes.data ?? []) as Array<{ student_id: string }>).map((e) => e.student_id),
+  );
   return {
     pendingOrders: o.filter((x) => x.status === "pending").length,
     pendingCourses: c.filter((x) => x.status === "pending_review").length,
@@ -1212,6 +1230,8 @@ async function loadAdminOverview() {
     paidOrders: o.filter((x) => x.status === "paid").length,
     totalVisits: Number((settingsRes.data as { total_visits?: number | null } | null)?.total_visits ?? 0),
     todayVisits: Number((dailyRes.data as { visits?: number | null } | null)?.visits ?? 0),
+    beneficiaries: uniqueBeneficiaries.size,
+    totalAccounts: Number(profilesCountRes.count ?? 0),
   };
 }
 

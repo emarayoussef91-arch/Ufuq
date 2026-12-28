@@ -3,6 +3,7 @@ import Link from "next/link";
 import CourseCard from "@/components/CourseCard";
 import CategoryIcon from "@/components/CategoryIcon";
 import JsonLd from "@/components/JsonLd";
+import TeacherAvatar from "@/components/TeacherAvatar";
 import {
   getPublicCategories,
   getPublicPublishedCourses,
@@ -231,25 +232,38 @@ export default async function Home() {
       {/* Teachers */}
       <section id="teachers" className="scroll-mt-20 bg-white py-12">
         <div className="mx-auto max-w-6xl px-4">
-          <div className="mb-8 text-center">
-            <h2 className="text-2xl font-black text-slate-900">مدرسون معتمدون</h2>
-            <p className="mt-1 text-sm text-slate-600">نخبة من أفضل المدرسين</p>
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-black text-slate-900">المدرسون</h2>
+              <p className="mt-1 text-sm text-slate-600">تعرّف على مدرسي أُفُق وكورساتهم المنشورة</p>
+            </div>
+            <Link href="/teachers" className="text-sm font-bold text-brand hover:underline">
+              عرض كل المدرسين ←
+            </Link>
           </div>
           {teachers.length === 0 ? (
-            <p className="text-center text-sm text-slate-600">لسه مفيش مدرسين معتمدين — كن أول مدرس على أُفُق.</p>
+            <p className="text-center text-sm text-slate-600">لسه مفيش مدرسين — كن أول مدرس على أُفُق.</p>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {teachers.slice(0, 4).map((t) => {
                 const name = formatInstructorName(t.full_name);
+                const photo =
+                  t.avatar_url ||
+                  courses.find((c) => c.teacher_id === t.id && c.teacher_avatar_url)?.teacher_avatar_url ||
+                  null;
                 return (
                   <Link
                     key={t.id}
                     href={`/teachers/${t.id}`}
                     className="card-hover rounded-2xl border border-slate-200 bg-slate-50/60 p-5 text-center"
                   >
-                    <div aria-hidden="true" className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-brand to-violet-600 text-2xl font-black text-white">
-                      {name.slice(0, 1)}
-                    </div>
+                    <TeacherAvatar
+                      src={photo}
+                      name={name}
+                      sizeClass="mx-auto h-16 w-16"
+                      textClass="text-2xl"
+                      roundedClass="rounded-2xl"
+                    />
                     <h3 className="mt-3 break-words font-extrabold text-slate-900"><bdi>{name}</bdi></h3>
                     <p className="mt-0.5 text-xs font-bold text-brand">{t.subject ?? "مدرس معتمد"}</p>
                     {t.bio && <p className="mt-2 line-clamp-2 text-xs leading-6 text-slate-600">{t.bio}</p>}
