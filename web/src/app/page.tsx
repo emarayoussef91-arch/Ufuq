@@ -52,19 +52,19 @@ export default async function Home() {
       <section className="hero-glow relative overflow-hidden text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:grid-cols-2 md:py-20">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold text-indigo-100 ring-1 ring-white/25">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold text-teal-100 ring-1 ring-white/25">
               <span aria-hidden="true">✨</span> منصة تعليمية — اتعلم من أفضل المدرسين
             </span>
             <h1 className="mt-5 text-3xl font-black leading-[1.25] sm:text-4xl md:text-5xl md:leading-[1.2]">
               وسّع أُفُق معرفتك
               <br />
-              <span className="text-amber-300">واتعلم من الأفضل</span>
+              <span className="text-[#4fe0cf]">واتعلم من الأفضل</span>
             </h1>
-            <p className="mt-4 max-w-lg text-base leading-8 text-indigo-50 md:text-lg">
+            <p className="mt-4 max-w-lg text-base leading-8 text-slate-100 md:text-lg">
               كورسات فيديو وملفات وتدريبات في كل المواد، بأسلوب مبسط ومتابعة مستمرة. اختار كورسك وابدأ رحلتك في أي وقت ومن أي مكان.
             </p>
 
-            <form action="/courses" role="search" aria-label="البحث عن الكورسات" className="mt-6 flex max-w-lg items-center gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-indigo-950/30">
+            <form action="/courses" role="search" aria-label="البحث عن الكورسات" className="mt-6 flex max-w-lg items-center gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-[#0b1528]/40">
               <label htmlFor="home-search" className="sr-only">
                 ابحث عن كورس أو مادة أو مدرس
               </label>
@@ -77,7 +77,7 @@ export default async function Home() {
               />
               <button
                 type="submit"
-                className="min-h-[42px] shrink-0 rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-dark"
+                className="btn-primary min-h-[42px] shrink-0 rounded-xl px-5 py-2.5 text-sm font-bold"
               >
                 ابحث
               </button>
@@ -86,7 +86,7 @@ export default async function Home() {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
                 href="/courses"
-                className="inline-flex min-h-[44px] items-center rounded-xl bg-amber-400 px-6 py-3 text-sm font-extrabold text-amber-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-300"
+                className="btn-accent inline-flex min-h-[44px] items-center rounded-xl px-6 py-3 text-sm font-extrabold shadow-lg shadow-[#21b8a6]/25"
               >
                 تصفّح الكورسات
               </Link>
@@ -102,8 +102,8 @@ export default async function Home() {
           <div className="relative hidden md:block">
             <div className="rounded-3xl border border-white/20 bg-white/10 p-5 shadow-2xl backdrop-blur">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-indigo-50">أحدث الكورسات</span>
-                <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-extrabold text-amber-950">جديد</span>
+                <span className="text-sm font-bold text-slate-100">أحدث الكورسات</span>
+                <span className="rounded-full bg-[#21b8a6] px-2.5 py-0.5 text-xs font-extrabold text-[#07201d]">جديد</span>
               </div>
               <div className="mt-4 space-y-3">
                 {featured.slice(0, 3).map((c, i) => (
@@ -112,7 +112,7 @@ export default async function Home() {
                     href={`/courses/${c.slug}`}
                     className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 transition hover:bg-white/20"
                   >
-                    <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 text-lg font-black text-white">
+                    <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#246bfd] to-[#21b8a6] text-lg font-black text-white">
                       {formatNumber(i + 1)}
                     </span>
                     <span className="min-w-0">
@@ -134,7 +134,7 @@ export default async function Home() {
         </div>
 
         {/* Stats */}
-        <div className="border-t border-white/15 bg-indigo-950/50">
+        <div className="border-t border-white/15 bg-[#0b1528]/60">
           <div className="mx-auto grid max-w-6xl grid-cols-3 gap-2 px-4 py-5 sm:gap-4">
             <div className="text-center">
               <div className="text-xl font-black text-white sm:text-2xl">{formatNumber(courses.length)}</div>
@@ -295,7 +295,7 @@ export default async function Home() {
           </div>
           <Link
             href="/register?role=teacher"
-            className="inline-flex min-h-[44px] shrink-0 items-center rounded-xl bg-amber-400 px-7 py-3.5 text-sm font-extrabold text-amber-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-300"
+            className="btn-accent inline-flex min-h-[44px] shrink-0 items-center rounded-xl px-7 py-3.5 text-sm font-extrabold shadow-lg shadow-[#21b8a6]/25"
           >
             سجّل كمدرس
           </Link>

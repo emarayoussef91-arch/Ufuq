@@ -3,19 +3,25 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --brand: #4f46e5;
-  --brand-dark: #3730a3;
-  --accent: #f59e0b;
+  --background: #f5f7fb;
+  --foreground: #101d36;
+  --surface: #ffffff;
+  --navy: #101d36;
+  --brand: #246bfd;
+  --brand-dark: #1954d6;
+  --accent: #21b8a6;
+  --accent-dark: #149384;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-navy: var(--navy);
   --color-brand: var(--brand);
   --color-brand-dark: var(--brand-dark);
   --color-accent: var(--accent);
+  --color-accent-dark: var(--accent-dark);
   --font-sans: "Cairo", "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
 }
 
@@ -56,18 +62,39 @@ body {
 }
 
 .card-hover {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 .card-hover:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 18px 40px -18px rgba(79, 70, 229, 0.35);
+  transform: translateY(-3px);
+  border-color: rgba(36, 107, 253, 0.35);
+  box-shadow: 0 20px 44px -20px rgba(16, 29, 54, 0.22);
 }
 
 .hero-glow {
   background:
-    radial-gradient(60% 80% at 85% 10%, rgba(245, 158, 11, 0.22), transparent 60%),
-    radial-gradient(55% 75% at 10% 90%, rgba(129, 140, 248, 0.35), transparent 60%),
-    linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4338ca 100%);
+    radial-gradient(55% 75% at 88% 12%, rgba(33, 184, 166, 0.26), transparent 62%),
+    radial-gradient(50% 70% at 10% 90%, rgba(36, 107, 253, 0.34), transparent 62%),
+    linear-gradient(135deg, #0b1528 0%, #101d36 52%, #183261 100%);
+}
+
+/* Shared button utilities (Premium Modern) */
+.btn-primary {
+  background-color: var(--brand);
+  color: #ffffff;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+.btn-primary:hover {
+  background-color: var(--brand-dark);
+  box-shadow: 0 10px 24px -10px rgba(36, 107, 253, 0.55);
+}
+.btn-accent {
+  background-color: var(--accent);
+  color: #07201d;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+.btn-accent:hover {
+  background-color: #2bcab7;
+  box-shadow: 0 10px 24px -10px rgba(33, 184, 166, 0.5);
 }
 
 .line-clamp-2 {
@@ -87,34 +114,38 @@ body {
 }
 
 /* ============================================================
-   الوضع الليلي (Dark Mode) — WCAG 2.2 AA compliant contrast
+   الوضع الليلي (Dark Mode) — WCAG 2.2 AA contrast (>= 4.5:1)
    ============================================================ */
 .dark {
   color-scheme: dark;
-  --background: #0b1220;
-  --foreground: #e2e8f0;
-  --brand: #a5b4fc;
-  --brand-dark: #818cf8;
+  --background: #0a1426;
+  --foreground: #f1f5f9;
+  --surface: #101d36;
+  --navy: #101d36;
+  --brand: #6ea0ff;
+  --brand-dark: #4b85f8;
+  --accent: #3dd5c3;
+  --accent-dark: #21b8a6;
 
-  /* slate: الأبيض والرمادي الفاتح يبقوا خلفيات غامقة، والغامق يبقى فاتح للنصوص */
-  --color-slate-50: #17233a;
-  --color-slate-100: #1c2940;
-  --color-slate-200: #2a3a55;
-  --color-slate-300: #3d4f6d;
-  --color-slate-400: #9fb0c7;
-  --color-slate-500: #b8c6d9;
-  --color-slate-600: #d1dbe8;
-  --color-slate-700: #e2e8f0;
-  --color-slate-800: #f1f5f9;
-  --color-slate-900: #f8fafc;
+  /* slate: الأبيض والرمادي الفاتح يبقوا خلفيات كحلي غامق، والنصوص فاتحة بتباين >= 4.5:1 */
+  --color-slate-50: #13223e;
+  --color-slate-100: #172a4b;
+  --color-slate-200: #243b63;
+  --color-slate-300: #35507d;
+  --color-slate-400: #a6b7cf;
+  --color-slate-500: #bdcce0;
+  --color-slate-600: #d5dfed;
+  --color-slate-700: #e6edf7;
+  --color-slate-800: #f1f5fb;
+  --color-slate-900: #ffffff;
 
   /* الخلفيات الملونة الفاتحة (50) */
-  --color-indigo-50: rgba(99, 102, 241, 0.2);
-  --color-violet-50: rgba(139, 92, 246, 0.2);
-  --color-sky-50: rgba(14, 165, 233, 0.16);
+  --color-indigo-50: rgba(36, 107, 253, 0.2);
+  --color-violet-50: rgba(33, 184, 166, 0.18);
+  --color-sky-50: rgba(36, 107, 253, 0.18);
   --color-amber-50: rgba(245, 158, 11, 0.16);
-  --color-emerald-50: rgba(16, 185, 129, 0.16);
-  --color-rose-50: rgba(244, 63, 94, 0.16);
+  --color-emerald-50: rgba(33, 184, 166, 0.18);
+  --color-rose-50: rgba(244, 63, 94, 0.18);
 }
 
 .dark .text-slate-400 {
@@ -123,34 +154,34 @@ body {
 
 /* الخلفيات البيضاء الأساسية للكروت والهيدر */
 .dark .bg-white {
-  background-color: #0f182b;
+  background-color: #101d36;
 }
 .dark .bg-white\/95 {
-  background-color: rgba(15, 24, 43, 0.96);
+  background-color: rgba(16, 29, 54, 0.96);
 }
 .dark .bg-white\/90 {
-  background-color: rgba(11, 18, 32, 0.92);
+  background-color: rgba(10, 20, 38, 0.94);
 }
 .dark .bg-white\/85 {
-  background-color: rgba(11, 18, 32, 0.88);
+  background-color: rgba(10, 20, 38, 0.9);
 }
 .dark .bg-white\/80 {
-  background-color: rgba(17, 28, 49, 0.85);
+  background-color: rgba(16, 29, 54, 0.88);
 }
 .dark .bg-white\/70 {
-  background-color: rgba(17, 28, 49, 0.78);
+  background-color: rgba(16, 29, 54, 0.8);
 }
 .dark .focus\:bg-white:focus {
-  background-color: #17233a;
+  background-color: #13223e;
 }
 
 /* Keep solid dark surfaces high-contrast in dark mode */
 .dark .bg-slate-900 {
-  background-color: #0a1020;
+  background-color: #0b1528;
   color: #f8fafc;
 }
 .dark .hover\:bg-slate-700:hover {
-  background-color: #1e2a44;
+  background-color: #1a2d4f;
 }
 
 /* درجات 100/200 الملونة */
@@ -200,24 +231,24 @@ body {
 
 /* High-contrast text colors in dark mode */
 .dark .text-brand {
-  color: #a5b4fc;
+  color: #79a8ff;
 }
 .dark .hover\:text-brand:hover {
-  color: #c7d2fe;
+  color: #9dc0ff;
 }
 .dark .bg-brand {
-  background-color: #4f46e5;
+  background-color: #246bfd;
   color: #ffffff;
 }
 .dark .hover\:bg-brand-dark:hover {
-  background-color: #4338ca;
+  background-color: #1954d6;
 }
 .dark .text-indigo-700,
 .dark .hover\:text-indigo-700:hover {
-  color: #c7d2fe;
+  color: #bfdbfe;
 }
 .dark .text-indigo-900 {
-  color: #e0e7ff;
+  color: #dbeafe;
 }
 .dark .text-violet-700 {
   color: #ddd6fe;
