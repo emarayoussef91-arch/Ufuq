@@ -48,13 +48,18 @@ export async function submitOrderAction(formData: FormData): Promise<SubmitOrder
 
   const supabase = await createClient();
 
-  // Server-side eligibility check BEFORE uploading receipt or creating order
+  // Server-side eligibility & tenant isolation check BEFORE uploading receipt or creating order
   const { data: courseCheck } = await supabase
     .from("courses")
-    .select("id, status, title")
+    .select("*")
     .eq("id", courseId)
     .maybeSingle();
-  if (!courseCheck || courseCheck.status !== "published") {
+  const courseTenantId = (courseCheck as { tenant_id?: string | null } | null)?.tenant_id;
+  if (
+    !courseCheck ||
+    courseCheck.status !== "published" ||
+    (courseTenantId && courseTenantId !== session.tenantId)
+  ) {
     return { ok: false, error: "الكورس ده مش متاح للشراء حاليًا" };
   }
 

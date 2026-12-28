@@ -7,6 +7,7 @@ export type PayoutStatus = "pending" | "paid";
 
 export type Profile = {
   id: string;
+  tenant_id?: string | null;
   full_name: string;
   email: string | null;
   phone: string | null;
