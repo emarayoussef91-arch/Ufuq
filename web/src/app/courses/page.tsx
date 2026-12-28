@@ -60,7 +60,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
       </div>
 
       <div className="mb-8 flex flex-col gap-4">
-        <form action="/courses" role="search" aria-label="البحث في الكورسات" className="flex max-w-xl items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2">
+        <form action="/courses" role="search" aria-label="البحث في الكورسات" className="flex max-w-xl items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm transition focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/15">
           {category && <input type="hidden" name="category" value={category} />}
           <label htmlFor="courses-search" className="sr-only">
             ابحث بالاسم أو الوصف
@@ -73,7 +73,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             placeholder="ابحث بالاسم أو الوصف..."
             className="min-w-0 w-full bg-transparent px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-500"
           />
-          <button type="submit" className="min-h-[40px] shrink-0 rounded-xl bg-brand px-5 py-2 text-sm font-bold text-white transition hover:bg-brand-dark">
+          <button type="submit" className="btn-primary min-h-[40px] shrink-0 rounded-xl px-5 py-2 text-sm font-bold">
             بحث
           </button>
         </form>
@@ -83,7 +83,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             href={`/courses${q ? `?q=${encodeURIComponent(q)}` : ""}`}
             aria-current={!category ? "page" : undefined}
             className={`inline-flex min-h-[40px] items-center rounded-full px-4 py-1.5 text-sm font-bold transition ${
-              !category ? "bg-brand text-white" : "border border-slate-200 bg-white text-slate-700 hover:border-brand hover:text-brand"
+              !category ? "bg-brand text-white shadow-sm shadow-brand/25" : "border border-slate-200 bg-white text-slate-700 hover:border-brand hover:text-brand"
             }`}
           >
             الكل
@@ -100,7 +100,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
                 aria-current={isActive ? "page" : undefined}
                 className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold transition ${
                   isActive
-                    ? "bg-brand text-white"
+                    ? "bg-brand text-white shadow-sm shadow-brand/25"
                     : "border border-slate-200 bg-white text-slate-700 hover:border-brand hover:text-brand"
                 }`}
               >
@@ -117,7 +117,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
           <div aria-hidden="true" className="text-4xl">🔍</div>
           <h2 className="mt-3 text-lg font-extrabold text-slate-900">مفيش كورسات مطابقة</h2>
           <p className="mt-1 text-sm text-slate-600">جرّب كلمة بحث تانية أو اختار تصنيف مختلف</p>
-          <Link href="/courses" className="mt-5 inline-block rounded-xl bg-brand px-6 py-2.5 text-sm font-bold text-white hover:bg-brand-dark">
+          <Link href="/courses" className="btn-primary mt-5 inline-block rounded-xl px-6 py-2.5 text-sm font-bold">
             عرض كل الكورسات
           </Link>
         </div>

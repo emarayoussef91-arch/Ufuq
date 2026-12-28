@@ -192,7 +192,7 @@ export default async function CoursePage({ params }: { params: Params }) {
       <JsonLd data={breadcrumbLd} />
 
       {/* Compact, high-contrast Hero */}
-      <section className="bg-slate-900 text-white">
+      <section className="hero-glow text-white">
         <div className="mx-auto grid max-w-6xl items-start gap-6 px-4 py-8 lg:grid-cols-12 lg:gap-8 lg:py-10">
           <div className="min-w-0 lg:col-span-7 xl:col-span-8">
             {/* Breadcrumbs */}
@@ -303,7 +303,7 @@ export default async function CoursePage({ params }: { params: Params }) {
                   <>
                     <Link
                       href={`/checkout/${course.slug}`}
-                      className="mt-4 flex min-h-[48px] w-full items-center justify-center rounded-xl bg-brand px-6 py-3 text-center text-sm font-extrabold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                      className="btn-primary mt-4 flex min-h-[48px] w-full items-center justify-center rounded-xl px-6 py-3 text-center text-sm font-extrabold shadow-lg shadow-[#246bfd]/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                     >
                       {Number(course.price) > 0 ? "اشترِ الكورس الآن" : "اشترك في الكورس مجانًا"}
                     </Link>
@@ -458,7 +458,7 @@ export default async function CoursePage({ params }: { params: Params }) {
         <aside className="space-y-6 lg:col-span-4">
           {/* Dynamic Course Benefits — only rendered from actual course data */}
           {benefits.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <h2 className="text-base font-extrabold text-slate-900">يشمل هذا الكورس</h2>
               <ul className="mt-4 space-y-3 text-sm font-semibold text-slate-700">
                 {benefits.map((item) => (
