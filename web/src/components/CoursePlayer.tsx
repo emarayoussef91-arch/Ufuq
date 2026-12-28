@@ -175,19 +175,19 @@ export default function CoursePlayer({
                   <button
                     disabled={!prev}
                     onClick={() => prev && setActiveId(prev.id)}
-                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:border-brand hover:text-brand disabled:opacity-40"
+                    className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:border-brand hover:text-brand disabled:opacity-40"
                   >
                     السابق
                   </button>
                   {activeCompleted ? (
-                    <span className="rounded-xl bg-emerald-50 px-4 py-2 text-xs font-extrabold text-emerald-700">
+                    <span className="rounded-xl bg-[#21b8a6]/15 px-4 py-2 text-xs font-extrabold text-[#149384] dark:text-[#3dd5c3]">
                       ✓ تم إكمال الدرس
                     </span>
                   ) : (
                     <button
                       onClick={() => void markComplete(active.id)}
                       disabled={savingComplete}
-                      className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                      className="btn-accent rounded-xl px-4 py-2 text-xs font-extrabold disabled:opacity-60"
                     >
                       {savingComplete ? "جاري الحفظ..." : "✓ تم إكمال الدرس"}
                     </button>

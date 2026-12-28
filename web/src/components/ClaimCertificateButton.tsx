@@ -37,7 +37,7 @@ export default function ClaimCertificateButton({
         disabled={pending}
         className={
           className ??
-          "rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
+          "btn-accent rounded-xl px-5 py-2.5 text-xs font-extrabold shadow-sm disabled:opacity-60"
         }
       >
         {pending ? "جاري إصدار الشهادة..." : "🎓 استلم شهادتك الآن"}

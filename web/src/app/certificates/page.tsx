@@ -153,7 +153,7 @@ export default async function CertificatesPage() {
                       <div className="mt-4 flex flex-wrap gap-2">
                         <Link
                           href={`/certificates/${cert.id}`}
-                          className="rounded-xl bg-brand px-4 py-2 text-xs font-extrabold text-white hover:bg-brand-dark"
+                          className="btn-primary rounded-xl px-4 py-2 text-xs font-extrabold"
                         >
                           عرض / تحميل PDF
                         </Link>
@@ -191,7 +191,7 @@ export default async function CertificatesPage() {
                             {eligibilityProgressText(r.eligibility) ? ` • ${eligibilityProgressText(r.eligibility)}` : ""}
                           </div>
                           <div className="mt-2 h-2 w-full max-w-sm overflow-hidden rounded-full bg-slate-100">
-                            <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
+                            <div className="h-full rounded-full bg-gradient-to-l from-[#21b8a6] to-brand" style={{ width: `${pct}%` }} />
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
@@ -218,7 +218,7 @@ export default async function CertificatesPage() {
               <p className="mt-1 text-sm text-slate-500">اشترك في كورس وكمّل دروسه عشان تحصل على شهادة الإتمام.</p>
               <Link
                 href="/courses"
-                className="mt-4 inline-block rounded-xl bg-brand px-5 py-2.5 text-xs font-extrabold text-white hover:bg-brand-dark"
+                className="btn-primary mt-4 inline-block rounded-xl px-5 py-2.5 text-xs font-extrabold"
               >
                 استكشف الكورسات
               </Link>

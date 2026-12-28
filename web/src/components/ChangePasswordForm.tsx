@@ -51,7 +51,7 @@ export default function ChangePasswordForm() {
             placeholder="••••••••"
             dir="ltr"
             autoComplete="current-password"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
           />
         </div>
         <div>
@@ -63,7 +63,7 @@ export default function ChangePasswordForm() {
             placeholder="اكتب كلمة المرور الجديدة"
             dir="ltr"
             autoComplete="new-password"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
           />
         </div>
         <div>
@@ -75,7 +75,7 @@ export default function ChangePasswordForm() {
             placeholder="اكتبها تاني"
             dir="ltr"
             autoComplete="new-password"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
           />
         </div>
       </div>
@@ -86,7 +86,7 @@ export default function ChangePasswordForm() {
       <button
         type="submit"
         disabled={pending}
-        className="mt-5 rounded-xl bg-brand px-6 py-3 text-sm font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+        className="btn-primary mt-5 rounded-xl px-6 py-3 text-sm font-extrabold disabled:opacity-60"
       >
         {pending ? "جاري التغيير..." : "تغيير كلمة المرور"}
       </button>

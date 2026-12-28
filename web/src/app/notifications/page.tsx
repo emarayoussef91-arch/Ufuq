@@ -134,7 +134,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
                         <input type="hidden" name="notificationId" value={n.id} />
                         <button
                           type="submit"
-                          className="w-full rounded-xl bg-brand px-3.5 py-2 text-[11px] font-extrabold text-white hover:bg-brand-dark"
+                          className="btn-primary w-full rounded-xl px-3.5 py-2 text-[11px] font-extrabold"
                         >
                           فتح ←
                         </button>

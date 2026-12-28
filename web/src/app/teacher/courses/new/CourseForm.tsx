@@ -284,7 +284,7 @@ export default function CourseForm({ categories, course }: Props) {
       <button
         type="submit"
         disabled={pending || uploading}
-        className="mt-5 rounded-xl bg-brand px-6 py-3 text-sm font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+        className="btn-primary mt-5 rounded-xl px-6 py-3 text-sm font-extrabold disabled:opacity-60"
       >
         {uploading ? "جاري رفع الصورة..." : pending ? "جاري الحفظ..." : editing ? "حفظ التعديلات" : "إنشاء الكورس والمتابعة"}
       </button>

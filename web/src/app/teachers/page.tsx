@@ -46,7 +46,7 @@ export default async function TeachersPage() {
           <div aria-hidden="true" className="text-4xl">👨‍🏫</div>
           <h2 className="mt-3 text-lg font-extrabold text-slate-900">لسه مفيش مدرسين على المنصة</h2>
           <p className="mt-1 text-sm text-slate-600">سجّل كمدرس وهيظهر حسابك هنا تلقائيًا.</p>
-          <Link href="/register?role=teacher" className="mt-5 inline-block rounded-xl bg-brand px-6 py-2.5 text-sm font-bold text-white hover:bg-brand-dark">
+          <Link href="/register?role=teacher" className="btn-primary mt-5 inline-block rounded-xl px-6 py-2.5 text-sm font-bold">
             سجّل كمدرس
           </Link>
         </div>
@@ -63,7 +63,7 @@ export default async function TeachersPage() {
             return (
               <section
                 key={t.id}
-                className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6"
+                className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-brand/30 sm:p-6"
               >
                 <div className="flex flex-wrap items-center gap-4 border-b border-slate-100 pb-5">
                   <TeacherAvatar

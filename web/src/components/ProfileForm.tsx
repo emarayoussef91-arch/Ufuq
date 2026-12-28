@@ -46,7 +46,7 @@ export default function ProfileForm({ fullName, phone, guardianPhone, email, rol
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
           />
         </div>
         <div>
@@ -56,7 +56,7 @@ export default function ProfileForm({ fullName, phone, guardianPhone, email, rol
             onChange={(e) => setTel(e.target.value)}
             dir="ltr"
             placeholder="01xxxxxxxxx"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
           />
         </div>
         {role === "student" && (
@@ -67,7 +67,7 @@ export default function ProfileForm({ fullName, phone, guardianPhone, email, rol
               onChange={(e) => setGuardian(e.target.value)}
               dir="ltr"
               placeholder="01xxxxxxxxx"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
             />
           </div>
         )}
@@ -94,7 +94,7 @@ export default function ProfileForm({ fullName, phone, guardianPhone, email, rol
       <button
         type="submit"
         disabled={pending}
-        className="mt-5 rounded-xl bg-brand px-6 py-3 text-sm font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+        className="btn-primary mt-5 rounded-xl px-6 py-3 text-sm font-extrabold disabled:opacity-60"
       >
         {pending ? "جاري الحفظ..." : "حفظ التعديلات"}
       </button>

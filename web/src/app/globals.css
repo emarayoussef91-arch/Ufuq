@@ -300,6 +300,22 @@ body {
   color: #c7d2fe;
 }
 
+/* Readable dark-mode & mobile table polish across admin/teacher pages */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.dark table thead th {
+  color: #bdcce0;
+  border-color: #243b63;
+}
+.dark table tbody tr {
+  border-color: #1c3157;
+}
+.dark table tbody tr:hover {
+  background-color: rgba(36, 107, 253, 0.08);
+}
+
 /* White pill badges inside light overlays (e.g. CourseCard category badge) keep dark text */
 .dark .bg-white\/95.text-slate-800 {
   background-color: rgba(15, 24, 43, 0.92);

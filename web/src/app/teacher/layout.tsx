@@ -31,7 +31,7 @@ export default async function TeacherLayout({ children }: { children: React.Reac
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-2 lg:sticky lg:top-20">
+        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-2 shadow-sm lg:sticky lg:top-20">
           <nav
             aria-label="تنقل لوحة المدرس"
             className="flex flex-row gap-1 overflow-x-auto overscroll-x-contain px-0.5 py-0.5 lg:flex-col lg:overflow-visible"

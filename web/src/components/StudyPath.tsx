@@ -46,7 +46,7 @@ export default function StudyPath({ lessons, completedMap, activeLessonId, onSel
         </div>
         <div className="h-2 w-28 overflow-hidden rounded-full bg-slate-100 sm:w-40" aria-hidden="true">
           <div
-            className="h-full rounded-full bg-gradient-to-l from-emerald-500 to-brand transition-all duration-300"
+            className="h-full rounded-full bg-gradient-to-l from-[#21b8a6] to-brand transition-all duration-300"
             style={{ width: `${percent}%` }}
           />
         </div>
@@ -65,9 +65,9 @@ export default function StudyPath({ lessons, completedMap, activeLessonId, onSel
                   aria-hidden="true"
                   className={`mt-4 h-1 w-6 rounded-full sm:w-10 transition-colors ${
                     prevDone && isDone
-                      ? "bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.55)]"
+                      ? "bg-[#21b8a6] shadow-[0_0_8px_rgba(33,184,166,0.55)]"
                       : prevDone
-                        ? "bg-gradient-to-l from-emerald-400 to-slate-200"
+                        ? "bg-gradient-to-l from-[#21b8a6] to-slate-200"
                         : "bg-slate-200"
                   }`}
                 />
@@ -88,9 +88,9 @@ export default function StudyPath({ lessons, completedMap, activeLessonId, onSel
                 <span
                   className={`grid h-9 w-9 place-items-center rounded-full text-xs font-black transition-all ${
                     isDone
-                      ? "bg-emerald-500 text-white shadow-[0_0_12px_rgba(16,185,129,0.65)] ring-4 ring-emerald-100"
+                      ? "bg-[#21b8a6] text-[#07201d] shadow-[0_0_12px_rgba(33,184,166,0.6)] ring-4 ring-[#21b8a6]/20"
                       : isActive
-                        ? "bg-brand text-white ring-4 ring-indigo-100"
+                        ? "bg-brand text-white ring-4 ring-brand/20"
                         : "border-2 border-slate-300 bg-slate-50 text-slate-500 group-hover:border-brand group-hover:text-brand"
                   }`}
                 >
@@ -101,7 +101,7 @@ export default function StudyPath({ lessons, completedMap, activeLessonId, onSel
                     isActive
                       ? "font-extrabold text-brand"
                       : isDone
-                        ? "font-bold text-emerald-700"
+                        ? "font-bold text-[#149384] dark:text-[#3dd5c3]"
                         : "font-semibold text-slate-600"
                   }`}
                 >
