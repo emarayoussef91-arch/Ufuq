@@ -10,5 +10,6 @@ dist/
 build/
 .next/
 .vercel/
+backups/
 
 .DS_Store

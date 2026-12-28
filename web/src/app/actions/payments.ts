@@ -42,10 +42,15 @@ export async function startPaymobPaymentAction(formData: FormData): Promise<Star
 
   const { data: course } = await supabase
     .from("courses")
-    .select("id, title, status, price")
+    .select("*")
     .eq("id", courseId)
     .maybeSingle();
-  if (!course || course.status !== "published") {
+  const courseTenantId = (course as { tenant_id?: string | null } | null)?.tenant_id;
+  if (
+    !course ||
+    course.status !== "published" ||
+    (courseTenantId && courseTenantId !== session.tenantId)
+  ) {
     return { ok: false, error: "الكورس ده مش متاح للشراء حاليًا" };
   }
 

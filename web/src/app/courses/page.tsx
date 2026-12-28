@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import Link from "next/link";
 import CourseCard from "@/components/CourseCard";
 import CategoryIcon from "@/components/CategoryIcon";
-import { getCategories, getPublishedCourses } from "@/lib/queries";
+import { getPublicCategories, getPublicPublishedCourses } from "@/lib/public-queries";
+import { filterPublicCourses } from "@/lib/public-filter";
 import { formatCoursesCount } from "@/lib/format";
 import { SITE_NAME } from "@/lib/site-url";
+
+export const revalidate = 60;
 
 type SearchParams = Promise<{ q?: string; category?: string }>;
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const { category = "", q = "" } = await searchParams;
-  const categories = category ? await getCategories() : [];
+  const categories = category ? await getPublicCategories() : [];
   const activeCat = categories.find((c) => c.slug === category);
 
   const title = activeCat
@@ -33,12 +35,15 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 }
 
 export default async function CoursesPage({ searchParams }: { searchParams: SearchParams }) {
-  await connection();
   const { q = "", category = "" } = await searchParams;
-  const [categories, filtered] = await Promise.all([
-    getCategories(),
-    getPublishedCourses({ q, categorySlug: category || undefined }),
+  const [categories, courses] = await Promise.all([
+    getPublicCategories(),
+    getPublicPublishedCourses(),
   ]);
+  const filtered = filterPublicCourses(courses, categories, {
+    q,
+    categorySlug: category || undefined,
+  });
 
   const activeCategory = categories.find((c) => c.slug === category);
 

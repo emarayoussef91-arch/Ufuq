@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import Link from "next/link";
 import CourseCard from "@/components/CourseCard";
 import CategoryIcon from "@/components/CategoryIcon";
 import JsonLd from "@/components/JsonLd";
-import { getCategories, getPublishedCourses, getTeachers } from "@/lib/queries";
+import {
+  getPublicCategories,
+  getPublicPublishedCourses,
+  getPublicTeachers,
+} from "@/lib/public-queries";
 import {
   formatCoursesCount,
   formatInstructorName,
@@ -14,6 +17,8 @@ import {
 } from "@/lib/format";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, absoluteUrl, getSiteUrl } from "@/lib/site-url";
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: `${SITE_NAME} | ${SITE_TAGLINE}`,
   description: SITE_DESCRIPTION,
@@ -21,11 +26,10 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  await connection();
   const [categories, courses, teachers] = await Promise.all([
-    getCategories(),
-    getPublishedCourses(),
-    getTeachers(),
+    getPublicCategories(),
+    getPublicPublishedCourses(),
+    getPublicTeachers(),
   ]);
   const featured = courses.slice(0, 6);
 
