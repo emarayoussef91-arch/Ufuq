@@ -13,7 +13,7 @@ type Props = {
 };
 
 const inputCls =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand";
+  "w-full rounded-xl border border-uf-border bg-uf-surface px-3 py-2.5 text-sm outline-none focus:border-uf-brand";
 
 export default function AssignmentSubmitForm({
   courseId,
@@ -55,7 +55,7 @@ export default function AssignmentSubmitForm({
   return (
     <form onSubmit={onSubmit} className="space-y-3">
       <div>
-        <label className="mb-1 block text-xs font-bold text-slate-600">إجابة الواجب (كتابة)</label>
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">إجابة الواجب (كتابة)</label>
         <textarea
           name="answerText"
           value={text}
@@ -65,13 +65,13 @@ export default function AssignmentSubmitForm({
           placeholder="اكتب حل الواجب هنا... (أو ارفع صورة/PDF للحل من تحت)"
           className={`${inputCls} leading-7`}
         />
-        <p className="mt-1 text-[11px] font-semibold text-slate-400">
+        <p className="mt-1 text-[11px] font-semibold text-uf-ink-3">
           تقدر تكتب الحل في رسالة، أو ترفع صورة/PDF للحل — أو الاتنين مع بعض.
         </p>
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-bold text-slate-600">
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">
           ملف الحل (اختياري) — PDF أو صورة (JPG / PNG / WEBP)
         </label>
         <input
@@ -79,9 +79,9 @@ export default function AssignmentSubmitForm({
           type="file"
           name="file"
           accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-          className="block w-full cursor-pointer rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-500 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-indigo-50 file:px-4 file:py-2.5 file:text-xs file:font-extrabold file:text-brand hover:file:bg-indigo-100"
+          className="block w-full cursor-pointer rounded-xl border border-uf-border bg-uf-surface text-xs font-semibold text-uf-ink-3 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-uf-brand-soft file:px-4 file:py-2.5 file:text-xs file:font-extrabold file:text-uf-brand-ink hover:file:bg-uf-brand-soft"
         />
-        <p className="mt-1 text-[11px] font-semibold text-slate-400">
+        <p className="mt-1 text-[11px] font-semibold text-uf-ink-3">
           صوّر الحل وحوّله PDF أو ارفع الصورة مباشرة — أقصى حجم 10 ميجا. لو فيه ملف مسلّم قبل كده، رفع ملف جديد بيستبدله.
         </p>
         {existingFileUrl && (
@@ -89,7 +89,7 @@ export default function AssignmentSubmitForm({
             href={existingFileUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-2 inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-extrabold text-brand hover:bg-indigo-100"
+            className="mt-2 inline-flex items-center gap-2 rounded-lg border border-uf-brand/25 bg-uf-brand-soft px-3 py-2 text-xs font-extrabold text-uf-brand-ink hover:bg-uf-brand-soft"
           >
             📎 فتح الملف المسلّم حاليًا
           </a>
@@ -97,16 +97,16 @@ export default function AssignmentSubmitForm({
       </div>
 
       {error && (
-        <p className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold leading-6 text-rose-600">{error}</p>
+        <p className="rounded-xl bg-uf-danger-soft px-3 py-2 text-xs font-semibold leading-6 text-uf-danger">{error}</p>
       )}
       {okMsg && (
-        <p className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold leading-6 text-emerald-700">{okMsg}</p>
+        <p className="rounded-xl bg-uf-teal-soft px-3 py-2 text-xs font-semibold leading-6 text-uf-teal-ink">{okMsg}</p>
       )}
 
       <button
         type="submit"
         disabled={pending}
-        className="rounded-xl bg-brand px-5 py-2.5 text-xs font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+        className="rounded-xl bg-uf-brand px-5 py-2.5 text-xs font-extrabold text-white hover:bg-uf-brand-hover disabled:opacity-60"
       >
         {pending ? "جاري التسليم..." : alreadySubmitted ? "تحديث التسليم" : "تسليم الواجب"}
       </button>

@@ -19,7 +19,7 @@ export default function TeacherAvatar({
   name,
   sizeClass = "h-12 w-12",
   textClass = "text-lg",
-  roundedClass = "rounded-2xl",
+  roundedClass = "rounded-uf-xl",
   className = "",
 }: Props) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -34,7 +34,7 @@ export default function TeacherAvatar({
         src={cleanSrc}
         alt={name}
         onError={() => setFailedSrc(cleanSrc)}
-        className={`${sizeClass} ${roundedClass} shrink-0 object-cover bg-slate-100 ring-1 ring-black/5 ${className}`}
+        className={`${sizeClass} ${roundedClass} shrink-0 object-cover bg-uf-surface-muted ring-1 ring-black/5 ${className}`}
       />
     );
   }
@@ -42,7 +42,7 @@ export default function TeacherAvatar({
   return (
     <span
       aria-hidden="true"
-      className={`grid ${sizeClass} ${roundedClass} shrink-0 place-items-center bg-gradient-to-br from-brand to-violet-600 ${textClass} font-black text-white ${className}`}
+      className={`grid ${sizeClass} ${roundedClass} shrink-0 place-items-center bg-[linear-gradient(135deg,#246bfd,#17a99a)] ${textClass} font-black text-white ${className}`}
     >
       {initial}
     </span>

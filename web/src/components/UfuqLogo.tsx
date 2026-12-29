@@ -6,18 +6,18 @@ type UfuqLogoProps = {
 const sizeMap = {
   sm: "h-9 w-9 rounded-xl",
   md: "h-10 w-10 rounded-xl",
-  lg: "h-12 w-12 rounded-2xl",
+  lg: "h-12 w-12 rounded-uf-xl",
 };
 
 /**
  * Custom Ufuq brand mark: open book / horizon wings + rising sun
- * in the platform's indigo-violet + amber palette.
+ * in the Hybrid Premium brand gradient + amber palette.
  */
 export default function UfuqLogo({ size = "sm", className = "" }: UfuqLogoProps) {
   return (
     <span
       aria-hidden="true"
-      className={`inline-grid shrink-0 place-items-center bg-gradient-to-br from-brand to-violet-600 shadow-lg shadow-indigo-500/25 ${sizeMap[size]} ${className}`}
+      className={`inline-grid shrink-0 place-items-center bg-[linear-gradient(135deg,#246bfd_0%,#4c7dff_45%,#6d5df6_100%)] shadow-[0_10px_22px_-10px_rgba(36,107,253,0.65),inset_0_1px_0_rgba(255,255,255,0.25)] ${sizeMap[size]} ${className}`}
     >
       <svg
         viewBox="0 0 36 36"

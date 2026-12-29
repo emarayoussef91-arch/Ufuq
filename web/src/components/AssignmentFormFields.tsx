@@ -1,9 +1,9 @@
 import { toCairoLocalInput } from "@/lib/format";
 
 const baseInput =
-  "w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-brand focus:bg-white";
+  "w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2.5 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface";
 const whiteInput =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand";
+  "w-full rounded-xl border border-uf-border bg-uf-surface px-3 py-2.5 text-sm outline-none focus:border-uf-brand";
 
 export type AssignmentFieldDefaults = {
   title?: string;
@@ -40,7 +40,7 @@ export default function AssignmentFormFields({
   return (
     <>
       <div className="sm:col-span-2">
-        <label className="mb-1 block text-xs font-bold text-slate-600">عنوان الواجب *</label>
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">عنوان الواجب *</label>
         <input
           name="title"
           required
@@ -52,7 +52,7 @@ export default function AssignmentFormFields({
       </div>
 
       <div className="sm:col-span-2">
-        <label className="mb-1 block text-xs font-bold text-slate-600">تعليمات / وصف الواجب</label>
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">تعليمات / وصف الواجب</label>
         <textarea
           name="description"
           rows={whiteInputs ? 3 : 4}
@@ -64,7 +64,7 @@ export default function AssignmentFormFields({
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-bold text-slate-600">
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">
           آخر موعد للتسليم — بتوقيت القاهرة (اختياري)
         </label>
         <input
@@ -74,11 +74,11 @@ export default function AssignmentFormFields({
           dir="ltr"
           className={inputCls}
         />
-        <p className="mt-1 text-[11px] font-semibold text-slate-400">سيبه فاضي = من غير موعد تسليم.</p>
+        <p className="mt-1 text-[11px] font-semibold text-uf-ink-3">سيبه فاضي = من غير موعد تسليم.</p>
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-bold text-slate-600">الدرجة العظمى (من كام) *</label>
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">الدرجة العظمى (من كام) *</label>
         <input
           name="maxGrade"
           type="number"
@@ -91,31 +91,31 @@ export default function AssignmentFormFields({
           className={inputCls}
         />
         {existingAttachment && (
-          <p className="mt-1 text-[11px] font-semibold text-slate-400">
+          <p className="mt-1 text-[11px] font-semibold text-uf-ink-3">
             مش مسموح تقلّل الدرجة العظمى عن درجة أي تسليم متصحح بالفعل.
           </p>
         )}
       </div>
 
       <div className="sm:col-span-2">
-        <label className="mb-1 block text-xs font-bold text-slate-600">
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">
           مرفق الواجب (اختياري) — PDF/صورة (أقصى حجم 10 ميجا) أو رابط خارجي
         </label>
         {existingAttachment && attachmentUrl && (
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-uf-brand/25 bg-uf-brand-soft/60 px-3 py-2">
             {attachmentOpenHref ? (
               <a
                 href={attachmentOpenHref}
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs font-extrabold text-brand hover:underline"
+                className="text-xs font-extrabold text-uf-brand-ink hover:underline"
               >
                 📎 فتح المرفق الحالي {isExternalLink ? "(رابط خارجي)" : "(ملف)"}
               </a>
             ) : (
-              <span className="text-xs font-semibold text-slate-500">📎 فيه مرفق محفوظ حاليًا</span>
+              <span className="text-xs font-semibold text-uf-ink-3">📎 فيه مرفق محفوظ حاليًا</span>
             )}
-            <label className="flex items-center gap-2 text-xs font-bold text-rose-600">
+            <label className="flex items-center gap-2 text-xs font-bold text-uf-danger">
               <input type="checkbox" name="removeAttachment" className="h-4 w-4 accent-rose-600" />
               حذف المرفق الحالي
             </label>
@@ -125,8 +125,8 @@ export default function AssignmentFormFields({
           type="file"
           name="attachmentFile"
           accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-          className={`block w-full cursor-pointer rounded-xl border border-slate-200 text-xs font-semibold text-slate-500 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-indigo-50 file:px-4 file:py-2.5 file:text-xs file:font-extrabold file:text-brand hover:file:bg-indigo-100 ${
-            whiteInputs ? "bg-white" : "bg-slate-50"
+          className={`block w-full cursor-pointer rounded-xl border border-uf-border text-xs font-semibold text-uf-ink-3 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-uf-brand-soft file:px-4 file:py-2.5 file:text-xs file:font-extrabold file:text-uf-brand-ink hover:file:bg-uf-brand-soft ${
+            whiteInputs ? "bg-uf-surface" : "bg-uf-surface-muted"
           }`}
         />
         <input
@@ -141,13 +141,13 @@ export default function AssignmentFormFields({
           }
           className={`mt-2 ${inputCls}`}
         />
-        <p className="mt-1 text-[11px] font-semibold text-slate-400">
+        <p className="mt-1 text-[11px] font-semibold text-uf-ink-3">
           ارفع ملف أو حط رابط — مش الاتنين مع بعض. أي ملف/رابط جديد بيستبدل المرفق الحالي (لو موجود)، والطلبة المشتركين بس
           هيعرفوا يفتحوه.
         </p>
       </div>
 
-      <label className="flex items-start gap-2 text-xs font-bold leading-6 text-slate-600 sm:col-span-2">
+      <label className="flex items-start gap-2 text-xs font-bold leading-6 text-uf-ink-2 sm:col-span-2">
         <input
           type="checkbox"
           name="isPublished"

@@ -21,7 +21,7 @@ export default async function StudentQuizPage({ params }: { params: Params }) {
   if (!session) redirect(`/login?next=/learn/${courseId}/quiz/${quizId}`);
 
   const backLink = (
-    <Link href={`/learn/${courseId}`} className="text-xs font-bold text-slate-400 hover:text-brand">
+    <Link href={`/learn/${courseId}`} className="text-xs font-bold text-uf-ink-3 hover:text-uf-brand-ink">
       ← رجوع للكورس
     </Link>
   );
@@ -31,8 +31,8 @@ export default async function StudentQuizPage({ params }: { params: Params }) {
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
         {backLink}
         <div className="mt-6 text-5xl">📝</div>
-        <h1 className="mt-4 text-2xl font-black text-slate-900">الامتحانات والكويزات</h1>
-        <p className="mt-2 text-sm leading-7 text-slate-500">
+        <h1 className="mt-4 text-2xl font-black text-uf-ink">الامتحانات والكويزات</h1>
+        <p className="mt-2 text-sm leading-7 text-uf-ink-3">
           الامتحانات بتتفعّل بعد ربط المنصة بقاعدة البيانات (Supabase).
         </p>
       </div>
@@ -50,9 +50,9 @@ export default async function StudentQuizPage({ params }: { params: Params }) {
         <div className="mx-auto max-w-xl px-4 py-20 text-center">
           {backLink}
           <div className="mt-6 text-5xl">🛠️</div>
-          <h1 className="mt-4 text-2xl font-black text-slate-900">تحديث الامتحانات لسه مش متشغّل</h1>
-          <p className="mt-2 text-sm leading-7 text-slate-500">
-            الإدارة لازم تشغّل ملف <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">patch_full_platform.sql</code> في
+          <h1 className="mt-4 text-2xl font-black text-uf-ink">تحديث الامتحانات لسه مش متشغّل</h1>
+          <p className="mt-2 text-sm leading-7 text-uf-ink-3">
+            الإدارة لازم تشغّل ملف <code className="rounded bg-uf-surface-muted px-1.5 py-0.5 text-xs">patch_full_platform.sql</code> في
             Supabase SQL Editor عشان الامتحانات تشتغل.
           </p>
         </div>
@@ -62,8 +62,8 @@ export default async function StudentQuizPage({ params }: { params: Params }) {
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
         {backLink}
         <div className="mt-6 text-5xl">🔒</div>
-        <h1 className="mt-4 text-2xl font-black text-slate-900">الامتحان ده مش متاح لحسابك</h1>
-        <p className="mt-2 text-sm leading-7 text-slate-500">
+        <h1 className="mt-4 text-2xl font-black text-uf-ink">الامتحان ده مش متاح لحسابك</h1>
+        <p className="mt-2 text-sm leading-7 text-uf-ink-3">
           الامتحان متاح للطلبة المشتركين في الكورس فقط. اشترِ الكورس وابدأ الامتحان بعد ما يتفعّل.
         </p>
       </div>
@@ -97,8 +97,8 @@ export default async function StudentQuizPage({ params }: { params: Params }) {
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
         {backLink}
         <div className="mt-6 text-5xl">📝</div>
-        <h1 className="mt-4 text-2xl font-black text-slate-900">{quiz.title}</h1>
-        <p className="mt-2 text-sm leading-7 text-slate-500">الامتحان ده لسه مفيهوش أسئلة — المدرس هيضيفها قريب.</p>
+        <h1 className="mt-4 text-2xl font-black text-uf-ink">{quiz.title}</h1>
+        <p className="mt-2 text-sm leading-7 text-uf-ink-3">الامتحان ده لسه مفيهوش أسئلة — المدرس هيضيفها قريب.</p>
       </div>
     );
   }
@@ -123,9 +123,9 @@ export default async function StudentQuizPage({ params }: { params: Params }) {
         <div className="mx-auto max-w-xl px-4 py-20 text-center">
           {backLink}
           <div className="mt-6 text-5xl">🛠️</div>
-          <h1 className="mt-4 text-2xl font-black text-slate-900">تحديث الامتحانات لسه مش متشغّل</h1>
-          <p className="mt-2 text-sm leading-7 text-slate-500">
-            الإدارة لازم تشغّل ملف <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">patch_full_platform.sql</code> في
+          <h1 className="mt-4 text-2xl font-black text-uf-ink">تحديث الامتحانات لسه مش متشغّل</h1>
+          <p className="mt-2 text-sm leading-7 text-uf-ink-3">
+            الإدارة لازم تشغّل ملف <code className="rounded bg-uf-surface-muted px-1.5 py-0.5 text-xs">patch_full_platform.sql</code> في
             Supabase SQL Editor عشان الامتحانات تشتغل.
           </p>
         </div>
@@ -212,20 +212,33 @@ export default async function StudentQuizPage({ params }: { params: Params }) {
           : `جاوب على كل الأسئلة وبعدين اضغط «تسليم الإجابات» — متاح ليك ${quiz.max_attempts} ${quiz.max_attempts === 1 ? "محاولة" : "محاولات"}، والنتيجة تظهر بعد اعتماد المدرس.`;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <div className="mb-6">
-        {backLink}
-        <p className="mt-2 text-xs font-bold text-brand">{courseTitle}</p>
-        <h1 className="mt-0.5 text-2xl font-black text-slate-900">📝 {quiz.title}</h1>
-        <p className="mt-1 text-xs font-semibold text-slate-400">{subtitle}</p>
+    <div className="bg-uf-canvas">
+      <section className="uf-band uf-grid-overlay relative overflow-hidden">
+        <div className="relative mx-auto max-w-3xl px-4 pb-8 pt-8 sm:px-6 sm:pb-10 sm:pt-10">
+          <nav aria-label="مسار التصفح" className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+            <Link href="/" className="rounded transition-colors hover:text-white">الرئيسية</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/dashboard" className="rounded transition-colors hover:text-white">لوحة التحكم</Link>
+            <span aria-hidden="true">/</span>
+            <Link href={`/learn/${courseId}`} className="rounded transition-colors hover:text-white">الكورس</Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-white">امتحان</span>
+          </nav>
+          <p className="mt-3 text-xs font-bold text-[#8ab4ff]">{courseTitle}</p>
+          <h1 className="mt-1 text-[clamp(1.6rem,3.4vw,2.3rem)] font-extrabold leading-[1.35] tracking-[-.01em] text-white">📝 {quiz.title}</h1>
+          <p className="mt-2 text-sm font-medium leading-[1.85] text-[#b6c5db]">{subtitle}</p>
+        </div>
+      </section>
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+        <div className="mb-4 text-xs font-bold">{backLink}</div>
+        <QuizRunner
+          quiz={quiz}
+          courseId={courseId}
+          initialAttempt={initialAttempt}
+          initialActive={initialActive}
+          initialHistory={initialHistory}
+        />
       </div>
-      <QuizRunner
-        quiz={quiz}
-        courseId={courseId}
-        initialAttempt={initialAttempt}
-        initialActive={initialActive}
-        initialHistory={initialHistory}
-      />
     </div>
   );
 }

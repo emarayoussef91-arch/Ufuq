@@ -13,8 +13,8 @@ export default async function TeacherProfilePage() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-black text-slate-900">بيانات المدرس</h2>
-        <p className="mt-1 text-sm text-slate-500">البيانات دي بتظهر في صفحتك وصفحات كورساتك، وبنستخدم بيانات الاستلام في التحويلات.</p>
+        <h2 className="text-xl font-black text-uf-ink">بيانات المدرس</h2>
+        <p className="mt-1 text-sm text-uf-ink-3">البيانات دي بتظهر في صفحتك وصفحات كورساتك، وبنستخدم بيانات الاستلام في التحويلات.</p>
       </div>
       <TeacherProfileForm
         subject={data.subject}

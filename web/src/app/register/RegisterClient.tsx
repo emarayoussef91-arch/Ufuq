@@ -8,6 +8,8 @@ import { roleHome } from "@/lib/demo-auth";
 import { normalizeEgyptPhone } from "@/lib/phone";
 import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
 import UfuqLogo from "@/components/UfuqLogo";
+import Button, { buttonClasses } from "@/components/ui/Button";
+import { controlBase } from "@/components/ui/Field";
 import {
   buildAuthUrl,
   resolvePostAuthDestination,
@@ -17,8 +19,13 @@ import {
 type Identifier = "email" | "phone";
 type Channel = "email" | "whatsapp";
 
-const inputCls =
-  "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15";
+const inputCls = `${controlBase} h-11`;
+const labelCls = "mb-1.5 block text-[13px] font-bold text-uf-ink";
+const hintCls = "mt-1.5 text-xs font-semibold leading-[1.7] text-uf-ink-3";
+const segmentCls =
+  "grid grid-cols-2 gap-1.5 rounded-uf-lg border border-uf-border bg-uf-surface-muted p-1.5";
+const segmentActiveCls = "bg-uf-surface text-uf-brand-ink shadow-uf-xs";
+const segmentIdleCls = "text-uf-ink-2 hover:text-uf-ink";
 
 export default function RegisterClient({
   initialRole,
@@ -152,261 +159,268 @@ export default function RegisterClient({
   const isCheckoutIntent = Boolean(initialNext?.startsWith("/checkout/"));
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-12">
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8 dark:shadow-none">
-        <div className="text-center">
-          <UfuqLogo size="lg" className="mx-auto" />
-          <h1 className="mt-3 text-2xl font-black text-slate-900">
-            {role === "teacher" ? "سجّل كمدرس في أُفُق" : "اعمل حساب طالب في أُفُق"}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            {isCheckoutIntent && role === "student"
-              ? "بعد إنشاء الحساب وتفعيله، هنرجّعك مباشرة لإتمام شراء الكورس."
-              : "اختار نوع حسابك وابدأ في دقيقة"}
-          </p>
-        </div>
-
-        <div role="group" aria-label="اختيار نوع الحساب" className="mt-6 grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5">
-          <button
-            type="button"
-            aria-pressed={role === "student"}
-            onClick={() => selectRole("student")}
-            className={`min-h-[44px] rounded-xl px-4 py-2.5 text-sm font-extrabold transition ${
-              role === "student" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span aria-hidden="true">🎓 </span>طالب
-          </button>
-          <button
-            type="button"
-            aria-pressed={role === "teacher"}
-            onClick={() => selectRole("teacher")}
-            className={`min-h-[44px] rounded-xl px-4 py-2.5 text-sm font-extrabold transition ${
-              role === "teacher" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <span aria-hidden="true">👨‍🏫 </span>مدرس
-          </button>
-        </div>
-
-        {role === "teacher" && (
-          <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-semibold leading-6 text-amber-900">
-            حساب المدرس بيتفعّل بعد مراجعة وموافقة فريق أُفُق، وبعدها تقدر تضيف وترفع كورساتك مباشرة.
-          </p>
-        )}
-
-        {role === "teacher" && isCheckoutIntent && (
-          <p className="mt-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-semibold leading-6 text-indigo-900">
-            ملاحظة: شراء الكورسات متاح لحسابات الطلبة فقط. لو عايز تشتري الكورس اختار «طالب».
-          </p>
-        )}
-
-        {!configured && (
-          <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-xs font-semibold leading-6 text-slate-600">
-            🧪 الوضع التجريبي: إنشاء الحسابات الجديدة بيتفعّل بعد ربط Supabase. تقدر دلوقتي تجرّب المنصة من{" "}
-            <Link href={loginHref} className="font-bold text-brand hover:underline">
-              صفحة الدخول
-            </Link>{" "}
-            بحساب تجريبي جاهز.
-          </p>
-        )}
-
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
-          <div>
-            <label htmlFor="reg-fullname" className="mb-1.5 block text-sm font-bold text-slate-700">
-              الاسم الكامل *
-            </label>
-            <input
-              id="reg-fullname"
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder={role === "teacher" ? "مثال: أ. محمد أحمد" : "مثال: يوسف محمد"}
-              autoComplete="name"
-              required
-              className={inputCls}
-            />
+    <div className="bg-uf-canvas">
+      {/* Decorative navy band behind the top of the card */}
+      <div aria-hidden="true" className="uf-band uf-grid-overlay relative h-44 overflow-hidden" />
+      <div className="relative mx-auto -mt-36 max-w-lg px-4 pb-14">
+        <div className="rounded-uf-2xl border border-uf-border bg-uf-surface p-6 shadow-uf-lg sm:p-8">
+          <div className="text-center">
+            <div aria-hidden="true" className="mx-auto mb-4 h-1 w-14 rounded-full bg-[linear-gradient(90deg,#246bfd,#17a99a,#f2b84b)]" />
+            <UfuqLogo size="lg" className="mx-auto" />
+            <h1 className="mt-3.5 text-[26px] font-extrabold leading-[1.35] text-uf-ink">
+              {role === "teacher" ? "سجّل كمدرس في أُفُق" : "اعمل حساب طالب في أُفُق"}
+            </h1>
+            <p className="mt-1.5 text-sm font-medium leading-relaxed text-uf-ink-2">
+              {isCheckoutIntent && role === "student"
+                ? "بعد إنشاء الحساب وتفعيله، هنرجّعك مباشرة لإتمام شراء الكورس."
+                : "اختار نوع حسابك وابدأ في دقيقة"}
+            </p>
           </div>
 
-          {whatsappEnabled && (
-            <div>
-              <span className="mb-1.5 block text-sm font-bold text-slate-700">هتسجّل بإيه؟</span>
-              <div role="group" aria-label="طريقة التسجيل" className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5">
-                <button
-                  type="button"
-                  aria-pressed={identifier === "email"}
-                  onClick={() => chooseIdentifier("email")}
-                  className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition sm:text-sm ${
-                    identifier === "email" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  <span aria-hidden="true">📧 </span>البريد الإلكتروني
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={identifier === "phone"}
-                  onClick={() => chooseIdentifier("phone")}
-                  className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition sm:text-sm ${
-                    identifier === "phone" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  <span aria-hidden="true">📱 </span>رقم الموبايل
-                </button>
-              </div>
-            </div>
+          <div role="group" aria-label="اختيار نوع الحساب" className={`mt-6 ${segmentCls}`}>
+            <button
+              type="button"
+              aria-pressed={role === "student"}
+              onClick={() => selectRole("student")}
+              className={`min-h-[44px] rounded-[11px] px-4 py-2.5 text-sm font-extrabold transition-[background-color,color,box-shadow] duration-200 ${
+                role === "student" ? segmentActiveCls : segmentIdleCls
+              }`}
+            >
+              <span aria-hidden="true">🎓 </span>طالب
+            </button>
+            <button
+              type="button"
+              aria-pressed={role === "teacher"}
+              onClick={() => selectRole("teacher")}
+              className={`min-h-[44px] rounded-[11px] px-4 py-2.5 text-sm font-extrabold transition-[background-color,color,box-shadow] duration-200 ${
+                role === "teacher" ? segmentActiveCls : segmentIdleCls
+              }`}
+            >
+              <span aria-hidden="true">👨‍🏫 </span>مدرس
+            </button>
+          </div>
+
+          {role === "teacher" && (
+            <p className="mt-3 rounded-uf-lg border border-uf-warning/25 bg-uf-warning-soft px-4 py-2.5 text-xs font-semibold leading-[1.8] text-uf-warning">
+              حساب المدرس بيتفعّل بعد مراجعة وموافقة فريق أُفُق، وبعدها تقدر تضيف وترفع كورساتك مباشرة.
+            </p>
           )}
 
-          {(!whatsappEnabled || identifier === "email") && (
+          {role === "teacher" && isCheckoutIntent && (
+            <p className="mt-3 rounded-uf-lg border border-uf-brand/20 bg-uf-brand-soft px-4 py-2.5 text-xs font-semibold leading-[1.8] text-uf-brand-ink">
+              ملاحظة: شراء الكورسات متاح لحسابات الطلبة فقط. لو عايز تشتري الكورس اختار «طالب».
+            </p>
+          )}
+
+          {!configured && (
+            <p className="mt-4 rounded-uf-lg border border-uf-border bg-uf-canvas px-4 py-3 text-xs font-semibold leading-[1.8] text-uf-ink-2">
+              🧪 الوضع التجريبي: إنشاء الحسابات الجديدة بيتفعّل بعد ربط Supabase. تقدر دلوقتي تجرّب المنصة من{" "}
+              <Link href={loginHref} className="font-bold text-uf-brand-ink hover:underline">
+                صفحة الدخول
+              </Link>{" "}
+              بحساب تجريبي جاهز.
+            </p>
+          )}
+
+          <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
             <div>
-              <label htmlFor="reg-email" className="mb-1.5 block text-sm font-bold text-slate-700">
-                البريد الإلكتروني *
+              <label htmlFor="reg-fullname" className={labelCls}>
+                الاسم الكامل *
               </label>
               <input
-                id="reg-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                dir="ltr"
-                autoComplete="email"
+                id="reg-fullname"
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder={role === "teacher" ? "مثال: أ. محمد أحمد" : "مثال: يوسف محمد"}
+                autoComplete="name"
                 required
                 className={inputCls}
               />
             </div>
-          )}
 
-          <div>
-            <label htmlFor="reg-phone" className="mb-1.5 block text-sm font-bold text-slate-700">
-              {whatsappEnabled && identifier === "phone" ? "رقم الموبايل (واتساب) *" : "رقم الموبايل (اختياري)"}
-              {whatsappEnabled && identifier === "email" && effectiveChannel === "email" && (
-                <span className="mr-1 text-xs font-semibold text-slate-500">(مطلوب لو عايز الكود على واتساب)</span>
-              )}
-            </label>
-            <input
-              id="reg-phone"
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="01xxxxxxxxx"
-              dir="ltr"
-              autoComplete="tel"
-              required={whatsappEnabled && (identifier === "phone" || effectiveChannel === "whatsapp")}
-              className={inputCls}
-            />
-          </div>
-
-          {whatsappEnabled ? (
-            <div>
-              <span className="mb-1.5 block text-sm font-bold text-slate-700">كود التفعيل يوصلك فين؟</span>
-              <div role="group" aria-label="قناة إرسال كود التفعيل" className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5">
-                <button
-                  type="button"
-                  disabled={identifier === "phone"}
-                  aria-pressed={effectiveChannel === "email"}
-                  onClick={() => setChannel("email")}
-                  className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm ${
-                    effectiveChannel === "email" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  <span aria-hidden="true">📧 </span>على الإيميل
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={effectiveChannel === "whatsapp"}
-                  onClick={() => setChannel("whatsapp")}
-                  className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition sm:text-sm ${
-                    effectiveChannel === "whatsapp" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  <span aria-hidden="true">💬 </span>على واتساب
-                </button>
+            {whatsappEnabled && (
+              <div>
+                <span className={labelCls}>هتسجّل بإيه؟</span>
+                <div role="group" aria-label="طريقة التسجيل" className={segmentCls}>
+                  <button
+                    type="button"
+                    aria-pressed={identifier === "email"}
+                    onClick={() => chooseIdentifier("email")}
+                    className={`min-h-[42px] rounded-[10px] px-3 py-2 text-xs font-extrabold transition-[background-color,color,box-shadow] duration-200 sm:text-sm ${
+                      identifier === "email" ? segmentActiveCls : segmentIdleCls
+                    }`}
+                  >
+                    <span aria-hidden="true">📧 </span>البريد الإلكتروني
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={identifier === "phone"}
+                    onClick={() => chooseIdentifier("phone")}
+                    className={`min-h-[42px] rounded-[10px] px-3 py-2 text-xs font-extrabold transition-[background-color,color,box-shadow] duration-200 sm:text-sm ${
+                      identifier === "phone" ? segmentActiveCls : segmentIdleCls
+                    }`}
+                  >
+                    <span aria-hidden="true">📱 </span>رقم الموبايل
+                  </button>
+                </div>
               </div>
-              <p className="mt-1.5 text-xs font-semibold leading-5 text-slate-600">
-                {identifier === "phone"
-                  ? "لو سجّلت برقم الموبايل، كود التفعيل هيوصلك رسالة واتساب من أُفُق."
-                  : effectiveChannel === "whatsapp"
-                    ? "هيبعتلك رسالة واتساب فيها كود من 6 أرقام — اتأكد إن رقم الموبايل مكتوب صح وفيه واتساب."
-                    : "هيبعتلك كود من 6 أرقام على بريدك الإلكتروني (شوف مجلد Spam لو مش لاقيه)."}
-              </p>
-            </div>
-          ) : (
-            <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-semibold leading-6 text-slate-600">
-              📧 كود التفعيل هيوصلك على بريدك الإلكتروني (شوف مجلد Spam لو مش لاقيه).
-            </p>
-          )}
+            )}
 
-          {role === "student" && (
+            {(!whatsappEnabled || identifier === "email") && (
+              <div>
+                <label htmlFor="reg-email" className={labelCls}>
+                  البريد الإلكتروني *
+                </label>
+                <input
+                  id="reg-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  dir="ltr"
+                  autoComplete="email"
+                  required
+                  className={inputCls}
+                />
+              </div>
+            )}
+
             <div>
-              <label htmlFor="reg-guardian-phone" className="mb-1.5 block text-sm font-bold text-slate-700">
-                رقم موبايل ولي الأمر *
+              <label htmlFor="reg-phone" className={labelCls}>
+                {whatsappEnabled && identifier === "phone" ? "رقم الموبايل (واتساب) *" : "رقم الموبايل (اختياري)"}
+                {whatsappEnabled && identifier === "email" && effectiveChannel === "email" && (
+                  <span className="ms-1 text-xs font-semibold text-uf-ink-3">(مطلوب لو عايز الكود على واتساب)</span>
+                )}
               </label>
               <input
-                id="reg-guardian-phone"
+                id="reg-phone"
                 type="tel"
-                value={guardianPhone}
-                onChange={(e) => setGuardianPhone(e.target.value)}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
                 placeholder="01xxxxxxxxx"
                 dir="ltr"
+                autoComplete="tel"
+                required={whatsappEnabled && (identifier === "phone" || effectiveChannel === "whatsapp")}
+                className={inputCls}
+              />
+            </div>
+
+            {whatsappEnabled ? (
+              <div>
+                <span className={labelCls}>كود التفعيل يوصلك فين؟</span>
+                <div role="group" aria-label="قناة إرسال كود التفعيل" className={segmentCls}>
+                  <button
+                    type="button"
+                    disabled={identifier === "phone"}
+                    aria-pressed={effectiveChannel === "email"}
+                    onClick={() => setChannel("email")}
+                    className={`min-h-[42px] rounded-[10px] px-3 py-2 text-xs font-extrabold transition-[background-color,color,box-shadow] duration-200 disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm ${
+                      effectiveChannel === "email" ? segmentActiveCls : segmentIdleCls
+                    }`}
+                  >
+                    <span aria-hidden="true">📧 </span>على الإيميل
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={effectiveChannel === "whatsapp"}
+                    onClick={() => setChannel("whatsapp")}
+                    className={`min-h-[42px] rounded-[10px] px-3 py-2 text-xs font-extrabold transition-[background-color,color,box-shadow] duration-200 sm:text-sm ${
+                      effectiveChannel === "whatsapp" ? segmentActiveCls : segmentIdleCls
+                    }`}
+                  >
+                    <span aria-hidden="true">💬 </span>على واتساب
+                  </button>
+                </div>
+                <p className={hintCls}>
+                  {identifier === "phone"
+                    ? "لو سجّلت برقم الموبايل، كود التفعيل هيوصلك رسالة واتساب من أُفُق."
+                    : effectiveChannel === "whatsapp"
+                      ? "هيبعتلك رسالة واتساب فيها كود من 6 أرقام — اتأكد إن رقم الموبايل مكتوب صح وفيه واتساب."
+                      : "هيبعتلك كود من 6 أرقام على بريدك الإلكتروني (شوف مجلد Spam لو مش لاقيه)."}
+                </p>
+              </div>
+            ) : (
+              <p className="rounded-uf-lg border border-uf-border bg-uf-surface-muted px-4 py-3 text-xs font-semibold leading-[1.8] text-uf-ink-2">
+                📧 كود التفعيل هيوصلك على بريدك الإلكتروني (شوف مجلد Spam لو مش لاقيه).
+              </p>
+            )}
+
+            {role === "student" && (
+              <div>
+                <label htmlFor="reg-guardian-phone" className={labelCls}>
+                  رقم موبايل ولي الأمر *
+                </label>
+                <input
+                  id="reg-guardian-phone"
+                  type="tel"
+                  value={guardianPhone}
+                  onChange={(e) => setGuardianPhone(e.target.value)}
+                  placeholder="01xxxxxxxxx"
+                  dir="ltr"
+                  required
+                  className={inputCls}
+                />
+                <p className={hintCls}>بنستخدمه للمتابعة والتواصل مع ولي الأمر بخصوص دراسة الطالب.</p>
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="reg-password" className={labelCls}>
+                كلمة المرور *
+              </label>
+              <input
+                id="reg-password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="اكتب كلمة المرور"
+                dir="ltr"
+                autoComplete="new-password"
                 required
                 className={inputCls}
               />
-              <p className="mt-1.5 text-xs font-semibold leading-5 text-slate-600">
-                بنستخدمه للمتابعة والتواصل مع ولي الأمر بخصوص دراسة الطالب.
-              </p>
             </div>
-          )}
 
-          <div>
-            <label htmlFor="reg-password" className="mb-1.5 block text-sm font-bold text-slate-700">
-              كلمة المرور *
-            </label>
-            <input
-              id="reg-password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="اكتب كلمة المرور"
-              dir="ltr"
-              autoComplete="new-password"
-              required
-              className={inputCls}
-            />
-          </div>
+            {error && (
+              <p
+                role="alert"
+                aria-live="polite"
+                className="rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-3 text-sm font-semibold leading-relaxed text-uf-danger"
+              >
+                {error}
+              </p>
+            )}
+            {success && (
+              <p
+                role="status"
+                aria-live="polite"
+                className="rounded-uf-lg border border-uf-success/25 bg-uf-success-soft px-4 py-3 text-sm font-semibold leading-[1.8] text-uf-success"
+              >
+                {success}
+              </p>
+            )}
+            {verifyHref && (
+              <Link
+                href={verifyHref}
+                className={`${buttonClasses({ variant: "teal", size: "lg", fullWidth: true })} min-h-[48px]`}
+              >
+                {verifyLabel || "اكتب كود التفعيل ←"}
+              </Link>
+            )}
 
-          {error && (
-            <p role="alert" aria-live="polite" className="rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700">
-              {error}
-            </p>
-          )}
-          {success && (
-            <p role="status" aria-live="polite" className="rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-semibold leading-7 text-emerald-800">
-              {success}
-            </p>
-          )}
-          {verifyHref && (
-            <Link
-              href={verifyHref}
-              className="block w-full rounded-xl bg-emerald-700 px-6 py-3.5 text-center text-sm font-extrabold text-white shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-800"
-            >
-              {verifyLabel || "اكتب كود التفعيل ←"}
+            <Button type="submit" size="lg" fullWidth loading={pending} disabled={pending} className="min-h-[48px]">
+              {pending ? "جاري إنشاء الحساب..." : role === "teacher" ? "إنشاء حساب مدرس" : "إنشاء حساب طالب"}
+            </Button>
+          </form>
+
+          <p className="mt-6 border-t border-uf-border pt-5 text-center text-sm font-medium text-uf-ink-2">
+            عندك حساب بالفعل؟{" "}
+            <Link href={loginHref} className="font-bold text-uf-brand-ink hover:underline">
+              سجّل دخولك
             </Link>
-          )}
-
-          <button
-            type="submit"
-            disabled={pending}
-            className="btn-primary min-h-[48px] w-full rounded-xl px-6 py-3.5 text-sm font-extrabold shadow-lg shadow-[#246bfd]/25 disabled:opacity-60"
-          >
-            {pending ? "جاري إنشاء الحساب..." : role === "teacher" ? "إنشاء حساب مدرس" : "إنشاء حساب طالب"}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-600">
-          عندك حساب بالفعل؟{" "}
-          <Link href={loginHref} className="font-bold text-brand hover:underline">
-            سجّل دخولك
-          </Link>
-        </p>
+          </p>
+        </div>
       </div>
     </div>
   );

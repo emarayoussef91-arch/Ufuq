@@ -30,22 +30,22 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-black text-slate-900">مراجعة الكورسات</h2>
-        <p className="mt-1 text-sm text-slate-600">
+        <h2 className="text-xl font-black text-uf-ink">مراجعة الكورسات</h2>
+        <p className="mt-1 text-sm text-uf-ink-2">
           راجع المحتوى والأسعار قبل النشر. الكورسات التي لا تحتوي على دروس أو بها ملاحظات جودة يتم تمييزها تلقائيًا للمراجعة اليدوية.
           {pendingCount > 0 && (
-            <span className="mr-2 rounded-lg bg-violet-100 px-2 py-0.5 text-xs font-extrabold text-violet-800">
+            <span className="mr-2 rounded-lg bg-uf-brand-soft px-2 py-0.5 text-xs font-extrabold text-uf-brand-ink">
               {pendingCount} مستني مراجعة
             </span>
           )}
         </p>
       </div>
 
-      {msg && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{msg}</p>}
-      {err && <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">{err}</p>}
+      {msg && <p role="status" className="rounded-xl bg-uf-teal-soft px-4 py-3 text-sm font-semibold text-uf-teal-ink">{msg}</p>}
+      {err && <p role="alert" className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">{err}</p>}
 
       {sorted.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+        <div className="rounded-uf-xl border border-dashed border-uf-border bg-uf-surface p-10 text-center text-sm text-uf-ink-2">
           لسه مفيش كورسات على المنصة.
         </div>
       ) : (
@@ -61,24 +61,24 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
             if (looksLikeEmailHandle(c.teacher_name)) flags.push("اسم المدرس يحتاج مراجعة");
 
             return (
-              <li key={c.id} className="rounded-2xl border border-slate-200 bg-white p-5">
+              <li key={c.id} className="rounded-uf-xl border border-uf-border bg-uf-surface p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       {c.status === "published" ? (
-                        <Link href={`/courses/${c.slug}`} className="font-extrabold text-slate-900 hover:text-brand">
+                        <Link href={`/courses/${c.slug}`} className="font-extrabold text-uf-ink hover:text-uf-brand-ink">
                           {c.title}
                         </Link>
                       ) : (
-                        <span className="font-extrabold text-slate-900">{c.title}</span>
+                        <span className="font-extrabold text-uf-ink">{c.title}</span>
                       )}
                       <span className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${st.cls}`}>{st.label}</span>
                     </div>
-                    <div className="mt-1 text-xs font-semibold text-slate-600">
-                      المدرس: <span className="font-bold text-slate-800"><bdi>{c.teacher_name ?? "—"}</bdi></span> • السعر: <b className="text-slate-900">{formatPrice(Number(c.price))}</b> • {formatLessonsCount(c.lessons_count)}
+                    <div className="mt-1 text-xs font-semibold text-uf-ink-2">
+                      المدرس: <span className="font-bold text-uf-ink"><bdi>{c.teacher_name ?? "—"}</bdi></span> • السعر: <b className="text-uf-ink">{formatPrice(Number(c.price))}</b> • {formatLessonsCount(c.lessons_count)}
                       {c.published_at ? ` • نُشر: ${formatDate(c.published_at)}` : ` • أُنشئ: ${formatDate(c.created_at)}`}
                     </div>
-                    {c.description && <p className="mt-2 line-clamp-2 max-w-2xl text-xs leading-6 text-slate-600">{c.description}</p>}
+                    {c.description && <p className="mt-2 line-clamp-2 max-w-2xl text-xs leading-6 text-uf-ink-2">{c.description}</p>}
                     {flags.length > 0 && (
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
                         {flags.map((flag) => (
@@ -86,8 +86,8 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
                             key={flag}
                             className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
                               flag.includes("فارغ")
-                                ? "bg-rose-50 text-rose-800 ring-1 ring-rose-200"
-                                : "bg-amber-50 text-amber-900 ring-1 ring-amber-200"
+                                ? "bg-uf-danger-soft text-uf-danger ring-1 ring-uf-danger/30"
+                                : "bg-uf-warning-soft text-uf-warning ring-1 ring-uf-warning/30"
                             }`}
                           >
                             ⚠️ {flag}
@@ -96,13 +96,13 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
                       </div>
                     )}
                     {c.status === "rejected" && c.rejection_reason && (
-                      <p className="mt-2 text-xs font-semibold text-rose-700">سبب الرفض: {c.rejection_reason}</p>
+                      <p className="mt-2 text-xs font-semibold text-uf-danger">سبب الرفض: {c.rejection_reason}</p>
                     )}
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <Link
                       href={`/admin/reports/course/${c.id}`}
-                      className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-extrabold text-brand hover:bg-indigo-100"
+                      className="rounded-xl border border-uf-brand/25 bg-uf-brand-soft px-4 py-2 text-xs font-extrabold text-uf-brand-ink hover:bg-uf-brand-soft"
                     >
                       📊 تقرير الكورس
                     </Link>
@@ -110,7 +110,7 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
                     <input type="hidden" name="courseId" value={c.id} />
                     <ConfirmButton
                       message={`⚠️ متأكد إنك عايز تحذف الكورس "${c.title}" نهائيًا؟\n\nهيتم حذف الكورس بكل محتواه (الأقسام والدروس والامتحانات والواجبات والشهادات وتسجيلات الطلبة)، وكمان كل طلبات الشراء المرتبطة بيه — يعني سجل الطلبات والأرباح المرتبطة بالكورس ده هيضيع ومش هيرجع. التحويلات اللي اتعملت قبل كده هتفضل محفوظة.\n\nمش هينفع التراجع.`}
-                      className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                      className="rounded-xl border border-uf-danger/25 px-4 py-2 text-xs font-bold text-uf-danger hover:bg-uf-danger-soft disabled:opacity-60"
                       pendingText="جاري حذف الكورس..."
                     >
                       🗑️ حذف الكورس
@@ -120,13 +120,13 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
                 </div>
 
                 {c.status === "pending_review" && (
-                  <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4">
+                  <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-uf-border pt-4">
                     <form action={publishCourseAction}>
                       <input type="hidden" name="courseId" value={c.id} />
                       <button
                         type="submit"
                         disabled={c.lessons_count === 0}
-                        className="rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-xl bg-uf-teal px-5 py-2.5 text-xs font-extrabold text-white hover:bg-uf-teal disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         ✅ نشر الكورس
                       </button>
@@ -134,17 +134,17 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
                     <form action={rejectCourseAction} className="flex flex-1 flex-wrap items-end gap-2">
                       <input type="hidden" name="courseId" value={c.id} />
                       <div className="min-w-[200px] flex-1">
-                        <label htmlFor={`reject-${c.id}`} className="mb-1 block text-xs font-bold text-slate-600">
+                        <label htmlFor={`reject-${c.id}`} className="mb-1 block text-xs font-bold text-uf-ink-2">
                           سبب الرفض (لو هترفض)
                         </label>
                         <input
                           id={`reject-${c.id}`}
                           name="reason"
                           placeholder="مثال: محتوى ناقص / صورة الغلاف غير مناسبة"
-                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-brand focus:bg-white"
+                          className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2 text-xs outline-none focus:border-uf-brand focus:bg-uf-surface"
                         />
                       </div>
-                      <button type="submit" className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50">
+                      <button type="submit" className="rounded-xl border border-uf-danger/25 px-4 py-2 text-xs font-bold text-uf-danger hover:bg-uf-danger-soft">
                         رفض
                       </button>
                     </form>

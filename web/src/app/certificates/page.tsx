@@ -27,29 +27,40 @@ export default async function CertificatesPage() {
   const inProgress = rows.filter((r) => !r.certificate && !r.eligibility?.eligible);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-bold text-brand">أُفُق • مركز الإنجازات</p>
-          <h1 className="mt-1 text-2xl font-black text-slate-900">🎓 شهاداتي</h1>
-          <p className="mt-1.5 max-w-2xl text-sm font-semibold leading-7 text-slate-500">
-            شهادات إتمام معتمدة باسمك واسم الكورس والمدرس، برقم تسلسلي فريد و QR للتحقق. أول ما تستوفي شروط الكورس تطلع
-            الشهادة تلقائيًا وتقدر تحمّلها PDF أو تطبعها أو تشارك رابط التحقق.
-          </p>
+    <div className="bg-uf-canvas">
+      <section className="uf-band uf-grid-overlay relative overflow-hidden">
+        <div className="relative mx-auto max-w-5xl px-4 pb-8 pt-8 sm:px-6 sm:pb-10 sm:pt-10">
+          <nav aria-label="مسار التصفح" className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+            <Link href="/" className="rounded transition-colors hover:text-white">الرئيسية</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/dashboard" className="rounded transition-colors hover:text-white">لوحة التحكم</Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-white">شهاداتي</span>
+          </nav>
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-[clamp(1.7rem,3.6vw,2.4rem)] font-extrabold leading-[1.3] tracking-[-.01em] text-white">🎓 شهاداتي</h1>
+              <p className="mt-2 max-w-2xl text-sm font-medium leading-[1.85] text-[#b6c5db]">
+                شهادات إتمام معتمدة باسمك واسم الكورس والمدرس، برقم تسلسلي فريد و QR للتحقق. أول ما تستوفي شروط الكورس تطلع
+                الشهادة تلقائيًا وتقدر تحمّلها PDF أو تطبعها أو تشارك رابط التحقق.
+              </p>
+            </div>
+            <Link
+              href="/dashboard"
+              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-white/20 bg-white/[0.07] px-4 text-xs font-extrabold text-[#dbe6fa] backdrop-blur transition-colors hover:border-white/40 hover:bg-white/[0.14] hover:text-white"
+            >
+              ← لوحة الطالب
+            </Link>
+          </div>
         </div>
-        <Link
-          href="/dashboard"
-          className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-600 hover:border-brand hover:text-brand"
-        >
-          ← لوحة الطالب
-        </Link>
-      </div>
+      </section>
 
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
       {!realMode && (
-        <div className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-6 text-center">
+        <div className="rounded-uf-xl border border-uf-brand/25 bg-uf-brand-soft/60 p-6 text-center">
           <div className="text-4xl">🎓</div>
-          <h2 className="mt-2 text-lg font-black text-slate-900">الشهادات جاهزة بعد ربط قاعدة البيانات</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm font-semibold leading-7 text-slate-600">
+          <h2 className="mt-2 text-lg font-black text-uf-ink">الشهادات جاهزة بعد ربط قاعدة البيانات</h2>
+          <p className="mx-auto mt-2 max-w-xl text-sm font-semibold leading-7 text-uf-ink-2">
             {session.isDemo
               ? "أنت في الوضع التجريبي — سجّل الدخول بحساب حقيقي بعد ربط Supabase عشان تشوف شهاداتك وتستلمها."
               : "اربط مشروع Supabase وشغّل ملف patch_full_platform.sql لتفعيل إصدار الشهادات والتحقق منها."}
@@ -60,35 +71,35 @@ export default async function CertificatesPage() {
       {realMode && (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
-              <div className="text-xs font-bold text-emerald-700">شهادات سارية</div>
-              <div className="mt-1 text-2xl font-black text-emerald-700">{issued.length}</div>
+            <div className="rounded-uf-xl border border-uf-teal/30 bg-uf-teal-soft/60 p-4">
+              <div className="text-xs font-bold text-uf-teal-ink">شهادات سارية</div>
+              <div className="mt-1 text-2xl font-black text-uf-teal-ink">{issued.length}</div>
             </div>
-            <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
-              <div className="text-xs font-bold text-brand">جاهزة للاستلام</div>
-              <div className="mt-1 text-2xl font-black text-brand">{claimable.length}</div>
+            <div className="rounded-uf-xl border border-uf-brand/25 bg-uf-brand-soft/60 p-4">
+              <div className="text-xs font-bold text-uf-brand-ink">جاهزة للاستلام</div>
+              <div className="mt-1 text-2xl font-black text-uf-brand-ink">{claimable.length}</div>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <div className="text-xs font-bold text-slate-500">قيد الاستكمال</div>
-              <div className="mt-1 text-2xl font-black text-slate-700">{inProgress.length}</div>
+            <div className="rounded-uf-xl border border-uf-border bg-uf-surface p-4">
+              <div className="text-xs font-bold text-uf-ink-3">قيد الاستكمال</div>
+              <div className="mt-1 text-2xl font-black text-uf-ink-2">{inProgress.length}</div>
             </div>
           </div>
 
           {/* جاهزة للاستلام */}
           {claimable.length > 0 && (
             <section className="space-y-3">
-              <h2 className="text-base font-black text-slate-900">✨ شهادات جاهزة تستلمها دلوقتي</h2>
+              <h2 className="text-base font-black text-uf-ink">✨ شهادات جاهزة تستلمها دلوقتي</h2>
               {claimable.map((r) => (
                 <div
                   key={r.course_id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-indigo-200 bg-gradient-to-l from-indigo-50/70 to-white p-5"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-uf-xl border border-uf-brand/25 bg-gradient-to-l from-uf-brand-soft/70 to-uf-surface p-5"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm font-black text-slate-900">{r.course_title}</div>
-                    <div className="mt-1 text-xs font-semibold text-slate-500">
+                    <div className="text-sm font-black text-uf-ink">{r.course_title}</div>
+                    <div className="mt-1 text-xs font-semibold text-uf-ink-3">
                       المدرس: {r.teacher_name ?? "مدرس معتمد"}
                     </div>
-                    <div className="mt-1 text-xs font-bold text-emerald-700">
+                    <div className="mt-1 text-xs font-bold text-uf-teal-ink">
                       ✅ استوفيت كل شروط الشهادة {eligibilityProgressText(r.eligibility) ? `— ${eligibilityProgressText(r.eligibility)}` : ""}
                     </div>
                   </div>
@@ -100,9 +111,9 @@ export default async function CertificatesPage() {
 
           {/* الشهادات الصادرة */}
           <section className="space-y-3">
-            <h2 className="text-base font-black text-slate-900">📜 شهاداتي الصادرة</h2>
+            <h2 className="text-base font-black text-uf-ink">📜 شهاداتي الصادرة</h2>
             {issued.length === 0 && revoked.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+              <div className="rounded-uf-xl border border-dashed border-uf-border bg-uf-surface p-8 text-center text-sm text-uf-ink-3">
                 لسه مفيش شهادات صادرة — كمّل دروس الكورس وهتلاقي شهادتك هنا أول ما تستوفي الشروط.
               </div>
             ) : (
@@ -114,37 +125,37 @@ export default async function CertificatesPage() {
                   return (
                     <div
                       key={cert.id}
-                      className={`rounded-2xl border p-5 ${
-                        st === "valid" ? "border-emerald-200 bg-white" : "border-rose-200 bg-rose-50/40"
+                      className={`rounded-uf-xl border p-5 ${
+                        st === "valid" ? "border-uf-teal/30 bg-uf-surface" : "border-uf-danger/25 bg-uf-danger-soft/40"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="text-sm font-black text-slate-900">{r.course_title}</div>
-                          <div className="mt-0.5 text-xs font-semibold text-slate-500">
+                          <div className="text-sm font-black text-uf-ink">{r.course_title}</div>
+                          <div className="mt-0.5 text-xs font-semibold text-uf-ink-3">
                             المدرس: {r.teacher_name ?? "مدرس معتمد"}
                           </div>
                         </div>
                         <span
                           className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-extrabold ${
-                            st === "valid" ? "bg-emerald-50 text-emerald-700" : "bg-rose-100 text-rose-700"
+                            st === "valid" ? "bg-uf-teal-soft text-uf-teal-ink" : "bg-uf-danger-soft text-uf-danger"
                           }`}
                         >
                           {certificateStatusLabel(cert)}
                         </span>
                       </div>
-                      <div className="mt-3 rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-600">
+                      <div className="mt-3 rounded-xl border border-uf-border bg-uf-surface-muted px-3.5 py-2.5 text-xs font-semibold text-uf-ink-2">
                         <div className="flex flex-wrap justify-between gap-2">
                           <span>
                             رقم الشهادة:{" "}
-                            <b className="font-mono text-slate-800" dir="ltr">
+                            <b className="font-mono text-uf-ink" dir="ltr">
                               {cert.certificate_number}
                             </b>
                           </span>
                           <span>تاريخ الإصدار: {formatCertificateDate(cert.issued_at)}</span>
                         </div>
                         {cert.revoked_at && (
-                          <div className="mt-1.5 font-bold text-rose-600">
+                          <div className="mt-1.5 font-bold text-uf-danger">
                             ملغاة بتاريخ {formatCertificateDate(cert.revoked_at)}
                             {cert.revoke_reason ? ` — السبب: ${cert.revoke_reason}` : ""}
                           </div>
@@ -159,7 +170,7 @@ export default async function CertificatesPage() {
                         </Link>
                         <Link
                           href={`/verify/${encodeURIComponent(cert.verification_code)}`}
-                          className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-600 hover:border-brand hover:text-brand"
+                          className="rounded-xl border border-uf-border bg-uf-surface px-4 py-2 text-xs font-extrabold text-uf-ink-2 hover:border-uf-brand hover:text-uf-brand-ink"
                         >
                           🔗 رابط التحقق
                         </Link>
@@ -174,9 +185,9 @@ export default async function CertificatesPage() {
           {/* قيد الاستكمال */}
           {inProgress.length > 0 && (
             <section className="space-y-3">
-              <h2 className="text-base font-black text-slate-900">📈 كورسات قيد الاستكمال</h2>
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                <ul className="divide-y divide-slate-100">
+              <h2 className="text-base font-black text-uf-ink">📈 كورسات قيد الاستكمال</h2>
+              <div className="overflow-hidden rounded-uf-xl border border-uf-border bg-uf-surface">
+                <ul className="divide-y divide-uf-border">
                   {inProgress.map((r) => {
                     const pct =
                       typeof r.eligibility?.percent === "number"
@@ -185,20 +196,20 @@ export default async function CertificatesPage() {
                     return (
                       <li key={r.course_id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                         <div className="min-w-0 flex-1">
-                          <div className="text-sm font-extrabold text-slate-900">{r.course_title}</div>
-                          <div className="mt-1 text-xs font-semibold text-slate-500">
+                          <div className="text-sm font-extrabold text-uf-ink">{r.course_title}</div>
+                          <div className="mt-1 text-xs font-semibold text-uf-ink-3">
                             {eligibilityReasonLabel(r.eligibility?.reason)}
                             {eligibilityProgressText(r.eligibility) ? ` • ${eligibilityProgressText(r.eligibility)}` : ""}
                           </div>
-                          <div className="mt-2 h-2 w-full max-w-sm overflow-hidden rounded-full bg-slate-100">
-                            <div className="h-full rounded-full bg-gradient-to-l from-[#21b8a6] to-brand" style={{ width: `${pct}%` }} />
+                          <div className="mt-2 h-2 w-full max-w-sm overflow-hidden rounded-full bg-uf-surface-muted">
+                            <div className="h-full rounded-full bg-gradient-to-l from-[#21b8a6] to-uf-teal" style={{ width: `${pct}%` }} />
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-black text-brand">{pct}%</span>
+                          <span className="text-sm font-black text-uf-brand-ink">{pct}%</span>
                           <Link
                             href={`/learn/${r.course_id}`}
-                            className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-extrabold text-slate-600 hover:border-brand hover:text-brand"
+                            className="rounded-xl border border-uf-border px-3.5 py-2 text-xs font-extrabold text-uf-ink-2 hover:border-uf-brand hover:text-uf-brand-ink"
                           >
                             كمّل الكورس →
                           </Link>
@@ -212,10 +223,10 @@ export default async function CertificatesPage() {
           )}
 
           {rows.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <div className="rounded-uf-xl border border-dashed border-uf-border bg-uf-surface p-10 text-center">
               <div className="text-4xl">🎓</div>
-              <h2 className="mt-2 text-lg font-black text-slate-900">لسه مشترك في أي كورس</h2>
-              <p className="mt-1 text-sm text-slate-500">اشترك في كورس وكمّل دروسه عشان تحصل على شهادة الإتمام.</p>
+              <h2 className="mt-2 text-lg font-black text-uf-ink">لسه مشترك في أي كورس</h2>
+              <p className="mt-1 text-sm text-uf-ink-3">اشترك في كورس وكمّل دروسه عشان تحصل على شهادة الإتمام.</p>
               <Link
                 href="/courses"
                 className="btn-primary mt-4 inline-block rounded-xl px-5 py-2.5 text-xs font-extrabold"
@@ -226,6 +237,7 @@ export default async function CertificatesPage() {
           )}
         </>
       )}
+      </div>
     </div>
   );
 }

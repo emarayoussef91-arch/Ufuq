@@ -50,30 +50,30 @@ export default function TeacherProfileForm(props: Props) {
 
   return (
     <form onSubmit={submit} className="space-y-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-black text-slate-900">نبذة عنك</h2>
+      <div className="rounded-uf-xl border border-uf-border bg-uf-surface p-6">
+        <h2 className="text-lg font-black text-uf-ink">نبذة عنك</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-sm font-bold text-slate-700">المادة اللي بتدرّسها</label>
-            <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="مثال: الرياضيات" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-brand focus:bg-white" />
+            <label className="mb-1.5 block text-sm font-bold text-uf-ink-2">المادة اللي بتدرّسها</label>
+            <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="مثال: الرياضيات" className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-4 py-3 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface" />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-bold text-slate-700">سنين الخبرة</label>
-            <input value={experienceYears} onChange={(e) => setExperienceYears(e.target.value)} type="number" min={0} dir="ltr" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-brand focus:bg-white" />
+            <label className="mb-1.5 block text-sm font-bold text-uf-ink-2">سنين الخبرة</label>
+            <input value={experienceYears} onChange={(e) => setExperienceYears(e.target.value)} type="number" min={0} dir="ltr" className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-4 py-3 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface" />
           </div>
           <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-sm font-bold text-slate-700">نبذة قصيرة تظهر للطلبة</label>
-            <textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={4} placeholder="اتكلم عن خبرتك وأسلوبك في الشرح" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-7 outline-none focus:border-brand focus:bg-white" />
+            <label className="mb-1.5 block text-sm font-bold text-uf-ink-2">نبذة قصيرة تظهر للطلبة</label>
+            <textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={4} placeholder="اتكلم عن خبرتك وأسلوبك في الشرح" className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-4 py-3 text-sm leading-7 outline-none focus:border-uf-brand focus:bg-uf-surface" />
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-black text-slate-900">بيانات استلام الأرباح</h2>
+      <div className="rounded-uf-xl border border-uf-border bg-uf-surface p-6">
+        <h2 className="text-lg font-black text-uf-ink">بيانات استلام الأرباح</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-sm font-bold text-slate-700">طريقة الاستلام</label>
-            <select value={payoutMethod} onChange={(e) => setPayoutMethod(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-brand focus:bg-white">
+            <label className="mb-1.5 block text-sm font-bold text-uf-ink-2">طريقة الاستلام</label>
+            <select value={payoutMethod} onChange={(e) => setPayoutMethod(e.target.value)} className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-4 py-3 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface">
               {payoutMethods.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.label}
@@ -82,16 +82,16 @@ export default function TeacherProfileForm(props: Props) {
             </select>
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-bold text-slate-700">رقم المحفظة / عنوان إنستاباي / رقم الحساب</label>
-            <input value={payoutDetails} onChange={(e) => setPayoutDetails(e.target.value)} dir="ltr" placeholder="01xxxxxxxxx" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-brand focus:bg-white" />
+            <label className="mb-1.5 block text-sm font-bold text-uf-ink-2">رقم المحفظة / عنوان إنستاباي / رقم الحساب</label>
+            <input value={payoutDetails} onChange={(e) => setPayoutDetails(e.target.value)} dir="ltr" placeholder="01xxxxxxxxx" className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-4 py-3 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface" />
           </div>
         </div>
       </div>
 
-      {error && <p className="rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-600">{error}</p>}
-      {saved && <p className="rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700">تم حفظ البيانات ✅</p>}
+      {error && <p className="rounded-xl bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger">{error}</p>}
+      {saved && <p className="rounded-xl bg-uf-teal-soft px-4 py-2.5 text-sm font-semibold text-uf-teal-ink">تم حفظ البيانات ✅</p>}
 
-      <button type="submit" disabled={pending} className="rounded-xl bg-brand px-6 py-3 text-sm font-extrabold text-white hover:bg-brand-dark disabled:opacity-60">
+      <button type="submit" disabled={pending} className="rounded-xl bg-uf-brand px-6 py-3 text-sm font-extrabold text-white hover:bg-uf-brand-hover disabled:opacity-60">
         {pending ? "جاري الحفظ..." : "حفظ البيانات"}
       </button>
     </form>

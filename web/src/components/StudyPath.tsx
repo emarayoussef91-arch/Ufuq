@@ -35,18 +35,18 @@ export default function StudyPath({ lessons, completedMap, activeLessonId, onSel
     <section
       aria-label="طريق المذاكرة"
       dir="rtl"
-      className="rounded-2xl border border-slate-200 bg-white p-4"
+      className="rounded-uf-xl border border-uf-border bg-uf-surface p-4"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-black text-slate-900">طريق المذاكرة</h2>
-          <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-extrabold text-brand">
+          <h2 className="text-sm font-black text-uf-ink">طريق المذاكرة</h2>
+          <span className="rounded-full bg-uf-brand-soft px-2.5 py-0.5 text-[11px] font-extrabold text-uf-brand-ink">
             {completedCount} / {lessons.length} • {percent}%
           </span>
         </div>
-        <div className="h-2 w-28 overflow-hidden rounded-full bg-slate-100 sm:w-40" aria-hidden="true">
+        <div className="h-2 w-28 overflow-hidden rounded-full bg-uf-surface-muted sm:w-40" aria-hidden="true">
           <div
-            className="h-full rounded-full bg-gradient-to-l from-[#21b8a6] to-brand transition-all duration-300"
+            className="h-full rounded-full bg-gradient-to-l from-[#21b8a6] to-uf-teal transition-all duration-300"
             style={{ width: `${percent}%` }}
           />
         </div>
@@ -67,8 +67,8 @@ export default function StudyPath({ lessons, completedMap, activeLessonId, onSel
                     prevDone && isDone
                       ? "bg-[#21b8a6] shadow-[0_0_8px_rgba(33,184,166,0.55)]"
                       : prevDone
-                        ? "bg-gradient-to-l from-[#21b8a6] to-slate-200"
-                        : "bg-slate-200"
+                        ? "bg-gradient-to-l from-uf-teal to-uf-border"
+                        : "bg-uf-surface-muted"
                   }`}
                 />
               )}
@@ -90,8 +90,8 @@ export default function StudyPath({ lessons, completedMap, activeLessonId, onSel
                     isDone
                       ? "bg-[#21b8a6] text-[#07201d] shadow-[0_0_12px_rgba(33,184,166,0.6)] ring-4 ring-[#21b8a6]/20"
                       : isActive
-                        ? "bg-brand text-white ring-4 ring-brand/20"
-                        : "border-2 border-slate-300 bg-slate-50 text-slate-500 group-hover:border-brand group-hover:text-brand"
+                        ? "bg-uf-brand text-white ring-4 ring-brand/20"
+                        : "border-2 border-uf-border bg-uf-surface-muted text-uf-ink-3 group-hover:border-uf-brand group-hover:text-uf-brand-ink"
                   }`}
                 >
                   {isDone ? "✓" : idx + 1}
@@ -99,10 +99,10 @@ export default function StudyPath({ lessons, completedMap, activeLessonId, onSel
                 <span
                   className={`line-clamp-2 w-full px-0.5 text-[11px] leading-4 ${
                     isActive
-                      ? "font-extrabold text-brand"
+                      ? "font-extrabold text-uf-brand-ink"
                       : isDone
                         ? "font-bold text-[#149384] dark:text-[#3dd5c3]"
-                        : "font-semibold text-slate-600"
+                        : "font-semibold text-uf-ink-2"
                   }`}
                 >
                   {lesson.title}

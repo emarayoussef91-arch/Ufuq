@@ -65,61 +65,126 @@ export default async function TeacherPage({ params }: { params: Params }) {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
+    <div className="bg-uf-canvas">
       <JsonLd data={breadcrumbLd} />
 
-      <div className="rounded-3xl bg-slate-900 p-6 text-white sm:p-8">
-        <div className="flex flex-wrap items-center gap-5">
-          <TeacherAvatar
-            src={teacherPhoto}
-            name={teacherName}
-            sizeClass="h-20 w-20"
-            textClass="text-3xl"
-            roundedClass="rounded-2xl"
-          />
-          <div className="min-w-0 flex-1">
-            <h1 className="break-words text-2xl font-black md:text-3xl"><bdi>{teacherName}</bdi></h1>
-            <p className="mt-1 text-sm font-bold text-indigo-200">{teacher.subject ?? "مدرس معتمد"}</p>
-            {teacher.bio?.trim() && (
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-200">{teacher.bio.trim()}</p>
-            )}
-          </div>
-        </div>
-        <div className="mt-6 grid grid-cols-2 gap-4 border-t border-white/15 pt-6 text-center">
-          <div>
-            <div className="text-xl font-black">
-              {teacher.experience_years ? formatYearsCount(teacher.experience_years) : "غير محددة"}
+      {/* Navy profile band */}
+      <section className="uf-band uf-grid-overlay relative overflow-hidden">
+        <div className="relative mx-auto max-w-6xl px-4 pb-9 pt-9 sm:px-6 sm:pb-11 sm:pt-11">
+          <nav aria-label="مسار التصفح" className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+            <Link href="/" className="rounded transition-colors hover:text-white">
+              الرئيسية
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/teachers" className="rounded transition-colors hover:text-white">
+              المدرسون
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="truncate text-white"><bdi>{teacherName}</bdi></span>
+          </nav>
+
+          <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex flex-wrap items-center gap-5">
+              <span className="rounded-[26px] bg-[linear-gradient(135deg,#8ab4ff,#5be0cf)] p-[2.5px] shadow-[0_18px_36px_-16px_rgba(36,107,253,.9)]">
+                <TeacherAvatar
+                  src={teacherPhoto}
+                  name={teacherName}
+                  sizeClass="h-20 w-20"
+                  textClass="text-3xl"
+                  roundedClass="rounded-[22px]"
+                />
+              </span>
+              <div className="min-w-0 flex-1">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11.5px] font-bold text-[#8df2e3]">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-uf-teal" />
+                  {teacher.subject ?? "مدرس معتمد"}
+                </span>
+                <h1 className="mt-3 break-words text-[clamp(1.6rem,3.4vw,2.3rem)] font-extrabold leading-[1.35] text-white">
+                  <bdi>{teacherName}</bdi>
+                </h1>
+                {teacher.bio?.trim() && (
+                  <p className="mt-2.5 max-w-2xl text-sm font-medium leading-[1.9] text-[#b6c5db]">
+                    {teacher.bio.trim()}
+                  </p>
+                )}
+              </div>
             </div>
-            <div className="mt-0.5 text-xs text-slate-200">الخبرة</div>
+
+            <div className="grid shrink-0 grid-cols-2 gap-3">
+              <div className="min-w-[128px] rounded-uf-xl border border-white/12 bg-white/[0.06] px-4 py-3 text-center backdrop-blur">
+                <div className="text-lg font-extrabold leading-tight text-white">
+                  {teacher.experience_years ? formatYearsCount(teacher.experience_years) : "غير محددة"}
+                </div>
+                <div className="mt-0.5 text-[11.5px] font-semibold text-[#a9b8d0]">الخبرة</div>
+              </div>
+              <div className="min-w-[128px] rounded-uf-xl border border-white/12 bg-white/[0.06] px-4 py-3 text-center backdrop-blur">
+                <div className="text-lg font-extrabold leading-tight text-white">
+                  {formatNumber(teacher.courses_count)}
+                </div>
+                <div className="mt-0.5 text-[11.5px] font-semibold text-[#a9b8d0]">كورس منشور</div>
+              </div>
+            </div>
           </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl px-4 py-9 sm:px-6 sm:py-11">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <div className="text-xl font-black">{formatNumber(teacher.courses_count)}</div>
-            <div className="mt-0.5 text-xs text-slate-200">كورس منشور</div>
+            <span className="inline-flex items-center gap-2 text-xs font-extrabold text-uf-brand-ink">
+              <span aria-hidden="true" className="h-1.5 w-6 rounded-full bg-uf-brand" />
+              كورسات المدرس
+            </span>
+            <h2 className="mt-2 text-[clamp(1.4rem,2.6vw,1.85rem)] font-extrabold leading-[1.4] text-uf-ink">
+              كورسات <bdi>{teacherName}</bdi>
+            </h2>
+            <p className="mt-1 text-sm font-medium text-uf-ink-2">{formatCoursesCount(courses.length)}</p>
           </div>
+          <Link
+            href="/teachers"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-uf-border-strong bg-uf-surface px-4 text-xs font-bold text-uf-ink-2 shadow-uf-xs transition-colors hover:border-uf-brand hover:text-uf-brand-ink"
+          >
+            كل المدرسين
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </Link>
         </div>
-      </div>
 
-      <div className="mb-6 mt-10 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-black text-slate-900">كورسات <bdi>{teacherName}</bdi></h2>
-          <p className="mt-1 text-sm text-slate-600">{formatCoursesCount(courses.length)}</p>
-        </div>
-        <Link href="/teachers" className="text-sm font-bold text-brand hover:underline">
-          كل المدرسين ←
-        </Link>
+        {courses.length === 0 ? (
+          <div className="rounded-uf-xl border border-dashed border-uf-border-strong bg-uf-surface p-10 text-center shadow-uf-xs">
+            <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z" />
+                <path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20" />
+              </svg>
+            </div>
+            <h3 className="mt-4 text-lg font-extrabold text-uf-ink">المدرس لسه منشرش كورسات</h3>
+            <p className="mt-1 text-sm font-medium text-uf-ink-2">أول ما ينشر كورس هيظهر هنا تلقائيًا.</p>
+            <Link
+              href="/courses"
+              className="mt-5 inline-flex h-11 items-center rounded-[14px] bg-uf-brand px-6 text-sm font-bold text-white shadow-[0_12px_26px_-14px_rgba(36,107,253,.75)] transition-colors hover:bg-uf-brand-hover"
+            >
+              تصفّح الكورسات المتاحة
+            </Link>
+          </div>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {courses.map((course) => (
+              <CourseCard key={course.id} course={course} />
+            ))}
+          </div>
+        )}
       </div>
-
-      {courses.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
-          المدرس لسه منشرش كورسات.
-        </p>
-      ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {courses.map((course) => (
-            <CourseCard key={course.id} course={course} />
-          ))}
-        </div>
-      )}
     </div>
   );
 }

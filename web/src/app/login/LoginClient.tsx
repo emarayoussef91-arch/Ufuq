@@ -7,12 +7,16 @@ import { demoSignInAction, signInAction } from "@/app/actions/auth";
 import { roleHome, type DemoRole } from "@/lib/demo-auth";
 import { buildAuthUrl, resolvePostAuthDestination } from "@/lib/safe-redirect";
 import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 
 const demoAccounts: Array<{ role: DemoRole; label: string; desc: string; icon: string }> = [
   { role: "student", label: "طالب", desc: "يتفرج على الكورسات، يشتري، ويتعلم", icon: "🎓" },
   { role: "teacher", label: "مدرس", desc: "يدير كورساته ودروسه وأرباحه", icon: "👨‍🏫" },
   { role: "admin", label: "إدارة", desc: "يراجع الإيصالات والكورسات والمدرسين", icon: "🛡️" },
 ];
+
+const LOGIN_FEATURES = ["كورساتك في مكان واحد", "مشاهدة في أي وقت ومن أي جهاز", "متابعة تقدمك في الدروس"];
 
 export default function LoginClient({ initialNext }: { initialNext: string | null }) {
   const router = useRouter();
@@ -72,141 +76,169 @@ export default function LoginClient({ initialNext }: { initialNext: string | nul
   const isCheckoutIntent = Boolean(initialNext?.startsWith("/checkout/"));
 
   return (
-    <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:grid-cols-2">
-      <div className="hidden md:block">
-        <span className="inline-block rounded-full bg-indigo-50 px-4 py-1.5 text-xs font-bold text-brand">
-          أهلاً بيك تاني 👋
-        </span>
-        <h1 className="mt-4 text-4xl font-black leading-[1.3] text-slate-900">
-          كمّل رحلتك
-          <br />
-          في <span className="text-brand">أُفُق</span>
-        </h1>
-        <p className="mt-4 max-w-md text-base leading-8 text-slate-600">
-          {isCheckoutIntent
-            ? "سجّل دخولك أو اعمل حساب طالب جديد، وهنرجّعك مباشرة لإتمام شراء الكورس."
-            : "سجّل دخولك عشان تفتح كورساتك، تتابع تقدمك، وتكمل من حيث وقفت."}
-        </p>
-        <div className="mt-8 space-y-3">
-          {["كورساتك في مكان واحد", "مشاهدة في أي وقت ومن أي جهاز", "متابعة تقدمك في الدروس"].map((t) => (
-            <div key={t} className="flex items-center gap-2 text-sm font-semibold text-slate-600">
-              <span aria-hidden="true" className="grid h-6 w-6 place-items-center rounded-full bg-emerald-50 text-xs text-emerald-700">✓</span>
-              {t}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8 dark:shadow-none">
-        <h2 className="text-2xl font-black text-slate-900">تسجيل الدخول</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          {isCheckoutIntent ? "سجّل دخولك وهنكمل معاك صفحة الشراء مباشرة." : "ادخل على حسابك في أُفُق"}
-        </p>
-
-        {configured ? (
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-            <div>
-              <label htmlFor="login-identifier" className="mb-1.5 block text-sm font-bold text-slate-700">
-                {whatsappEnabled ? "البريد الإلكتروني أو رقم الموبايل" : "البريد الإلكتروني"}
-              </label>
-              <input
-                id="login-identifier"
-                type={whatsappEnabled ? "text" : "email"}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={whatsappEnabled ? "you@example.com أو 01012345678" : "you@example.com"}
-                dir="ltr"
-                autoComplete="username"
-                required
-                aria-invalid={Boolean(error && !email.trim())}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
-              />
-            </div>
-            <div>
-              <div className="mb-1.5 flex items-center justify-between gap-2">
-                <label htmlFor="login-password" className="block text-sm font-bold text-slate-700">
-                  كلمة المرور
-                </label>
-                <Link href={forgotHref} className="text-xs font-bold text-brand hover:underline">
-                  نسيت كلمة المرور؟
-                </Link>
-              </div>
-              <input
-                id="login-password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                dir="ltr"
-                autoComplete="current-password"
-                required
-                aria-invalid={Boolean(error && !password)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
-              />
-            </div>
-
-            {error && (
-              <div role="alert" aria-live="polite" className="rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700">
-                {error}
-                {error.includes("تفعّل حسابك") && (
-                  <Link
-                    href={buildAuthUrl("/verify-email", {
-                      target: email.trim(),
-                      channel: whatsappEnabled && !email.trim().includes("@") ? "whatsapp" : "email",
-                      kind: whatsappEnabled && !email.trim().includes("@") ? "phone" : "email",
-                      next: initialNext,
-                    })}
-                    className="mt-2 block text-xs font-extrabold text-brand underline"
-                  >
-                    اكتب كود التفعيل ←
-                  </Link>
-                )}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={pending}
-              className="btn-primary min-h-[48px] w-full rounded-xl px-6 py-3.5 text-sm font-extrabold shadow-lg shadow-[#246bfd]/25 disabled:opacity-60"
-            >
-              {pending ? "جاري الدخول..." : "دخول"}
-            </button>
-          </form>
-        ) : (
-          <div className="mt-6 space-y-4">
-            <p className="rounded-xl bg-amber-50 px-4 py-3 text-xs font-semibold leading-6 text-amber-900">
-              🧪 الوضع التجريبي شغال (Supabase لسه مش مربوط). اختار حساب تجريبي عشان تدخل على المنصة:
+    <div className="bg-uf-canvas">
+      <div className="mx-auto grid max-w-6xl items-stretch gap-8 px-4 py-10 sm:px-6 md:grid-cols-2 md:py-16 lg:gap-10">
+        {/* Welcome navy panel */}
+        <div className="uf-band uf-grid-overlay relative hidden flex-col justify-between overflow-hidden rounded-uf-2xl p-8 text-white shadow-uf-lg md:flex lg:p-10">
+          <div className="relative">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pe-4 ps-1.5 text-xs font-bold text-[#cbd8ef]">
+              <span aria-hidden="true" className="grid h-6 w-6 place-items-center rounded-full bg-uf-gold/20 text-uf-gold">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+                  <path d="M12 3l1.9 5.4L19 10.3l-5.1 1.9L12 17.6l-1.9-5.4L5 10.3l5.1-1.9L12 3Z" />
+                </svg>
+              </span>
+              أهلاً بيك تاني
+            </span>
+            <h1 className="mt-5 text-[clamp(2rem,3.4vw,2.8rem)] font-extrabold leading-[1.3] tracking-[-.01em] text-white">
+              كمّل رحلتك
+              <br />
+              في{" "}
+              <span className="bg-[linear-gradient(100deg,#8ab4ff,#5be0cf)] bg-clip-text text-transparent">أُفُق</span>
+            </h1>
+            <p className="mt-4 max-w-md text-[15px] font-medium leading-[1.95] text-[#a9b8d0]">
+              {isCheckoutIntent
+                ? "سجّل دخولك أو اعمل حساب طالب جديد، وهنرجّعك مباشرة لإتمام شراء الكورس."
+                : "سجّل دخولك عشان تفتح كورساتك، تتابع تقدمك، وتكمل من حيث وقفت."}
             </p>
-            {demoAccounts.map((acc) => (
-              <button
-                key={acc.role}
-                type="button"
-                disabled={pending}
-                onClick={() => demoLogin(acc.role)}
-                className="flex min-h-[56px] w-full items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-right transition hover:border-brand hover:bg-indigo-50/50 disabled:opacity-60"
-              >
-                <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-2xl shadow-sm">{acc.icon}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-extrabold text-slate-900">دخول كـ {acc.label}</span>
-                  <span className="mt-0.5 block text-xs font-semibold text-slate-600">{acc.desc}</span>
-                </span>
-                <span aria-hidden="true" className="text-sm font-bold text-brand">←</span>
-              </button>
-            ))}
-            {error && (
-              <p role="alert" aria-live="polite" className="rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700">
-                {error}
-              </p>
-            )}
           </div>
-        )}
+          <ul className="relative mt-8 space-y-3">
+            {LOGIN_FEATURES.map((t) => (
+              <li key={t} className="flex items-center gap-3 text-sm font-semibold text-[#d6e1f3]">
+                <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-uf-teal/20 text-[#8df2e3]">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+                    <path d="m5 12.5 4.5 4.5L19 7.5" />
+                  </svg>
+                </span>
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
-          معندكش حساب؟{" "}
-          <Link href={registerHref} className="font-bold text-brand hover:underline">
-            اعمل حساب جديد
-          </Link>
-        </p>
+        {/* Form card */}
+        <div className="rounded-uf-2xl border border-uf-border bg-uf-surface p-6 shadow-uf-lg sm:p-8">
+          <div aria-hidden="true" className="mb-5 h-1 w-14 rounded-full bg-[linear-gradient(90deg,#246bfd,#17a99a,#f2b84b)]" />
+          <h2 className="text-[26px] font-extrabold leading-tight text-uf-ink">تسجيل الدخول</h2>
+          <p className="mt-1.5 text-sm font-medium text-uf-ink-2">
+            {isCheckoutIntent ? "سجّل دخولك وهنكمل معاك صفحة الشراء مباشرة." : "ادخل على حسابك في أُفُق"}
+          </p>
+
+          {configured ? (
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+              <div>
+                <label htmlFor="login-identifier" className="mb-1.5 block text-[13px] font-bold text-uf-ink">
+                  {whatsappEnabled ? "البريد الإلكتروني أو رقم الموبايل" : "البريد الإلكتروني"}
+                </label>
+                <Input
+                  id="login-identifier"
+                  type={whatsappEnabled ? "text" : "email"}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={whatsappEnabled ? "you@example.com أو 01012345678" : "you@example.com"}
+                  dir="ltr"
+                  autoComplete="username"
+                  required
+                  invalid={Boolean(error && !email.trim())}
+                />
+              </div>
+              <div>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <label htmlFor="login-password" className="block text-[13px] font-bold text-uf-ink">
+                    كلمة المرور
+                  </label>
+                  <Link href={forgotHref} className="rounded text-xs font-bold text-uf-brand-ink hover:underline">
+                    نسيت كلمة المرور؟
+                  </Link>
+                </div>
+                <Input
+                  id="login-password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  dir="ltr"
+                  autoComplete="current-password"
+                  required
+                  invalid={Boolean(error && !password)}
+                />
+              </div>
+
+              {error && (
+                <div
+                  role="alert"
+                  aria-live="polite"
+                  className="rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-3 text-sm font-semibold leading-relaxed text-uf-danger"
+                >
+                  {error}
+                  {error.includes("تفعّل حسابك") && (
+                    <Link
+                      href={buildAuthUrl("/verify-email", {
+                        target: email.trim(),
+                        channel: whatsappEnabled && !email.trim().includes("@") ? "whatsapp" : "email",
+                        kind: whatsappEnabled && !email.trim().includes("@") ? "phone" : "email",
+                        next: initialNext,
+                      })}
+                      className="mt-2 block text-xs font-extrabold text-uf-brand-ink underline underline-offset-4"
+                    >
+                      اكتب كود التفعيل ←
+                    </Link>
+                  )}
+                </div>
+              )}
+
+              <Button type="submit" size="lg" fullWidth loading={pending} disabled={pending} className="mt-1 min-h-[48px]">
+                {pending ? "جاري الدخول..." : "دخول"}
+              </Button>
+            </form>
+          ) : (
+            <div className="mt-6 space-y-4">
+              <p className="rounded-uf-lg border border-uf-warning/25 bg-uf-warning-soft px-4 py-3 text-xs font-semibold leading-[1.8] text-uf-warning">
+                🧪 الوضع التجريبي شغال (Supabase لسه مش مربوط). اختار حساب تجريبي عشان تدخل على المنصة:
+              </p>
+              <div className="space-y-2.5">
+                {demoAccounts.map((acc) => (
+                  <button
+                    key={acc.role}
+                    type="button"
+                    disabled={pending}
+                    onClick={() => demoLogin(acc.role)}
+                    className="flex min-h-[60px] w-full items-center gap-3.5 rounded-uf-lg border border-uf-border bg-uf-canvas px-4 py-3.5 text-start transition-[border-color,background-color,box-shadow] duration-200 hover:border-uf-brand hover:bg-uf-brand-soft hover:shadow-uf-xs disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-[13px] border border-uf-border bg-uf-surface text-2xl shadow-uf-xs"
+                    >
+                      {acc.icon}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-extrabold text-uf-ink">دخول كـ {acc.label}</span>
+                      <span className="mt-0.5 block text-xs font-semibold leading-relaxed text-uf-ink-2">{acc.desc}</span>
+                    </span>
+                    <span aria-hidden="true" className="text-sm font-bold text-uf-brand-ink">
+                      ←
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {error && (
+                <p
+                  role="alert"
+                  aria-live="polite"
+                  className="rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-3 text-sm font-semibold leading-relaxed text-uf-danger"
+                >
+                  {error}
+                </p>
+              )}
+            </div>
+          )}
+
+          <p className="mt-6 border-t border-uf-border pt-5 text-center text-sm font-medium text-uf-ink-2">
+            معندكش حساب؟{" "}
+            <Link href={registerHref} className="font-bold text-uf-brand-ink hover:underline">
+              اعمل حساب جديد
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

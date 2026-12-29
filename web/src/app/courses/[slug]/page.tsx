@@ -19,6 +19,7 @@ import CategoryIcon from "@/components/CategoryIcon";
 import CourseThumbnail from "@/components/CourseThumbnail";
 import JsonLd from "@/components/JsonLd";
 import TeacherAvatar from "@/components/TeacherAvatar";
+import { buttonClasses } from "@/components/ui/Button";
 import { SITE_NAME, absoluteUrl, resolveOgImageUrl } from "@/lib/site-url";
 
 type Params = Promise<{ slug: string }>;
@@ -72,7 +73,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 function LessonTypeIcon({ type }: { type: "video" | "pdf" | "text" }) {
   const shared = {
-    className: "h-4 w-4 shrink-0 text-slate-600",
+    className: "h-4 w-4 shrink-0 text-uf-ink-3",
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: "currentColor",
@@ -187,29 +188,29 @@ export default async function CoursePage({ params }: { params: Params }) {
   };
 
   return (
-    <div>
+    <div className="bg-uf-canvas">
       <JsonLd data={courseLd} />
       <JsonLd data={breadcrumbLd} />
 
-      {/* Compact, high-contrast Hero */}
-      <section className="hero-glow text-white">
-        <div className="mx-auto grid max-w-6xl items-start gap-6 px-4 py-8 lg:grid-cols-12 lg:gap-8 lg:py-10">
+      {/* Navy hero band */}
+      <section className="uf-band uf-grid-overlay relative overflow-hidden">
+        <div className="relative mx-auto grid max-w-6xl items-start gap-8 px-4 py-9 sm:px-6 lg:grid-cols-12 lg:gap-9 lg:py-12">
           <div className="min-w-0 lg:col-span-7 xl:col-span-8">
             {/* Breadcrumbs */}
-            <nav aria-label="مسار التنقل" className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-200">
-              <Link href="/" className="hover:text-white hover:underline">
+            <nav aria-label="مسار التنقل" className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#a9b8d0]">
+              <Link href="/" className="rounded transition-colors hover:text-white">
                 الرئيسية
               </Link>
-              <span aria-hidden="true" className="text-slate-400">/</span>
-              <Link href="/courses" className="hover:text-white hover:underline">
+              <span aria-hidden="true" className="text-[#66799a]">/</span>
+              <Link href="/courses" className="rounded transition-colors hover:text-white">
                 الكورسات
               </Link>
               {category && (
                 <>
-                  <span aria-hidden="true" className="text-slate-400">/</span>
+                  <span aria-hidden="true" className="text-[#66799a]">/</span>
                   <Link
                     href={`/courses?category=${category.slug}`}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-indigo-100 transition hover:bg-white/20"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-[#dbe6fa] backdrop-blur transition-colors hover:border-white/30 hover:bg-white/[0.14] hover:text-white"
                   >
                     <CategoryIcon icon={category.icon} slug={category.slug} className="h-3.5 w-3.5" />
                     <span>{category.name}</span>
@@ -218,36 +219,36 @@ export default async function CoursePage({ params }: { params: Params }) {
               )}
             </nav>
 
-            <h1 className="mt-4 break-words text-2xl font-black leading-[1.35] sm:text-3xl md:text-4xl">
+            <h1 className="mt-5 break-words text-[clamp(1.75rem,3.8vw,2.7rem)] font-extrabold leading-[1.3] tracking-[-.01em] text-white">
               <bdi>{course.title}</bdi>
             </h1>
 
             {course.description?.trim() ? (
-              <p className="mt-3 max-w-2xl whitespace-pre-line break-words text-sm leading-7 text-slate-200 sm:text-base sm:leading-8">
+              <p className="mt-4 max-w-2xl whitespace-pre-line break-words text-[15px] font-medium leading-[1.95] text-[#b6c5db]">
                 <bdi>{course.description.trim()}</bdi>
               </p>
             ) : (
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-300">
+              <p className="mt-4 max-w-2xl text-[15px] leading-[1.95] text-[#8fa4c4]">
                 لم يُضَف وصف تفصيلي لهذا الكورس بعد.
               </p>
             )}
 
-            <div className="mt-5 flex flex-wrap items-center gap-2.5 text-xs font-bold text-slate-100 sm:text-sm">
-              <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5">
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 text-xs font-bold text-[#dbe6fa] sm:text-[13px]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.07] px-3.5 py-1.5 backdrop-blur">
                 {eligibility.lessonsCount > 0 ? formatLessonsCount(eligibility.lessonsCount) : "لا توجد دروس متاحة"}
               </span>
               {publicSections.length > 0 && (
-                <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.07] px-3.5 py-1.5 backdrop-blur">
                   {formatSectionsCount(publicSections.length)}
                 </span>
               )}
               {hasKnownDuration && (
-                <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.07] px-3.5 py-1.5 backdrop-blur">
                   {formatMinutes(total_minutes)}
                 </span>
               )}
               {!eligibility.eligible && (
-                <span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3 py-1.5 font-extrabold text-amber-950">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-uf-gold px-3.5 py-1.5 font-extrabold text-[#1a1300] shadow-[0_10px_22px_-12px_rgba(246,198,103,.7)]">
                   {eligibility.shortLabel}
                 </span>
               )}
@@ -256,7 +257,7 @@ export default async function CoursePage({ params }: { params: Params }) {
             {teacher && teacherName && (
               <Link
                 href={`/teachers/${teacher.id}`}
-                className="mt-5 inline-flex max-w-full items-center gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 transition hover:bg-white/15"
+                className="mt-6 inline-flex max-w-full items-center gap-3 rounded-uf-xl border border-white/12 bg-white/[0.07] p-3 pe-5 backdrop-blur transition-[border-color,background-color] duration-200 hover:border-white/30 hover:bg-white/[0.13]"
               >
                 <TeacherAvatar
                   src={teacherPhoto}
@@ -266,8 +267,10 @@ export default async function CoursePage({ params }: { params: Params }) {
                   roundedClass="rounded-xl"
                 />
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-extrabold text-white"><bdi>{teacherName}</bdi></span>
-                  <span className="block truncate text-xs text-slate-200">
+                  <span className="block truncate text-sm font-extrabold text-white">
+                    <bdi>{teacherName}</bdi>
+                  </span>
+                  <span className="block truncate text-xs font-semibold text-[#a9b8d0]">
                     {teacher.subject ?? "مدرس معتمد"}
                     {teacher.experience_years ? ` • ${formatYearsCount(teacher.experience_years)}` : ""}
                   </span>
@@ -278,7 +281,7 @@ export default async function CoursePage({ params }: { params: Params }) {
 
           {/* Purchase Card */}
           <aside className="lg:col-span-5 xl:col-span-4">
-            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white text-slate-900 shadow-2xl">
+            <div className="overflow-hidden rounded-uf-2xl border border-uf-border bg-uf-surface text-uf-ink shadow-[0_40px_90px_-30px_rgba(0,0,0,.65)]">
               <CourseThumbnail
                 src={course.thumbnail_url}
                 alt={`غلاف كورس ${course.title}`}
@@ -289,11 +292,14 @@ export default async function CoursePage({ params }: { params: Params }) {
               />
               <div className="p-5 sm:p-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="text-2xl font-black text-slate-900 sm:text-3xl">
-                    {formatPrice(Number(course.price))}
-                  </span>
+                  <div>
+                    <span className="block text-[11px] font-bold text-uf-ink-3">سعر الكورس</span>
+                    <span className="block text-[28px] font-extrabold leading-tight text-uf-ink">
+                      {formatPrice(Number(course.price))}
+                    </span>
+                  </div>
                   {!eligibility.eligible && (
-                    <span className="rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-extrabold text-amber-900">
+                    <span className="rounded-full border border-uf-gold/35 bg-uf-gold-soft px-2.5 py-1 text-[11px] font-extrabold text-uf-gold-ink">
                       {eligibility.shortLabel}
                     </span>
                   )}
@@ -303,12 +309,12 @@ export default async function CoursePage({ params }: { params: Params }) {
                   <>
                     <Link
                       href={`/checkout/${course.slug}`}
-                      className="btn-primary mt-4 flex min-h-[48px] w-full items-center justify-center rounded-xl px-6 py-3 text-center text-sm font-extrabold shadow-lg shadow-[#246bfd]/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                      className={buttonClasses({ size: "lg", fullWidth: true, className: "mt-4 min-h-[48px]" })}
                     >
                       {Number(course.price) > 0 ? "اشترِ الكورس الآن" : "اشترك في الكورس مجانًا"}
                     </Link>
 
-                    <p className="mt-3 rounded-xl bg-slate-50 px-3.5 py-2.5 text-center text-xs font-semibold leading-6 text-slate-700">
+                    <p className="mt-3 rounded-uf-lg border border-uf-border bg-uf-surface-muted px-3.5 py-2.5 text-center text-xs font-semibold leading-[1.8] text-uf-ink-2">
                       بعد تحويل المبلغ ورفع الإيصال، فريق أُفُق هيراجع طلبك ويفعّل الكورس بعد تأكيد الدفع.
                     </p>
                   </>
@@ -318,18 +324,18 @@ export default async function CoursePage({ params }: { params: Params }) {
                       type="button"
                       disabled
                       aria-disabled="true"
-                      className="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-xl bg-slate-200 px-6 py-3 text-sm font-extrabold text-slate-700"
+                      className="flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-[14px] border border-uf-border bg-uf-surface-muted px-6 py-3 text-sm font-extrabold text-uf-ink-3"
                     >
                       قريبًا — غير متاح للشراء حاليًا
                     </button>
-                    <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold leading-6 text-amber-900">
+                    <p className="rounded-uf-lg border border-uf-warning/25 bg-uf-warning-soft px-3.5 py-2.5 text-xs font-semibold leading-[1.8] text-uf-warning">
                       {eligibility.message}
                     </p>
                   </div>
                 )}
 
-                <div className="mt-4 border-t border-slate-100 pt-3 text-center text-xs font-semibold text-slate-600">
-                  <Link href="/refund-policy" className="text-brand hover:underline">
+                <div className="mt-4 border-t border-uf-border pt-3.5 text-center text-xs font-semibold text-uf-ink-2">
+                  <Link href="/refund-policy" className="text-uf-brand-ink hover:underline">
                     اطّلع على سياسة الاسترجاع
                   </Link>
                 </div>
@@ -340,13 +346,13 @@ export default async function CoursePage({ params }: { params: Params }) {
       </section>
 
       {/* Main Content */}
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-12 lg:py-10">
+      <div className="mx-auto grid max-w-6xl gap-7 px-4 py-9 sm:px-6 lg:grid-cols-12 lg:py-11">
         <div className="min-w-0 space-y-6 lg:col-span-8">
           {/* Curriculum */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <section className="rounded-uf-2xl border border-uf-border bg-uf-surface p-5 shadow-uf-sm sm:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-xl font-black text-slate-900">محتوى الكورس</h2>
-              <p className="text-xs font-bold text-slate-600">
+              <h2 className="text-xl font-extrabold text-uf-ink">محتوى الكورس</h2>
+              <p className="text-xs font-bold text-uf-ink-3">
                 {publicSections.length > 0
                   ? `${formatSectionsCount(publicSections.length)} • ${formatLessonsCount(eligibility.lessonsCount)}`
                   : "لا توجد دروس متاحة"}
@@ -355,9 +361,9 @@ export default async function CoursePage({ params }: { params: Params }) {
             </div>
 
             {publicSections.length === 0 ? (
-              <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
-                <p className="text-sm font-bold text-slate-800">الدروس قيد الإضافة حاليًا</p>
-                <p className="mt-1 text-xs leading-6 text-slate-600">
+              <div className="mt-5 rounded-uf-xl border border-dashed border-uf-border-strong bg-uf-canvas p-6 text-center">
+                <p className="text-sm font-extrabold text-uf-ink">الدروس قيد الإضافة حاليًا</p>
+                <p className="mt-1 text-xs leading-[1.8] text-uf-ink-2">
                   سيظهر المنهج الكامل هنا فور نشر الدروس من قِبل المدرس. لا يمكنك شراء الكورس قبل توفر محتوى فعلي.
                 </p>
               </div>
@@ -370,20 +376,22 @@ export default async function CoursePage({ params }: { params: Params }) {
                     <details
                       key={section.id}
                       open={index === 0}
-                      className="group overflow-hidden rounded-2xl border border-slate-200 bg-white"
+                      className="group overflow-hidden rounded-uf-xl border border-uf-border bg-uf-surface"
                     >
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-slate-50 px-4 py-3.5 transition hover:bg-slate-100">
-                        <h3 className="flex min-w-0 items-center gap-2 text-sm font-extrabold text-slate-900">
-                          <span className="shrink-0 text-brand">{String(index + 1).padStart(2, "0")}</span>
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-uf-surface-muted px-4 py-3.5 transition-colors hover:bg-uf-canvas">
+                        <h3 className="flex min-w-0 items-center gap-2 text-sm font-extrabold text-uf-ink">
+                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px] bg-uf-brand-soft text-[11px] font-extrabold text-uf-brand-ink">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
                           <span className="break-words"><bdi>{section.title}</bdi></span>
                         </h3>
-                        <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-slate-600">
+                        <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-uf-ink-3">
                           <span>{formatLessonsCount(section.lessons.length)}</span>
                           {sectionMinutes > 0 && (
                             <span className="hidden sm:inline">• {formatMinutes(sectionMinutes)}</span>
                           )}
                           <svg
-                            className="h-4 w-4 text-slate-600 transition-transform group-open:rotate-180"
+                            className="h-4 w-4 text-uf-ink-3 transition-transform group-open:rotate-180"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
@@ -394,19 +402,19 @@ export default async function CoursePage({ params }: { params: Params }) {
                           </svg>
                         </span>
                       </summary>
-                      <ul className="divide-y divide-slate-100">
+                      <ul className="divide-y divide-uf-border">
                         {section.lessons.map((lesson) => (
                           <li key={lesson.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                             <span className="flex min-w-0 items-center gap-2.5">
                               <LessonTypeIcon type={lesson.type} />
-                              <span className="break-words font-semibold text-slate-800"><bdi>{lesson.title}</bdi></span>
+                              <span className="break-words font-semibold text-uf-ink"><bdi>{lesson.title}</bdi></span>
                               {lesson.is_free_preview && (
-                                <span className="shrink-0 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-800">
+                                <span className="shrink-0 rounded-full bg-uf-teal-soft px-2 py-0.5 text-[11px] font-extrabold text-uf-teal-ink">
                                   معاينة مجانية
                                 </span>
                               )}
                             </span>
-                            <span className="shrink-0 text-xs font-semibold text-slate-600">
+                            <span className="shrink-0 text-xs font-semibold text-uf-ink-3">
                               {lesson.duration_seconds && lesson.duration_seconds > 0
                                 ? formatDuration(lesson.duration_seconds)
                                 : lesson.type === "pdf"
@@ -427,27 +435,46 @@ export default async function CoursePage({ params }: { params: Params }) {
 
           {/* Instructor */}
           {teacher && teacherName && (
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-              <h2 className="text-xl font-black text-slate-900">عن المدرس</h2>
+            <section className="rounded-uf-2xl border border-uf-border bg-uf-surface p-5 shadow-uf-sm sm:p-6">
+              <h2 className="text-xl font-extrabold text-uf-ink">عن المدرس</h2>
               <div className="mt-4 flex flex-wrap items-start gap-4">
-                <TeacherAvatar
-                  src={teacherPhoto}
-                  name={teacherName}
-                  sizeClass="h-16 w-16"
-                  textClass="text-2xl"
-                  roundedClass="rounded-2xl"
-                />
+                <span className="rounded-[22px] bg-[linear-gradient(135deg,#246bfd,#17a99a)] p-[2px] shadow-[0_12px_24px_-14px_rgba(36,107,253,.7)]">
+                  <TeacherAvatar
+                    src={teacherPhoto}
+                    name={teacherName}
+                    sizeClass="h-16 w-16"
+                    textClass="text-2xl"
+                    roundedClass="rounded-[20px]"
+                  />
+                </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="break-words text-lg font-extrabold text-slate-900"><bdi>{teacherName}</bdi></h3>
-                  <p className="text-xs font-bold text-brand">
+                  <h3 className="break-words text-lg font-extrabold text-uf-ink">
+                    <bdi>{teacherName}</bdi>
+                  </h3>
+                  <p className="mt-0.5 text-xs font-bold text-uf-brand-ink">
                     {teacher.subject ?? "مدرس معتمد"}
                     {teacher.experience_years ? ` • ${formatYearsCount(teacher.experience_years)}` : ""}
                   </p>
-                  <p className="mt-2 text-sm leading-7 text-slate-600">
+                  <p className="mt-2 text-sm leading-[1.9] text-uf-ink-2">
                     {teacher.bio?.trim() || "مدرس معتمد على منصة أُفُق — لم تُضَف نبذة تعريفية بعد."}
                   </p>
-                  <Link href={`/teachers/${teacher.id}`} className="mt-3 inline-block text-sm font-bold text-brand hover:underline">
-                    شوف كل كورسات المدرس ←
+                  <Link
+                    href={`/teachers/${teacher.id}`}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-uf-brand-soft px-3.5 py-1.5 text-xs font-bold text-uf-brand-ink transition-colors hover:bg-uf-surface-muted"
+                  >
+                    شوف كل كورسات المدرس
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100"
+                    >
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
                   </Link>
                 </div>
               </div>
@@ -458,18 +485,25 @@ export default async function CoursePage({ params }: { params: Params }) {
         <aside className="space-y-6 lg:col-span-4">
           {/* Dynamic Course Benefits — only rendered from actual course data */}
           {benefits.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <h2 className="text-base font-extrabold text-slate-900">يشمل هذا الكورس</h2>
-              <ul className="mt-4 space-y-3 text-sm font-semibold text-slate-700">
+            <div className="rounded-uf-2xl border border-uf-border bg-uf-surface p-5 shadow-uf-sm sm:p-6">
+              <h2 className="text-base font-extrabold text-uf-ink">يشمل هذا الكورس</h2>
+              <ul className="mt-4 space-y-3 text-sm font-semibold text-uf-ink-2">
                 {benefits.map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
-                    <span aria-hidden="true" className="mt-0.5 text-emerald-700">✓</span>
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-uf-teal-soft text-uf-teal-ink"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
+                        <path d="m5 12.5 4.5 4.5L19 7.5" />
+                      </svg>
+                    </span>
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
               {freePreviewCount > 0 && (
-                <p className="mt-4 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-900">
+                <p className="mt-4 rounded-uf-lg bg-uf-teal-soft px-3.5 py-2.5 text-xs font-bold text-uf-teal-ink">
                   متاح {formatNumber(freePreviewCount)} {freePreviewCount === 1 ? "درس" : "دروس"} للمعاينة المجانية داخل المنهج.
                 </p>
               )}
@@ -477,13 +511,28 @@ export default async function CoursePage({ params }: { params: Params }) {
           )}
 
           {/* Transparent payment notice */}
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-6">
-            <h2 className="text-sm font-extrabold text-amber-950">💡 كيف يتم الشراء وتفعيل الكورس؟</h2>
-            <p className="mt-2 text-xs leading-6 text-amber-900">
+          <div className="rounded-uf-2xl border border-uf-warning/25 bg-uf-warning-soft p-5 sm:p-6">
+            <h2 className="text-sm font-extrabold text-uf-warning">💡 كيف يتم الشراء وتفعيل الكورس؟</h2>
+            <p className="mt-2 text-xs font-medium leading-[1.9] text-uf-ink-2">
               يمكنك التحويل عبر فودافون كاش أو إنستاباي أو التحويل البنكي (حسب الطرق المفعّلة في صفحة الدفع). بعد رفع صورة الإيصال، فريق أُفُق بيراجع الطلب يدويًا ويفعّل الكورس في حسابك بعد تأكيد الدفع.
             </p>
-            <Link href="/refund-policy" className="mt-3 inline-block text-xs font-extrabold text-amber-950 underline hover:opacity-80">
-              قراءة سياسة الاسترجاع ←
+            <Link
+              href="/refund-policy"
+              className="mt-3 inline-flex items-center gap-1.5 text-xs font-extrabold text-uf-warning underline underline-offset-4 hover:opacity-80"
+            >
+              قراءة سياسة الاسترجاع
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
             </Link>
           </div>
         </aside>

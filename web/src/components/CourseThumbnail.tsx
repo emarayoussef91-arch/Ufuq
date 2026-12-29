@@ -48,7 +48,7 @@ export default function CourseThumbnail({
         />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-white/90" aria-hidden="true">
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
+          <span className="grid h-14 w-14 place-items-center rounded-uf-xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
             <CategoryIcon icon={categoryIcon} slug={categorySlug} className="h-7 w-7 text-white" />
           </span>
           <span className="max-w-[85%] truncate text-sm font-extrabold text-white/85">أُفُق</span>

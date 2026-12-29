@@ -20,8 +20,8 @@ export default async function LearnPage({ params, searchParams }: { params: Para
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
         <div className="text-5xl">🔒</div>
-        <h1 className="mt-4 text-2xl font-black text-slate-900">الكورس ده مش متاح لحسابك</h1>
-        <p className="mt-2 text-sm leading-7 text-slate-500">
+        <h1 className="mt-4 text-2xl font-black text-uf-ink">الكورس ده مش متاح لحسابك</h1>
+        <p className="mt-2 text-sm leading-7 text-uf-ink-3">
           عشان تشاهد دروس الكورس لازم تكون مشترك فيه. اشترِ الكورس وهيفتح تلقائيًا أول ما الدفع يتأكد.
         </p>
       </div>

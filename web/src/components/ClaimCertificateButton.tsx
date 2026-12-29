@@ -37,12 +37,12 @@ export default function ClaimCertificateButton({
         disabled={pending}
         className={
           className ??
-          "btn-accent rounded-xl px-5 py-2.5 text-xs font-extrabold shadow-sm disabled:opacity-60"
+          "btn-accent rounded-xl px-5 py-2.5 text-xs font-extrabold shadow-uf-xs disabled:opacity-60"
         }
       >
         {pending ? "جاري إصدار الشهادة..." : "🎓 استلم شهادتك الآن"}
       </button>
-      {error && <p className="max-w-xs text-[11px] font-bold text-rose-600">{error}</p>}
+      {error && <p className="max-w-xs text-[11px] font-bold text-uf-danger">{error}</p>}
     </div>
   );
 }

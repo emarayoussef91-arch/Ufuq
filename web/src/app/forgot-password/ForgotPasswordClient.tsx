@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { requestPasswordResetAction } from "@/app/actions/auth";
 import { buildAuthUrl } from "@/lib/safe-redirect";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 
 export default function ForgotPasswordClient({ initialNext }: { initialNext: string | null }) {
   const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
@@ -32,68 +34,76 @@ export default function ForgotPasswordClient({ initialNext }: { initialNext: str
   }
 
   return (
-    <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-12">
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8 dark:shadow-none">
-        <div aria-hidden="true" className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-indigo-50 text-2xl">🔑</div>
-        <h1 className="text-2xl font-black text-slate-900">نسيت كلمة المرور؟</h1>
-        <p className="mt-1.5 text-sm leading-7 text-slate-600">
-          اكتب بريدك الإلكتروني وهنبعتلك لينك تعيّن بيه كلمة مرور جديدة.
-        </p>
-
-        {sent ? (
-          <div role="status" aria-live="polite" className="mt-6 space-y-4">
-            <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-semibold leading-7 text-emerald-800">
-              ✅ لو الإيميل ده مسجل عندنا، هتلاقي رسالة فيها لينك إعادة تعيين كلمة المرور.
-              <br />
-              شوف صندوق الوارد (أو الـ Spam) واضغط على اللينك.
-            </p>
-            <button
-              type="button"
-              onClick={() => setSent(false)}
-              className="text-sm font-bold text-brand hover:underline"
-            >
-              إرسال لبريد تاني
-            </button>
+    <div className="bg-uf-canvas">
+      <div aria-hidden="true" className="uf-band uf-grid-overlay relative h-36 overflow-hidden" />
+      <div className="relative mx-auto -mt-28 max-w-md px-4 pb-14">
+        <div className="rounded-uf-2xl border border-uf-border bg-uf-surface p-6 shadow-uf-lg sm:p-8">
+          <div aria-hidden="true" className="mb-4 grid h-12 w-12 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+              <circle cx="8" cy="15" r="4" />
+              <path d="m10.8 12.2 8.2-8.2M16 7l2.5 2.5M18.5 4.5 21 7" />
+            </svg>
           </div>
-        ) : configured ? (
-          <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
-            <div>
-              <label htmlFor="forgot-email" className="mb-1.5 block text-sm font-bold text-slate-700">
-                البريد الإلكتروني
-              </label>
-              <input
-                id="forgot-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                dir="ltr"
-                autoComplete="email"
-                required
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
-              />
-            </div>
-            {error && <p role="alert" aria-live="polite" className="rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700">{error}</p>}
-            <button
-              type="submit"
-              disabled={pending}
-              className="btn-primary min-h-[48px] w-full rounded-xl px-6 py-3.5 text-sm font-extrabold shadow-lg shadow-[#246bfd]/25 disabled:opacity-60"
-            >
-              {pending ? "جاري الإرسال..." : "ابعتلي لينك إعادة التعيين"}
-            </button>
-          </form>
-        ) : (
-          <p className="mt-6 rounded-xl bg-amber-50 px-4 py-3 text-xs font-semibold leading-6 text-amber-900">
-            الوضع التجريبي شغال — استعادة كلمة المرور بتتفعّل بعد ربط Supabase.
+          <h1 className="text-[26px] font-extrabold leading-tight text-uf-ink">نسيت كلمة المرور؟</h1>
+          <p className="mt-1.5 text-sm font-medium leading-[1.85] text-uf-ink-2">
+            اكتب بريدك الإلكتروني وهنبعتلك لينك تعيّن بيه كلمة مرور جديدة.
           </p>
-        )}
 
-        <p className="mt-6 text-center text-sm text-slate-600">
-          فاكرها؟{" "}
-          <Link href={loginHref} className="font-bold text-brand hover:underline">
-            رجوع لتسجيل الدخول
-          </Link>
-        </p>
+          {sent ? (
+            <div role="status" aria-live="polite" className="mt-6 space-y-4">
+              <p className="rounded-uf-lg border border-uf-success/25 bg-uf-success-soft px-4 py-3 text-sm font-semibold leading-[1.85] text-uf-success">
+                ✅ لو الإيميل ده مسجل عندنا، هتلاقي رسالة فيها لينك إعادة تعيين كلمة المرور.
+                <br />
+                شوف صندوق الوارد (أو الـ Spam) واضغط على اللينك.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSent(false)}
+                className="text-sm font-bold text-uf-brand-ink hover:underline"
+              >
+                إرسال لبريد تاني
+              </button>
+            </div>
+          ) : configured ? (
+            <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
+              <div>
+                <label htmlFor="forgot-email" className="mb-1.5 block text-[13px] font-bold text-uf-ink">
+                  البريد الإلكتروني
+                </label>
+                <Input
+                  id="forgot-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  dir="ltr"
+                  autoComplete="email"
+                  required
+                  invalid={Boolean(error && !email.trim())}
+                />
+              </div>
+              {error && (
+                <p role="alert" aria-live="polite" className="rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger">
+                  {error}
+                </p>
+              )}
+              <Button type="submit" size="lg" fullWidth loading={pending} disabled={pending} className="min-h-[48px]">
+                {pending ? "جاري الإرسال..." : "ابعتلي لينك إعادة التعيين"}
+              </Button>
+            </form>
+          ) : (
+            <p className="mt-6 rounded-uf-lg border border-uf-warning/25 bg-uf-warning-soft px-4 py-3 text-xs font-semibold leading-[1.8] text-uf-warning">
+              الوضع التجريبي شغال — استعادة كلمة المرور بتتفعّل بعد ربط Supabase.
+            </p>
+          )}
+
+          <p className="mt-6 border-t border-uf-border pt-5 text-center text-sm font-medium text-uf-ink-2">
+            فاكرها؟{" "}
+            <Link href={loginHref} className="font-bold text-uf-brand-ink hover:underline">
+              رجوع لتسجيل الدخول
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

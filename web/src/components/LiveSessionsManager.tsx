@@ -35,7 +35,7 @@ type FormInitial = {
 };
 
 const inputCls =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand";
+  "w-full rounded-xl border border-uf-border bg-uf-surface px-3 py-2.5 text-sm outline-none focus:border-uf-brand";
 
 function SessionForm({
   initial,
@@ -88,7 +88,7 @@ function SessionForm({
   return (
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
       <div className="sm:col-span-2">
-        <label className="mb-1 block text-xs font-bold text-slate-600">عنوان الجلسة *</label>
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">عنوان الجلسة *</label>
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -99,7 +99,7 @@ function SessionForm({
         />
       </div>
       <div className="sm:col-span-2">
-        <label className="mb-1 block text-xs font-bold text-slate-600">رابط الزوم *</label>
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">رابط الزوم *</label>
         <input
           value={zoomLink}
           onChange={(e) => setZoomLink(e.target.value)}
@@ -111,7 +111,7 @@ function SessionForm({
         />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-bold text-slate-600">وقت البداية — بتوقيت القاهرة *</label>
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">وقت البداية — بتوقيت القاهرة *</label>
         <input
           value={startAt}
           onChange={(e) => setStartAt(e.target.value)}
@@ -122,7 +122,7 @@ function SessionForm({
         />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-bold text-slate-600">وقت النهاية — بتوقيت القاهرة *</label>
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">وقت النهاية — بتوقيت القاهرة *</label>
         <input
           value={endAt}
           onChange={(e) => setEndAt(e.target.value)}
@@ -133,7 +133,7 @@ function SessionForm({
         />
       </div>
       <div className="sm:col-span-2">
-        <label className="mb-1 block text-xs font-bold text-slate-600">كلمة سر الزوم (اختياري)</label>
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">كلمة سر الزوم (اختياري)</label>
         <input
           value={passcode}
           onChange={(e) => setPasscode(e.target.value)}
@@ -144,13 +144,13 @@ function SessionForm({
         />
       </div>
       {error && (
-        <p className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600 sm:col-span-2">{error}</p>
+        <p className="rounded-xl bg-uf-danger-soft px-3 py-2 text-xs font-semibold text-uf-danger sm:col-span-2">{error}</p>
       )}
       <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
         <button
           type="submit"
           disabled={pending}
-          className="rounded-xl bg-brand px-5 py-2.5 text-xs font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+          className="rounded-xl bg-uf-brand px-5 py-2.5 text-xs font-extrabold text-white hover:bg-uf-brand-hover disabled:opacity-60"
         >
           {pending ? "جاري الحفظ..." : submitLabel}
         </button>
@@ -159,7 +159,7 @@ function SessionForm({
             type="button"
             onClick={onCancel}
             disabled={pending}
-            className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
+            className="rounded-xl border border-uf-border px-4 py-2.5 text-xs font-bold text-uf-ink-2 hover:bg-uf-surface-muted"
           >
             إلغاء
           </button>
@@ -229,17 +229,17 @@ export default function LiveSessionsManager({ courseId, sessions, serverNow }: P
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6">
+    <div className="rounded-uf-xl border border-uf-border bg-uf-surface p-6">
       <div>
-        <h2 className="text-lg font-black text-slate-900">🔴 البث المباشر (Zoom)</h2>
-        <p className="mt-1 text-xs font-semibold leading-6 text-slate-400">
+        <h2 className="text-lg font-black text-uf-ink">🔴 البث المباشر (Zoom)</h2>
+        <p className="mt-1 text-xs font-semibold leading-6 text-uf-ink-3">
           ضيف جلسة بموعدها ورابط الزوم. الطلبة المشتركين هيشوفوا الموعد، ورابط الزوم هيظهر لهم تلقائيًا وقت البث
           بس — ومش متاح قبل الميعاد ولا بعد ما يخلص.
         </p>
       </div>
 
       {sorted.length === 0 ? (
-        <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
+        <p className="mt-4 rounded-xl bg-uf-surface-muted px-4 py-3 text-sm text-uf-ink-3">
           لسه مفيش جلسات بث مباشر — ضيف أول جلسة من تحت.
         </p>
       ) : (
@@ -248,16 +248,16 @@ export default function LiveSessionsManager({ courseId, sessions, serverNow }: P
             const status = statusOf(s);
             const badge =
               status === "live"
-                ? { label: "🔴 مباشر الآن", cls: "bg-rose-100 text-rose-700" }
+                ? { label: "🔴 مباشر الآن", cls: "bg-uf-danger-soft text-uf-danger" }
                 : status === "upcoming"
-                  ? { label: "قادم", cls: "bg-indigo-50 text-brand" }
-                  : { label: "انتهى", cls: "bg-slate-100 text-slate-500" };
+                  ? { label: "قادم", cls: "bg-uf-brand-soft text-uf-brand-ink" }
+                  : { label: "انتهى", cls: "bg-uf-surface-muted text-uf-ink-3" };
             const editing = editingId === s.id;
             return (
-              <li key={s.id} className="rounded-2xl border border-slate-200 p-4">
+              <li key={s.id} className="rounded-uf-xl border border-uf-border p-4">
                 {editing ? (
                   <div>
-                    <h3 className="mb-3 text-sm font-extrabold text-slate-900">تعديل الجلسة</h3>
+                    <h3 className="mb-3 text-sm font-extrabold text-uf-ink">تعديل الجلسة</h3>
                     <SessionForm
                       initial={{
                         title: s.title,
@@ -282,23 +282,23 @@ export default function LiveSessionsManager({ courseId, sessions, serverNow }: P
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-extrabold text-slate-900">{s.title}</span>
+                        <span className="font-extrabold text-uf-ink">{s.title}</span>
                         <span className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${badge.cls}`}>
                           {badge.label}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs font-semibold text-slate-500">
+                      <p className="mt-1 text-xs font-semibold text-uf-ink-3">
                         {formatCairoDateTime(s.start_at)} — {formatCairoTime(s.end_at)}{" "}
-                        <span className="text-slate-400">(بتوقيت القاهرة)</span>
+                        <span className="text-uf-ink-3">(بتوقيت القاهرة)</span>
                       </p>
-                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-slate-400">
+                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-uf-ink-3">
                         <span className="max-w-full truncate" dir="ltr">
                           🔗 {s.zoom_link || "مفيش رابط"}
                         </span>
                         {s.passcode && (
                           <span>
                             Passcode:{" "}
-                            <span dir="ltr" className="font-mono text-slate-600">
+                            <span dir="ltr" className="font-mono text-uf-ink-2">
                               {s.passcode}
                             </span>
                           </span>
@@ -312,7 +312,7 @@ export default function LiveSessionsManager({ courseId, sessions, serverNow }: P
                           setEditingId(s.id);
                           setDeleteError("");
                         }}
-                        className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 hover:border-brand hover:text-brand"
+                        className="rounded-xl border border-uf-border px-3.5 py-2 text-xs font-bold text-uf-ink-2 hover:border-uf-brand hover:text-uf-brand-ink"
                       >
                         تعديل
                       </button>
@@ -320,7 +320,7 @@ export default function LiveSessionsManager({ courseId, sessions, serverNow }: P
                         type="button"
                         onClick={() => void remove(s.id)}
                         disabled={deletingId === s.id}
-                        className="rounded-xl border border-rose-200 px-3.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                        className="rounded-xl border border-uf-danger/25 px-3.5 py-2 text-xs font-bold text-uf-danger hover:bg-uf-danger-soft disabled:opacity-60"
                       >
                         {deletingId === s.id ? "جاري الحذف..." : "حذف"}
                       </button>
@@ -334,14 +334,14 @@ export default function LiveSessionsManager({ courseId, sessions, serverNow }: P
       )}
 
       {deleteError && (
-        <p className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">{deleteError}</p>
+        <p className="mt-3 rounded-xl bg-uf-danger-soft px-3 py-2 text-xs font-semibold text-uf-danger">{deleteError}</p>
       )}
 
-      <details className="mt-5 border-t border-slate-100 pt-4" open={sorted.length === 0}>
-        <summary className="cursor-pointer select-none text-xs font-extrabold text-brand hover:underline">
+      <details className="mt-5 border-t border-uf-border pt-4" open={sorted.length === 0}>
+        <summary className="cursor-pointer select-none text-xs font-extrabold text-uf-brand-ink hover:underline">
           + إضافة جلسة بث مباشر جديدة
         </summary>
-        <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+        <div className="mt-4 rounded-uf-xl border border-uf-border bg-uf-surface-muted p-4">
           <SessionForm
             submitLabel="إضافة الجلسة"
             onSubmit={async (payload) => {

@@ -12,11 +12,10 @@ import {
 import { roleHome } from "@/lib/demo-auth";
 import { buildAuthUrl, resolvePostAuthDestination } from "@/lib/safe-redirect";
 import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 
 type Channel = "email" | "whatsapp";
-
-const inputCls =
-  "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100";
 
 export default function VerifyEmailClient({
   initialTarget,
@@ -95,116 +94,134 @@ export default function VerifyEmailClient({
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-12">
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8 dark:shadow-none">
-        <div className="text-center">
-          <span aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-indigo-50 text-2xl">
-            {channel === "whatsapp" ? "💬" : "📬"}
-          </span>
-          <h1 className="mt-3 text-2xl font-black text-slate-900">
-            {channel === "whatsapp" ? "تفعيل الحساب بكود واتساب" : "تفعيل الحساب بكود الإيميل"}
-          </h1>
-          <p className="mt-2 text-sm leading-7 text-slate-600">
-            بعتنالك كود من <strong>6 أرقام</strong> {channel === "whatsapp" ? "على واتساب" : "على بريدك الإلكتروني"}. اكتبه هنا
-            عشان نفعّل حسابك.
-            {channel === "email" && (
-              <>
-                <br />
-                لو مش لاقي الإيميل، شوف مجلد <strong>Spam / Junk</strong>.
-              </>
+    <div className="bg-uf-canvas">
+      <div aria-hidden="true" className="uf-band uf-grid-overlay relative h-36 overflow-hidden" />
+      <div className="relative mx-auto -mt-28 max-w-lg px-4 pb-14">
+        <div className="rounded-uf-2xl border border-uf-border bg-uf-surface p-6 shadow-uf-lg sm:p-8">
+          <div className="text-center">
+            <span
+              aria-hidden="true"
+              className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink"
+            >
+              {channel === "whatsapp" ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7">
+                  <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7">
+                  <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+                  <path d="m4 7.5 8 5.5 8-5.5" />
+                </svg>
+              )}
+            </span>
+            <h1 className="mt-3.5 text-[26px] font-extrabold leading-[1.35] text-uf-ink">
+              {channel === "whatsapp" ? "تفعيل الحساب بكود واتساب" : "تفعيل الحساب بكود الإيميل"}
+            </h1>
+            <p className="mt-2 text-sm font-medium leading-[1.9] text-uf-ink-2">
+              بعتنالك كود من <strong className="font-extrabold text-uf-ink">6 أرقام</strong> {channel === "whatsapp" ? "على واتساب" : "على بريدك الإلكتروني"}. اكتبه هنا
+              عشان نفعّل حسابك.
+              {channel === "email" && (
+                <>
+                  <br />
+                  لو مش لاقي الإيميل، شوف مجلد <strong className="font-extrabold text-uf-ink">Spam / Junk</strong>.
+                </>
+              )}
+            </p>
+          </div>
+
+          {whatsappEnabled && (
+            <div role="group" aria-label="قناة استلام الكود" className="mt-5 grid grid-cols-2 gap-1.5 rounded-uf-lg border border-uf-border bg-uf-surface-muted p-1.5">
+              <button
+                type="button"
+                aria-pressed={channel === "email"}
+                onClick={() => setChannel("email")}
+                className={`min-h-[42px] rounded-[11px] px-3 py-2 text-xs font-extrabold transition-[background-color,color,box-shadow] duration-200 sm:text-sm ${
+                  channel === "email" ? "bg-uf-surface text-uf-brand-ink shadow-uf-xs" : "text-uf-ink-2 hover:text-uf-ink"
+                }`}
+              >
+                <span aria-hidden="true">📧 </span>الكود على الإيميل
+              </button>
+              <button
+                type="button"
+                aria-pressed={channel === "whatsapp"}
+                onClick={() => setChannel("whatsapp")}
+                className={`min-h-[42px] rounded-[11px] px-3 py-2 text-xs font-extrabold transition-[background-color,color,box-shadow] duration-200 sm:text-sm ${
+                  channel === "whatsapp" ? "bg-uf-surface text-uf-brand-ink shadow-uf-xs" : "text-uf-ink-2 hover:text-uf-ink"
+                }`}
+              >
+                <span aria-hidden="true">💬 </span>الكود على واتساب
+              </button>
+            </div>
+          )}
+
+          <form onSubmit={handleVerify} className="mt-5 space-y-4" noValidate>
+            <div>
+              <label htmlFor="verify-target" className="mb-1.5 block text-[13px] font-bold text-uf-ink">
+                {channel === "whatsapp" ? "رقم الموبايل (أو الإيميل لو الكود اتبعت على واتساب)" : "البريد الإلكتروني"}
+              </label>
+              <Input
+                id="verify-target"
+                type="text"
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+                placeholder={channel === "whatsapp" ? "01xxxxxxxxx" : "you@example.com"}
+                dir="ltr"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="verify-code" className="mb-1.5 block text-[13px] font-bold text-uf-ink">
+                كود التفعيل (6 أرقام)
+              </label>
+              <Input
+                id="verify-code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/[^\d]/g, "").slice(0, 6))}
+                placeholder="123456"
+                dir="ltr"
+                className="text-center text-2xl font-extrabold tracking-[0.5em]"
+              />
+            </div>
+
+            {error && (
+              <p role="alert" aria-live="polite" className="rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger">
+                {error}
+              </p>
             )}
+            {success && (
+              <p role="status" aria-live="polite" className="rounded-uf-lg border border-uf-success/25 bg-uf-success-soft px-4 py-2.5 text-sm font-semibold text-uf-success">
+                {success}
+              </p>
+            )}
+
+            <Button type="submit" size="lg" fullWidth loading={pending} disabled={pending} className="min-h-[48px]">
+              {pending ? "جاري التفعيل..." : "تفعيل الحساب"}
+            </Button>
+
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={pending}
+              className="min-h-[46px] w-full rounded-[14px] border border-uf-border-strong bg-uf-surface px-6 py-3 text-sm font-bold text-uf-ink-2 transition-colors duration-200 hover:border-uf-brand hover:text-uf-brand-ink disabled:opacity-60"
+            >
+              إعادة إرسال الكود {channel === "whatsapp" ? "على واتساب" : "على الإيميل"}
+            </button>
+          </form>
+
+          <p className="mt-6 border-t border-uf-border pt-5 text-center text-sm font-medium text-uf-ink-2">
+            فعّلت حسابك بالفعل؟{" "}
+            <Link href={loginHref} className="font-bold text-uf-brand-ink hover:underline">
+              سجّل دخولك
+            </Link>
           </p>
+          {isPhoneTarget && (
+            <p className="mt-1 text-center text-xs font-semibold text-uf-ink-3">
+              لو الكود اتأخر، استنى دقيقة وتقدر تطلبه تاني.
+            </p>
+          )}
         </div>
-
-        {whatsappEnabled && (
-          <div role="group" aria-label="قناة استلام الكود" className="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5">
-            <button
-              type="button"
-              aria-pressed={channel === "email"}
-              onClick={() => setChannel("email")}
-              className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition sm:text-sm ${
-                channel === "email" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <span aria-hidden="true">📧 </span>الكود على الإيميل
-            </button>
-            <button
-              type="button"
-              aria-pressed={channel === "whatsapp"}
-              onClick={() => setChannel("whatsapp")}
-              className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-extrabold transition sm:text-sm ${
-                channel === "whatsapp" ? "bg-white text-brand shadow" : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <span aria-hidden="true">💬 </span>الكود على واتساب
-            </button>
-          </div>
-        )}
-
-        <form onSubmit={handleVerify} className="mt-5 space-y-4" noValidate>
-          <div>
-            <label htmlFor="verify-target" className="mb-1.5 block text-sm font-bold text-slate-700">
-              {channel === "whatsapp" ? "رقم الموبايل (أو الإيميل لو الكود اتبعت على واتساب)" : "البريد الإلكتروني"}
-            </label>
-            <input
-              id="verify-target"
-              type="text"
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-              placeholder={channel === "whatsapp" ? "01xxxxxxxxx" : "you@example.com"}
-              dir="ltr"
-              className={inputCls}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="verify-code" className="mb-1.5 block text-sm font-bold text-slate-700">
-              كود التفعيل (6 أرقام)
-            </label>
-            <input
-              id="verify-code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/[^\d]/g, "").slice(0, 6))}
-              placeholder="123456"
-              dir="ltr"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center text-2xl font-black tracking-[0.5em] text-slate-900 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
-            />
-          </div>
-
-          {error && <p role="alert" aria-live="polite" className="rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700">{error}</p>}
-          {success && <p role="status" aria-live="polite" className="rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800">{success}</p>}
-
-          <button
-            type="submit"
-            disabled={pending}
-            className="min-h-[48px] w-full rounded-xl bg-brand px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-brand-dark disabled:opacity-60"
-          >
-            {pending ? "جاري التفعيل..." : "تفعيل الحساب"}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleResend}
-            disabled={pending}
-            className="min-h-[44px] w-full rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
-          >
-            إعادة إرسال الكود {channel === "whatsapp" ? "على واتساب" : "على الإيميل"}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-600">
-          فعّلت حسابك بالفعل؟{" "}
-          <Link href={loginHref} className="font-bold text-brand hover:underline">
-            سجّل دخولك
-          </Link>
-        </p>
-        {isPhoneTarget && (
-          <p className="mt-1 text-center text-xs font-semibold text-slate-500">
-            لو الكود اتأخر، استنى دقيقة وتقدر تطلبه تاني.
-          </p>
-        )}
       </div>
     </div>
   );

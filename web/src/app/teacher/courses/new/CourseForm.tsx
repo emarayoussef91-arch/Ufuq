@@ -122,9 +122,9 @@ export default function CourseForm({ categories, course }: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-lg font-black text-slate-900">{editing ? "بيانات الكورس" : "بيانات الكورس الجديد"}</h2>
-      <p className="mt-1 text-xs font-semibold text-slate-400">
+    <form onSubmit={submit} className="rounded-uf-xl border border-uf-border bg-uf-surface p-6">
+      <h2 className="text-lg font-black text-uf-ink">{editing ? "بيانات الكورس" : "بيانات الكورس الجديد"}</h2>
+      <p className="mt-1 text-xs font-semibold text-uf-ink-3">
         {editing
           ? "أي تعديل في بيانات الكورس هنا بيظهر للطلبة المشتركين على طول — حتى لو الكورس منشور."
           : "الكورس بيتحفظ كمسودة الأول — بعد ما تضيف الأقسام والدروس ابعتُه للمراجعة عشان يتنشر."}
@@ -132,29 +132,29 @@ export default function CourseForm({ categories, course }: Props) {
 
       <div className="mt-5 space-y-4">
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-slate-700">عنوان الكورس *</label>
+          <label className="mb-1.5 block text-sm font-bold text-uf-ink-2">عنوان الكورس *</label>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="مثال: الرياضيات الشاملة — الصف الثالث الثانوي"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+            className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-4 py-3 text-sm text-uf-ink outline-none transition focus:border-uf-brand focus:bg-uf-surface focus:ring-4 focus:ring-uf-brand/20"
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-slate-700">وصف الكورس</label>
+          <label className="mb-1.5 block text-sm font-bold text-uf-ink-2">وصف الكورس</label>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={4}
             placeholder="اشرح فيه الكورس بيغطي إيه، ولمين مناسب، وإيه اللي الطالب هيستفيده."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-7 text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+            className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-4 py-3 text-sm leading-7 text-uf-ink outline-none transition focus:border-uf-brand focus:bg-uf-surface focus:ring-4 focus:ring-uf-brand/20"
           />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-sm font-bold text-slate-700">السعر (ج.م) *</label>
+            <label className="mb-1.5 block text-sm font-bold text-uf-ink-2">السعر (ج.م) *</label>
             <input
               type="number"
               min={0}
@@ -163,15 +163,15 @@ export default function CourseForm({ categories, course }: Props) {
               onChange={(e) => setPrice(e.target.value)}
               placeholder="0"
               dir="ltr"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+              className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-4 py-3 text-sm text-uf-ink outline-none transition focus:border-uf-brand focus:bg-uf-surface focus:ring-4 focus:ring-uf-brand/20"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-bold text-slate-700">المواد / التصنيف</label>
+            <label className="mb-1.5 block text-sm font-bold text-uf-ink-2">المواد / التصنيف</label>
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+              className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-4 py-3 text-sm text-uf-ink outline-none transition focus:border-uf-brand focus:bg-uf-surface focus:ring-4 focus:ring-uf-brand/20"
             >
               <option value="">بدون تصنيف</option>
               {categories.map((c) => (
@@ -184,11 +184,11 @@ export default function CourseForm({ categories, course }: Props) {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-slate-700">صورة الكورس (اختياري)</label>
-          <div className="flex flex-wrap items-start gap-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4">
+          <label className="mb-1.5 block text-sm font-bold text-uf-ink-2">صورة الكورس (اختياري)</label>
+          <div className="flex flex-wrap items-start gap-4 rounded-uf-xl border border-dashed border-uf-border bg-uf-surface-muted p-4">
             {thumbnailUrl && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={thumbnailUrl} alt="صورة الكورس" className="h-24 w-40 shrink-0 rounded-xl border border-slate-200 bg-white object-cover" />
+              <img src={thumbnailUrl} alt="صورة الكورس" className="h-24 w-40 shrink-0 rounded-xl border border-uf-border bg-uf-surface object-cover" />
             )}
             <div className="min-w-[220px] flex-1 space-y-2.5">
               <input
@@ -210,9 +210,9 @@ export default function CourseForm({ categories, course }: Props) {
                     setThumbFile(null);
                   }
                 }}
-                className="block w-full cursor-pointer rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-500 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-indigo-50 file:px-4 file:py-3 file:text-xs file:font-extrabold file:text-brand hover:file:bg-indigo-100"
+                className="block w-full cursor-pointer rounded-xl border border-uf-border bg-uf-surface text-xs font-semibold text-uf-ink-3 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-uf-brand-soft file:px-4 file:py-3 file:text-xs file:font-extrabold file:text-uf-brand-ink hover:file:bg-uf-brand-soft"
               />
-              <p className="text-[11px] font-semibold text-slate-400">JPG / PNG / WebP — أقصى حجم 3 ميجا. الصورة هتترفع لما تضغط حفظ.</p>
+              <p className="text-[11px] font-semibold text-uf-ink-3">JPG / PNG / WebP — أقصى حجم 3 ميجا. الصورة هتترفع لما تضغط حفظ.</p>
               <input
                 value={thumbnailUrl.startsWith("blob:") ? "" : thumbnailUrl}
                 onChange={(e) => {
@@ -221,21 +221,21 @@ export default function CourseForm({ categories, course }: Props) {
                 }}
                 placeholder="أو الصق رابط صورة https://..."
                 dir="ltr"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 outline-none focus:border-brand"
+                className="w-full rounded-xl border border-uf-border bg-uf-surface px-3 py-2.5 text-xs text-uf-ink-2 outline-none focus:border-uf-brand"
               />
             </div>
           </div>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-slate-700">صورة المدرس على الكورس (اختياري)</label>
-          <div className="flex flex-wrap items-start gap-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4">
+          <label className="mb-1.5 block text-sm font-bold text-uf-ink-2">صورة المدرس على الكورس (اختياري)</label>
+          <div className="flex flex-wrap items-start gap-4 rounded-uf-xl border border-dashed border-uf-border bg-uf-surface-muted p-4">
             {teacherAvatarUrl && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={teacherAvatarUrl}
                 alt="صورة المدرس"
-                className="h-20 w-20 shrink-0 rounded-2xl border border-slate-200 bg-white object-cover"
+                className="h-20 w-20 shrink-0 rounded-uf-xl border border-uf-border bg-uf-surface object-cover"
               />
             )}
             <div className="min-w-[220px] flex-1 space-y-2.5">
@@ -258,9 +258,9 @@ export default function CourseForm({ categories, course }: Props) {
                     setTeacherPhotoFile(null);
                   }
                 }}
-                className="block w-full cursor-pointer rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-500 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-indigo-50 file:px-4 file:py-3 file:text-xs file:font-extrabold file:text-brand hover:file:bg-indigo-100"
+                className="block w-full cursor-pointer rounded-xl border border-uf-border bg-uf-surface text-xs font-semibold text-uf-ink-3 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-uf-brand-soft file:px-4 file:py-3 file:text-xs file:font-extrabold file:text-uf-brand-ink hover:file:bg-uf-brand-soft"
               />
-              <p className="text-[11px] font-semibold text-slate-400">
+              <p className="text-[11px] font-semibold text-uf-ink-3">
                 JPG / PNG / WebP — أقصى حجم 3 ميجا (صور فقط). بتظهر على كارت الكورس وصفحة الكورس ودليل المدرسين.
               </p>
               <input
@@ -271,15 +271,15 @@ export default function CourseForm({ categories, course }: Props) {
                 }}
                 placeholder="أو الصق رابط صورة https://..."
                 dir="ltr"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 outline-none focus:border-brand"
+                className="w-full rounded-xl border border-uf-border bg-uf-surface px-3 py-2.5 text-xs text-uf-ink-2 outline-none focus:border-uf-brand"
               />
             </div>
           </div>
         </div>
       </div>
 
-      {error && <p className="mt-4 rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-600">{error}</p>}
-      {saved && <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700">تم حفظ التعديلات ✅</p>}
+      {error && <p className="mt-4 rounded-xl bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger">{error}</p>}
+      {saved && <p className="mt-4 rounded-xl bg-uf-teal-soft px-4 py-2.5 text-sm font-semibold text-uf-teal-ink">تم حفظ التعديلات ✅</p>}
 
       <button
         type="submit"

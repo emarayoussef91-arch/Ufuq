@@ -27,137 +27,172 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   const realMode = isSupabaseConfigured() && !session.isDemo;
   const items = realMode ? await getNotifications(session.userId, 150) : [];
   const unread = items.filter((n) => !n.read_at).length;
+  const homeHref = session.profile.role === "admin" ? "/admin" : session.profile.role === "teacher" ? "/teacher" : "/dashboard";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-bold text-brand">أُفُق • مركز التنبيهات</p>
-          <h1 className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-black text-slate-900">
-            🔔 الإشعارات
-            {unread > 0 && (
-              <span className="rounded-full bg-rose-500 px-2.5 py-0.5 text-xs font-extrabold text-white">
-                {unread} غير مقروء
-              </span>
-            )}
-          </h1>
-          <p className="mt-1.5 text-sm font-semibold text-slate-500">
-            كل جديد يخصك: الدروس والامتحانات والنتائج والشهادات والواجبات والمدفوعات وإعلانات الإدارة.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {realMode && unread > 0 && (
-            <form action={markAllNotificationsReadAction}>
-              <button
-                type="submit"
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-600 transition hover:border-brand hover:text-brand"
-              >
-                ✅ تحديد الكل كمقروء
-              </button>
-            </form>
-          )}
-          <Link
-            href={session.profile.role === "admin" ? "/admin" : session.profile.role === "teacher" ? "/teacher" : "/dashboard"}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-600 hover:border-brand hover:text-brand"
-          >
-            ← رجوع
-          </Link>
-        </div>
-      </div>
-
-      {sp.msg && <p className="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{sp.msg}</p>}
-      {sp.err && <p className="mt-5 rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-600">{sp.err}</p>}
-
-      {!realMode ? (
-        <div className="mt-6 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-8 text-center">
-          <div className="text-4xl">🔔</div>
-          <h2 className="mt-2 text-lg font-black text-slate-900">الإشعارات جاهزة بعد ربط قاعدة البيانات</h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm font-semibold leading-7 text-slate-600">
-            {session.isDemo
-              ? "أنت في الوضع التجريبي — سجّل الدخول بحساب حقيقي بعد ربط Supabase عشان توصلك الإشعارات الحقيقية."
-              : "اربط مشروع Supabase وشغّل patch_full_platform.sql لتفعيل مركز الإشعارات."}
-          </p>
-        </div>
-      ) : items.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <div className="text-4xl">📭</div>
-          <h2 className="mt-2 text-lg font-black text-slate-900">مفيش إشعارات لسه</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            أول ما يحصل جديد (درس جديد، نتيجة امتحان، شهادة، واجب...) هتلاقي الإشعار هنا.
-          </p>
-        </div>
-      ) : (
-        <ul className="mt-6 space-y-2.5">
-          {items.map((n) => {
-            const unreadItem = !n.read_at;
-            const hasLink = isSafeInternalLink(n.link);
-            return (
-              <li
-                key={n.id}
-                className={`rounded-2xl border p-4 transition ${
-                  unreadItem
-                    ? "border-indigo-200 bg-indigo-50/50 shadow-sm"
-                    : "border-slate-200 bg-white"
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <span
-                    aria-hidden="true"
-                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-lg ${
-                      unreadItem ? "bg-white shadow-sm" : "bg-slate-50"
-                    }`}
-                  >
-                    {notificationIcon(n.type)}
+    <div className="bg-uf-canvas">
+      <section className="uf-band uf-grid-overlay relative overflow-hidden">
+        <div className="relative mx-auto max-w-3xl px-4 pb-8 pt-8 sm:px-6 sm:pb-10 sm:pt-10">
+          <nav aria-label="مسار التصفح" className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+            <Link href="/" className="rounded transition-colors hover:text-white">
+              الرئيسية
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href={homeHref} className="rounded transition-colors hover:text-white">
+              لوحة التحكم
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-white">الإشعارات</span>
+          </nav>
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="flex flex-wrap items-center gap-2.5 text-[clamp(1.7rem,3.6vw,2.4rem)] font-extrabold leading-[1.3] tracking-[-.01em] text-white">
+                🔔 الإشعارات
+                {unread > 0 && (
+                  <span className="rounded-full bg-uf-danger-solid px-2.5 py-0.5 text-xs font-extrabold text-white">
+                    {unread} غير مقروء
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className={`text-sm ${unreadItem ? "font-black text-slate-900" : "font-extrabold text-slate-700"}`}>
-                        {n.title}
-                      </h2>
+                )}
+              </h1>
+              <p className="mt-2 max-w-xl text-sm font-medium leading-[1.85] text-[#b6c5db]">
+                كل جديد يخصك: الدروس والامتحانات والنتائج والشهادات والواجبات والمدفوعات وإعلانات الإدارة.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {realMode && unread > 0 && (
+                <form action={markAllNotificationsReadAction}>
+                  <button
+                    type="submit"
+                    className="inline-flex h-10 items-center rounded-full border border-white/20 bg-white/[0.07] px-4 text-xs font-extrabold text-[#dbe6fa] backdrop-blur transition-colors hover:border-white/40 hover:bg-white/[0.14] hover:text-white"
+                  >
+                    ✅ تحديد الكل كمقروء
+                  </button>
+                </form>
+              )}
+              <Link
+                href={homeHref}
+                className="inline-flex h-10 items-center rounded-full border border-white/20 bg-white/[0.07] px-4 text-xs font-extrabold text-[#dbe6fa] backdrop-blur transition-colors hover:border-white/40 hover:bg-white/[0.14] hover:text-white"
+              >
+                ← رجوع
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+        {sp.msg && (
+          <p role="status" className="mb-4 rounded-uf-lg border border-uf-success/25 bg-uf-success-soft px-4 py-3 text-sm font-semibold text-uf-success">
+            {sp.msg}
+          </p>
+        )}
+        {sp.err && (
+          <p role="alert" className="mb-4 rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">
+            {sp.err}
+          </p>
+        )}
+
+        {!realMode ? (
+          <div className="rounded-uf-2xl border border-uf-border bg-uf-surface p-8 text-center shadow-uf-sm">
+            <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+                <path d="M18 8.5a6 6 0 1 0-12 0c0 5.5-2.2 6.5-2.2 6.5h16.4S18 14 18 8.5Z" />
+                <path d="M10.2 19a2 2 0 0 0 3.6 0" />
+              </svg>
+            </div>
+            <h2 className="mt-4 text-lg font-extrabold text-uf-ink">الإشعارات جاهزة بعد ربط قاعدة البيانات</h2>
+            <p className="mx-auto mt-2 max-w-lg text-sm font-medium leading-[1.9] text-uf-ink-2">
+              {session.isDemo
+                ? "أنت في الوضع التجريبي — سجّل الدخول بحساب حقيقي بعد ربط Supabase عشان توصلك الإشعارات الحقيقية."
+                : "اربط مشروع Supabase وشغّل patch_full_platform.sql لتفعيل مركز الإشعارات."}
+            </p>
+          </div>
+        ) : items.length === 0 ? (
+          <div className="rounded-uf-2xl border border-dashed border-uf-border-strong bg-uf-surface p-10 text-center shadow-uf-xs">
+            <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-surface-muted text-uf-ink-2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+                <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+                <path d="m4 7.5 8 5.5 8-5.5" />
+              </svg>
+            </div>
+            <h2 className="mt-4 text-lg font-extrabold text-uf-ink">مفيش إشعارات لسه</h2>
+            <p className="mt-1 text-sm font-medium text-uf-ink-2">
+              أول ما يحصل جديد (درس جديد، نتيجة امتحان، شهادة، واجب...) هتلاقي الإشعار هنا.
+            </p>
+          </div>
+        ) : (
+          <ul className="space-y-2.5">
+            {items.map((n) => {
+              const unreadItem = !n.read_at;
+              const hasLink = isSafeInternalLink(n.link);
+              return (
+                <li
+                  key={n.id}
+                  className={`rounded-uf-xl border p-4 transition-colors ${
+                    unreadItem
+                      ? "border-uf-brand/30 bg-uf-surface shadow-uf-sm"
+                      : "border-uf-border bg-uf-surface"
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-lg ${
+                        unreadItem ? "bg-uf-brand-soft text-uf-brand-ink" : "bg-uf-surface-muted text-uf-ink-2"
+                      }`}
+                    >
+                      {notificationIcon(n.type)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className={`text-sm ${unreadItem ? "font-extrabold text-uf-ink" : "font-bold text-uf-ink-2"}`}>
+                          {n.title}
+                        </h2>
+                        {unreadItem && (
+                          <span className="rounded-full bg-uf-danger-solid px-2 py-0.5 text-[10px] font-extrabold text-white">
+                            جديد
+                          </span>
+                        )}
+                      </div>
+                      {n.body && (
+                        <p className="mt-1 whitespace-pre-wrap text-xs font-medium leading-[1.85] text-uf-ink-2">{n.body}</p>
+                      )}
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-uf-ink-3">
+                        <span title={formatCairoDateTime(n.created_at)}>🕒 {formatNotificationTime(n.created_at)}</span>
+                        <span>{formatCairoDateTime(n.created_at)}</span>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-stretch gap-1.5">
+                      {hasLink && (
+                        <form action={openNotificationAction}>
+                          <input type="hidden" name="notificationId" value={n.id} />
+                          <button
+                            type="submit"
+                            className="w-full rounded-[11px] bg-uf-brand px-3.5 py-2 text-[11px] font-extrabold text-white shadow-[0_8px_18px_-10px_rgba(36,107,253,.8)] transition-colors hover:bg-uf-brand-hover"
+                          >
+                            فتح ←
+                          </button>
+                        </form>
+                      )}
                       {unreadItem && (
-                        <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-extrabold text-white">
-                          جديد
-                        </span>
+                        <form action={markNotificationReadAction}>
+                          <input type="hidden" name="notificationId" value={n.id} />
+                          <button
+                            type="submit"
+                            className="w-full rounded-[11px] border border-uf-border-strong bg-uf-surface px-3.5 py-2 text-[11px] font-extrabold text-uf-ink-2 transition-colors hover:border-uf-brand hover:text-uf-brand-ink"
+                          >
+                            تحديد كمقروء
+                          </button>
+                        </form>
                       )}
                     </div>
-                    {n.body && (
-                      <p className="mt-1 whitespace-pre-wrap text-xs font-semibold leading-6 text-slate-600">{n.body}</p>
-                    )}
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-slate-400">
-                      <span title={formatCairoDateTime(n.created_at)}>🕒 {formatNotificationTime(n.created_at)}</span>
-                      <span>{formatCairoDateTime(n.created_at)}</span>
-                    </div>
                   </div>
-                  <div className="flex shrink-0 flex-col items-stretch gap-1.5">
-                    {hasLink && (
-                      <form action={openNotificationAction}>
-                        <input type="hidden" name="notificationId" value={n.id} />
-                        <button
-                          type="submit"
-                          className="btn-primary w-full rounded-xl px-3.5 py-2 text-[11px] font-extrabold"
-                        >
-                          فتح ←
-                        </button>
-                      </form>
-                    )}
-                    {unreadItem && (
-                      <form action={markNotificationReadAction}>
-                        <input type="hidden" name="notificationId" value={n.id} />
-                        <button
-                          type="submit"
-                          className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[11px] font-extrabold text-slate-600 hover:border-brand hover:text-brand"
-                        >
-                          تحديد كمقروء
-                        </button>
-                      </form>
-                    )}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

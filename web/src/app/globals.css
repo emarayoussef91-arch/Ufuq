@@ -3,6 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  /* Legacy variables — kept as aliases so existing pages keep working */
   --background: #f5f7fb;
   --foreground: #101d36;
   --surface: #ffffff;
@@ -11,6 +12,66 @@
   --brand-dark: #1954d6;
   --accent: #21b8a6;
   --accent-dark: #149384;
+
+  /* ============================================================
+     Ufuq Design System (Phase 1) — Hybrid Premium tokens
+     ============================================================ */
+  --uf-canvas: #f5f7fc;
+  --uf-surface: #ffffff;
+  --uf-surface-muted: #eef2f8;
+  --uf-ink: #0f1b31;
+  --uf-ink-2: #4b5a73;
+  --uf-ink-3: #647089;
+  --uf-border: #e3e8f0;
+  --uf-border-strong: #d4dce8;
+
+  --uf-brand: #246bfd;
+  --uf-brand-hover: #1d56db;
+  --uf-brand-ink: #1d56db;
+  --uf-brand-soft: #eaf1ff;
+  --uf-teal: #17a99a;
+  --uf-teal-ink: #0c7166;
+  --uf-teal-soft: #e6f7f5;
+  --uf-gold: #f2b84b;
+  --uf-gold-ink: #8a5a05;
+  --uf-gold-soft: #fdf4e3;
+
+  --uf-success: #128c6e;
+  --uf-success-soft: #e7f6f1;
+  --uf-warning: #c8790a;
+  --uf-warning-soft: #fdf3e3;
+  --uf-danger: #d53f52;
+  --uf-danger-solid: #d53f52;
+  --uf-danger-soft: #fdecee;
+  --uf-info: #246bfd;
+  --uf-info-soft: #eaf1ff;
+
+  /* Sophisticated navy / charcoal sections (fixed in both themes) */
+  --uf-navy-950: #081224;
+  --uf-navy-900: #0b172c;
+  --uf-navy-800: #101f3a;
+  --uf-charcoal: #1a2030;
+  --uf-dark-border: #223657;
+  --uf-inverse: #f3f6fc;
+  --uf-inverse-2: #a9b8d0;
+
+  --uf-radius-xs: 0.375rem;
+  --uf-radius-sm: 0.625rem;
+  --uf-radius-md: 0.875rem;
+  --uf-radius-lg: 1.125rem;
+  --uf-radius-xl: 1.5rem;
+  --uf-radius-2xl: 2rem;
+
+  --uf-shadow-xs: 0 1px 2px rgba(15, 27, 49, 0.05);
+  --uf-shadow-sm: 0 1px 2px rgba(15, 27, 49, 0.04), 0 6px 16px -8px rgba(15, 27, 49, 0.12);
+  --uf-shadow-md: 0 16px 34px -18px rgba(15, 27, 49, 0.2);
+  --uf-shadow-lg: 0 28px 60px -24px rgba(11, 23, 44, 0.3);
+
+  --uf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --uf-duration-fast: 150ms;
+  --uf-duration: 220ms;
+  --uf-duration-slow: 320ms;
+  --uf-ring: 0 0 0 4px rgba(36, 107, 253, 0.18);
 }
 
 @theme inline {
@@ -23,6 +84,74 @@
   --color-accent: var(--accent);
   --color-accent-dark: var(--accent-dark);
   --font-sans: "Cairo", "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+
+  /* Design System utilities: bg-uf-*, text-uf-*, border-uf-*, rounded-uf-*, shadow-uf-*, text-uf-h1 ... */
+  --color-uf-canvas: var(--uf-canvas);
+  --color-uf-surface: var(--uf-surface);
+  --color-uf-surface-muted: var(--uf-surface-muted);
+  --color-uf-ink: var(--uf-ink);
+  --color-uf-ink-2: var(--uf-ink-2);
+  --color-uf-ink-3: var(--uf-ink-3);
+  --color-uf-border: var(--uf-border);
+  --color-uf-border-strong: var(--uf-border-strong);
+  --color-uf-brand: var(--uf-brand);
+  --color-uf-brand-hover: var(--uf-brand-hover);
+  --color-uf-brand-ink: var(--uf-brand-ink);
+  --color-uf-brand-soft: var(--uf-brand-soft);
+  --color-uf-teal: var(--uf-teal);
+  --color-uf-teal-ink: var(--uf-teal-ink);
+  --color-uf-teal-soft: var(--uf-teal-soft);
+  --color-uf-gold: var(--uf-gold);
+  --color-uf-gold-ink: var(--uf-gold-ink);
+  --color-uf-gold-soft: var(--uf-gold-soft);
+  --color-uf-success: var(--uf-success);
+  --color-uf-success-soft: var(--uf-success-soft);
+  --color-uf-warning: var(--uf-warning);
+  --color-uf-warning-soft: var(--uf-warning-soft);
+  --color-uf-danger: var(--uf-danger);
+  --color-uf-danger-solid: var(--uf-danger-solid);
+  --color-uf-danger-soft: var(--uf-danger-soft);
+  --color-uf-info: var(--uf-info);
+  --color-uf-info-soft: var(--uf-info-soft);
+  --color-uf-navy-950: var(--uf-navy-950);
+  --color-uf-navy-900: var(--uf-navy-900);
+  --color-uf-navy-800: var(--uf-navy-800);
+  --color-uf-charcoal: var(--uf-charcoal);
+  --color-uf-dark-border: var(--uf-dark-border);
+  --color-uf-inverse: var(--uf-inverse);
+  --color-uf-inverse-2: var(--uf-inverse-2);
+
+  --radius-uf-xs: var(--uf-radius-xs);
+  --radius-uf-sm: var(--uf-radius-sm);
+  --radius-uf-md: var(--uf-radius-md);
+  --radius-uf-lg: var(--uf-radius-lg);
+  --radius-uf-xl: var(--uf-radius-xl);
+  --radius-uf-2xl: var(--uf-radius-2xl);
+
+  --shadow-uf-xs: var(--uf-shadow-xs);
+  --shadow-uf-sm: var(--uf-shadow-sm);
+  --shadow-uf-md: var(--uf-shadow-md);
+  --shadow-uf-lg: var(--uf-shadow-lg);
+  --ease-uf: var(--uf-ease);
+
+  --text-uf-display: clamp(2.5rem, 5vw, 3.5rem);
+  --text-uf-display--line-height: 1.2;
+  --text-uf-display--font-weight: 800;
+  --text-uf-h1: 2.25rem;
+  --text-uf-h1--line-height: 1.3;
+  --text-uf-h1--font-weight: 800;
+  --text-uf-h2: 2rem;
+  --text-uf-h2--line-height: 1.4;
+  --text-uf-h2--font-weight: 700;
+  --text-uf-h3: 1.5rem;
+  --text-uf-h3--line-height: 1.5;
+  --text-uf-h3--font-weight: 700;
+  --text-uf-body-lg: 1.125rem;
+  --text-uf-body-lg--line-height: 1.85;
+  --text-uf-body-lg--font-weight: 500;
+  --text-uf-caption: 0.75rem;
+  --text-uf-caption--line-height: 1.7;
+  --text-uf-caption--font-weight: 600;
 }
 
 html {
@@ -126,6 +255,36 @@ body {
   --brand-dark: #4b85f8;
   --accent: #3dd5c3;
   --accent-dark: #21b8a6;
+
+  /* Design System dark theme — solid brand stays #246bfd for AA white text */
+  --uf-canvas: #07101f;
+  --uf-surface: #0e1a30;
+  --uf-surface-muted: #13223e;
+  --uf-ink: #f3f6fc;
+  --uf-ink-2: #b9c5d9;
+  --uf-ink-3: #8e9db6;
+  --uf-border: #223657;
+  --uf-border-strong: #2e456b;
+  --uf-brand-ink: #8ab4ff;
+  --uf-brand-soft: rgba(36, 107, 253, 0.18);
+  --uf-teal: #3dd5c3;
+  --uf-teal-ink: #5be0cf;
+  --uf-teal-soft: rgba(23, 169, 154, 0.16);
+  --uf-gold-ink: #f6c667;
+  --uf-gold-soft: rgba(242, 184, 75, 0.14);
+  --uf-success: #4ed3ae;
+  --uf-success-soft: rgba(18, 140, 110, 0.18);
+  --uf-warning: #f1b45a;
+  --uf-warning-soft: rgba(200, 121, 10, 0.18);
+  --uf-danger: #ff8a99;
+  --uf-danger-soft: rgba(213, 63, 82, 0.18);
+  --uf-info: #8ab4ff;
+  --uf-info-soft: rgba(36, 107, 253, 0.16);
+  --uf-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --uf-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 20px -8px rgba(0, 0, 0, 0.5);
+  --uf-shadow-md: 0 16px 34px -18px rgba(0, 0, 0, 0.65);
+  --uf-shadow-lg: 0 32px 70px -28px rgba(0, 0, 0, 0.75);
+  --uf-ring: 0 0 0 4px rgba(110, 160, 255, 0.22);
 
   /* slate: الأبيض والرمادي الفاتح يبقوا خلفيات كحلي غامق، والنصوص فاتحة بتباين >= 4.5:1 */
   --color-slate-50: #13223e;
@@ -320,4 +479,61 @@ table {
 .dark .bg-white\/95.text-slate-800 {
   background-color: rgba(15, 24, 43, 0.92);
   color: #f1f5f9;
+}
+
+/* ============================================================
+   Design System — overlay motion
+   (the global prefers-reduced-motion block above neutralises these)
+   ============================================================ */
+@keyframes uf-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes uf-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+.uf-modal-backdrop {
+  animation: uf-fade-in var(--uf-duration-fast) var(--uf-ease);
+}
+.uf-modal-panel {
+  animation: uf-modal-in var(--uf-duration) var(--uf-ease);
+}
+
+/* ============================================================
+   Landing — Hybrid Premium dark bands & ambient motion
+   (fixed navy surfaces, identical in light and dark themes)
+   ============================================================ */
+.uf-band {
+  background:
+    radial-gradient(58% 88% at 86% 0%, rgba(36, 107, 253, 0.34), transparent 62%),
+    radial-gradient(46% 72% at 6% 100%, rgba(23, 169, 154, 0.26), transparent 62%),
+    linear-gradient(155deg, #081224 0%, #0b172c 46%, #12284d 100%);
+  color: var(--uf-inverse);
+}
+.uf-grid-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 54px 54px;
+  -webkit-mask-image: radial-gradient(72% 75% at 50% 38%, #000 22%, transparent 78%);
+  mask-image: radial-gradient(72% 75% at 50% 38%, #000 22%, transparent 78%);
+}
+@keyframes uf-float {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+.uf-float {
+  animation: uf-float 5s ease-in-out infinite;
+}
+.uf-float-delayed {
+  animation: uf-float 6s ease-in-out -2.4s infinite;
 }

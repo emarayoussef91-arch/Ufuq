@@ -19,41 +19,61 @@ export default async function TeacherLayout({ children }: { children: React.Reac
   if (session.profile.role !== "teacher") redirect(roleHome(session.profile.role));
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900">لوحة المدرس</h1>
-          <p className="mt-1 text-sm text-slate-500">أهلاً {session.profile.full_name} — أدر كورساتك ودروسك وأرباحك</p>
-        </div>
-        <Link href="/" className="text-xs font-bold text-slate-400 hover:text-brand">
-          ← رجوع للموقع
-        </Link>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-2 shadow-sm lg:sticky lg:top-20">
-          <nav
-            aria-label="تنقل لوحة المدرس"
-            className="flex flex-row gap-1 overflow-x-auto overscroll-x-contain px-0.5 py-0.5 lg:flex-col lg:overflow-visible"
-          >
-            {nav.map((n) => (
-              <Link
-                key={n.href}
-                href={n.href}
-                className="flex min-h-[44px] shrink-0 touch-manipulation items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-indigo-50 hover:text-brand"
-              >
-                <span>{n.icon}</span>
-                {n.label}
-              </Link>
-            ))}
+    <div className="bg-uf-canvas">
+      <section className="uf-band uf-grid-overlay relative overflow-hidden">
+        <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-8 sm:px-6 sm:pb-10 sm:pt-10">
+          <nav aria-label="مسار التصفح" className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+            <Link href="/" className="rounded transition-colors hover:text-white">
+              الرئيسية
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-white">لوحة المدرس</span>
           </nav>
-          {session.isDemo && (
-            <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2.5 text-[11px] font-semibold leading-5 text-amber-800">
-              🧪 وضع تجريبي — التعديلات بتتفعّل بعد ربط Supabase.
-            </p>
-          )}
-        </aside>
-        <div className="min-w-0">{children}</div>
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-[clamp(1.7rem,3.6vw,2.4rem)] font-extrabold leading-[1.3] tracking-[-.01em] text-white">
+                لوحة المدرس
+              </h1>
+              <p className="mt-2 text-sm font-medium text-[#b6c5db]">
+                أهلاً <bdi>{session.profile.full_name}</bdi> — أدر كورساتك ودروسك وأرباحك من مكان واحد.
+              </p>
+            </div>
+            <Link
+              href="/"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-white/20 bg-white/[0.07] px-4 text-xs font-extrabold text-[#dbe6fa] backdrop-blur transition-colors hover:border-white/40 hover:bg-white/[0.14] hover:text-white"
+            >
+              ← رجوع للموقع
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+          <aside className="h-fit rounded-uf-xl border border-uf-border bg-uf-surface p-2 shadow-uf-xs lg:sticky lg:top-20">
+            <nav
+              aria-label="تنقل لوحة المدرس"
+              className="flex flex-row gap-1 overflow-x-auto overscroll-x-contain px-0.5 py-0.5 lg:flex-col lg:overflow-visible"
+            >
+              {nav.map((n) => (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  className="flex min-h-[44px] shrink-0 touch-manipulation items-center gap-2.5 whitespace-nowrap rounded-[11px] px-3 py-2.5 text-sm font-bold text-uf-ink-2 transition-colors duration-200 hover:bg-uf-brand-soft hover:text-uf-brand-ink"
+                >
+                  <span>{n.icon}</span>
+                  {n.label}
+                </Link>
+              ))}
+            </nav>
+            {session.isDemo && (
+              <p className="mt-3 rounded-[11px] bg-uf-warning-soft px-3 py-2.5 text-[11px] font-semibold leading-5 text-uf-warning">
+                🧪 وضع تجريبي — التعديلات بتتفعّل بعد ربط Supabase.
+              </p>
+            )}
+          </aside>
+          <div className="min-w-0">{children}</div>
+        </div>
       </div>
     </div>
   );

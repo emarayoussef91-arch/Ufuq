@@ -2,6 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { changePasswordAction } from "@/app/actions/profile";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
+
+const labelCls = "mb-1.5 block text-[13px] font-bold text-uf-ink";
 
 export default function ChangePasswordForm() {
   const [current, setCurrent] = useState("");
@@ -37,59 +41,63 @@ export default function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-lg font-black text-slate-900">تغيير كلمة المرور</h2>
-      <p className="mt-1 text-xs font-semibold text-slate-400">اختار كلمة المرور اللي تناسبك.</p>
+    <form onSubmit={submit} className="rounded-uf-2xl border border-uf-border bg-uf-surface p-5 shadow-uf-sm sm:p-6">
+      <h2 className="text-lg font-extrabold text-uf-ink">تغيير كلمة المرور</h2>
+      <p className="mt-1 text-xs font-semibold text-uf-ink-3">اختار كلمة المرور اللي تناسبك.</p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-slate-700">كلمة المرور الحالية</label>
-          <input
+          <label htmlFor="pwd-current" className={labelCls}>كلمة المرور الحالية</label>
+          <Input
+            id="pwd-current"
             type="password"
             value={current}
             onChange={(e) => setCurrent(e.target.value)}
             placeholder="••••••••"
             dir="ltr"
             autoComplete="current-password"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-slate-700">الجديدة</label>
-          <input
+          <label htmlFor="pwd-next" className={labelCls}>الجديدة</label>
+          <Input
+            id="pwd-next"
             type="password"
             value={next}
             onChange={(e) => setNext(e.target.value)}
             placeholder="اكتب كلمة المرور الجديدة"
             dir="ltr"
             autoComplete="new-password"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-slate-700">تأكيد الجديدة</label>
-          <input
+          <label htmlFor="pwd-confirm" className={labelCls}>تأكيد الجديدة</label>
+          <Input
+            id="pwd-confirm"
             type="password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             placeholder="اكتبها تاني"
             dir="ltr"
             autoComplete="new-password"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
           />
         </div>
       </div>
 
-      {error && <p className="mt-4 rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-600">{error}</p>}
-      {saved && <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700">تم تغيير كلمة المرور ✅ استخدمها في الدخول الجاي.</p>}
+      {error && (
+        <p role="alert" aria-live="polite" className="mt-4 rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger">
+          {error}
+        </p>
+      )}
+      {saved && (
+        <p role="status" aria-live="polite" className="mt-4 rounded-uf-lg border border-uf-success/25 bg-uf-success-soft px-4 py-2.5 text-sm font-semibold text-uf-success">
+          تم تغيير كلمة المرور ✅ استخدمها في الدخول الجاي.
+        </p>
+      )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="btn-primary mt-5 rounded-xl px-6 py-3 text-sm font-extrabold disabled:opacity-60"
-      >
+      <Button type="submit" loading={pending} disabled={pending} className="mt-5 min-h-[44px]">
         {pending ? "جاري التغيير..." : "تغيير كلمة المرور"}
-      </button>
+      </Button>
     </form>
   );
 }

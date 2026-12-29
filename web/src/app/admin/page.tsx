@@ -12,19 +12,19 @@ export default async function AdminOverviewPage() {
   const s = await getAdminOverview();
 
   const cards = [
-    { label: "طلبات مستنية تأكيد الدفع", value: s.pendingOrders, icon: "🧾", href: "/admin/orders", cls: "border-amber-200 bg-amber-50 text-amber-800" },
-    { label: "كورسات مستنية مراجعة", value: s.pendingCourses, icon: "⏳", href: "/admin/courses", cls: "border-violet-200 bg-violet-50 text-violet-800" },
-    { label: "مدرسون مستنيين اعتماد", value: s.pendingTeachers, icon: "👨‍🏫", href: "/admin/teachers", cls: "border-sky-200 bg-sky-50 text-sky-800" },
-    { label: "كورسات منشورة", value: s.publishedCourses, icon: "✅", href: "/admin/courses", cls: "border-emerald-200 bg-emerald-50 text-emerald-800" },
-    { label: "الواجبات والتسليمات", value: "📋", icon: "📝", href: "/admin/assignments", cls: "border-indigo-200 bg-indigo-50 text-brand" },
-    { label: "إعلانات الإدارة", value: "📢", icon: "📨", href: "/admin/announcements", cls: "border-rose-200 bg-rose-50 text-rose-700" },
+    { label: "طلبات مستنية تأكيد الدفع", value: s.pendingOrders, icon: "🧾", href: "/admin/orders", cls: "border-uf-warning/25 bg-uf-warning-soft text-uf-warning" },
+    { label: "كورسات مستنية مراجعة", value: s.pendingCourses, icon: "⏳", href: "/admin/courses", cls: "border-uf-brand/25 bg-uf-brand-soft text-uf-brand-ink" },
+    { label: "مدرسون مستنيين اعتماد", value: s.pendingTeachers, icon: "👨‍🏫", href: "/admin/teachers", cls: "border-uf-info/25 bg-uf-info-soft text-uf-info" },
+    { label: "كورسات منشورة", value: s.publishedCourses, icon: "✅", href: "/admin/courses", cls: "border-uf-teal/30 bg-uf-teal-soft text-uf-teal-ink" },
+    { label: "الواجبات والتسليمات", value: "📋", icon: "📝", href: "/admin/assignments", cls: "border-uf-brand/25 bg-uf-brand-soft text-uf-brand-ink" },
+    { label: "إعلانات الإدارة", value: "📢", icon: "📨", href: "/admin/announcements", cls: "border-uf-danger/25 bg-uf-danger-soft text-uf-danger" },
   ];
 
   return (
     <div className="space-y-6">
       <div className="grid gap-3 sm:grid-cols-2">
         {cards.map((c) => (
-          <Link key={c.label} href={c.href} className={`card-hover rounded-2xl border p-5 ${c.cls}`}>
+          <Link key={c.label} href={c.href} className={`card-hover rounded-uf-xl border p-5 ${c.cls}`}>
             <div className="flex items-center justify-between">
               <span className="text-2xl">{c.icon}</span>
               <span className="text-3xl font-black">{c.value}</span>
@@ -35,39 +35,39 @@ export default async function AdminOverviewPage() {
         ))}
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-black text-slate-900">ملخص سريع</h2>
+      <div className="rounded-uf-xl border border-uf-border bg-uf-surface p-6 shadow-uf-xs">
+        <h2 className="text-lg font-black text-uf-ink">ملخص سريع</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <div className="text-xs font-bold text-slate-500">زوار اليوم</div>
-            <div className="mt-1 text-2xl font-black text-indigo-600">{s.todayVisits.toLocaleString("ar-EG")}</div>
+            <div className="text-xs font-bold text-uf-ink-3">زوار اليوم</div>
+            <div className="mt-1 text-2xl font-black text-uf-brand-ink">{s.todayVisits.toLocaleString("ar-EG")}</div>
           </div>
           <div>
-            <div className="text-xs font-bold text-slate-500">إجمالي الزيارات</div>
-            <div className="mt-1 text-2xl font-black text-slate-900">{s.totalVisits.toLocaleString("ar-EG")}</div>
+            <div className="text-xs font-bold text-uf-ink-3">إجمالي الزيارات</div>
+            <div className="mt-1 text-2xl font-black text-uf-ink">{s.totalVisits.toLocaleString("ar-EG")}</div>
           </div>
           <div>
-            <div className="text-xs font-bold text-slate-500">المستفيدين (مشتركين)</div>
-            <div className="mt-1 text-2xl font-black text-emerald-600">{s.beneficiaries.toLocaleString("ar-EG")}</div>
+            <div className="text-xs font-bold text-uf-ink-3">المستفيدين (مشتركين)</div>
+            <div className="mt-1 text-2xl font-black text-uf-teal-ink">{s.beneficiaries.toLocaleString("ar-EG")}</div>
           </div>
           <div>
-            <div className="text-xs font-bold text-slate-500">إجمالي الحسابات</div>
-            <div className="mt-1 text-2xl font-black text-slate-900">{s.totalAccounts.toLocaleString("ar-EG")}</div>
+            <div className="text-xs font-bold text-uf-ink-3">إجمالي الحسابات</div>
+            <div className="mt-1 text-2xl font-black text-uf-ink">{s.totalAccounts.toLocaleString("ar-EG")}</div>
           </div>
           <div>
-            <div className="text-xs font-bold text-slate-500">إجمالي الطلبات</div>
-            <div className="mt-1 text-2xl font-black text-slate-900">{s.totalOrders}</div>
+            <div className="text-xs font-bold text-uf-ink-3">إجمالي الطلبات</div>
+            <div className="mt-1 text-2xl font-black text-uf-ink">{s.totalOrders}</div>
           </div>
           <div>
-            <div className="text-xs font-bold text-slate-500">طلبات مدفوعة ومؤكدة</div>
-            <div className="mt-1 text-2xl font-black text-emerald-600">{s.paidOrders}</div>
+            <div className="text-xs font-bold text-uf-ink-3">طلبات مدفوعة ومؤكدة</div>
+            <div className="mt-1 text-2xl font-black text-uf-teal-ink">{s.paidOrders}</div>
           </div>
           <div>
-            <div className="text-xs font-bold text-slate-500">نسبة العمولة الافتراضية</div>
-            <div className="mt-1 text-2xl font-black text-brand">20%</div>
+            <div className="text-xs font-bold text-uf-ink-3">نسبة العمولة الافتراضية</div>
+            <div className="mt-1 text-2xl font-black text-uf-brand-ink">20%</div>
           </div>
         </div>
-        <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-xs font-semibold leading-6 text-slate-500">
+        <p className="mt-4 rounded-xl bg-uf-surface-muted px-4 py-3 text-xs font-semibold leading-6 text-uf-ink-3">
           نسبة العمولة بتتسجل على كل أوردر وقت الشراء، وتقدر تعدّلها لكل مدرس من صفحة «المدرسون». المستحقات بتظهر في صفحة «التحويلات».
         </p>
       </div>

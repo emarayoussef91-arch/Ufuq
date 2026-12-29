@@ -17,21 +17,21 @@ import {
 function HeaderFallback() {
   return (
     <header
-      className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur"
+      className="sticky top-0 z-50 border-b border-uf-border/80 bg-uf-surface/85 backdrop-blur-xl"
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
-          <span aria-hidden="true" className="h-11 w-11 shrink-0 rounded-xl bg-slate-100 md:hidden" />
+          <span aria-hidden="true" className="h-11 w-11 shrink-0 rounded-xl bg-uf-surface-muted md:hidden" />
           <UfuqLogo size="sm" />
           <span className="flex flex-col leading-none">
-            <span className="text-lg font-extrabold text-slate-900 sm:text-xl">أُفُق</span>
-            <span className="hidden text-[11px] font-semibold text-slate-600 sm:block">منصة تعليمية</span>
+            <span className="text-lg font-extrabold text-uf-ink sm:text-xl">أُفُق</span>
+            <span className="mt-0.5 hidden text-[10.5px] font-semibold text-uf-ink-3 sm:block">منصة تعليمية</span>
           </span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="h-10 w-10 animate-pulse rounded-xl bg-slate-100" />
-          <div className="h-10 w-16 animate-pulse rounded-xl bg-slate-100 sm:w-24" />
+          <div className="h-10 w-10 animate-pulse rounded-xl bg-uf-surface-muted" />
+          <div className="h-10 w-16 animate-pulse rounded-xl bg-uf-surface-muted sm:w-24" />
         </div>
       </div>
     </header>

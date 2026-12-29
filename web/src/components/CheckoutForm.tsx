@@ -7,6 +7,8 @@ import { startPaymobPaymentAction } from "@/app/actions/payments";
 import { formatPrice } from "@/lib/format";
 import { SUPPORT_EMAIL } from "@/lib/site-url";
 import type { PaymentSettings } from "@/lib/settings";
+import Button, { buttonClasses } from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 
 type Props = {
   courseId: string;
@@ -30,6 +32,7 @@ type Method = {
 };
 
 const MISSING_HINT = "بيانات الطريقة دي لسه مش متضافة حاليًا — اختار طريقة تانية متاحة أو تواصل مع الدعم.";
+const labelCls = "mb-1.5 block text-[13px] font-bold text-uf-ink";
 
 function buildMethods(payment: PaymentSettings): Method[] {
   const bankHolder = [payment.bank_name, payment.bank_account_name, payment.bank_iban ? `IBAN: ${payment.bank_iban}` : ""]
@@ -156,23 +159,27 @@ export default function CheckoutForm({
 
   if (done) {
     return (
-      <div role="status" aria-live="polite" className="rounded-3xl border border-emerald-200 bg-white p-8 text-center shadow-xl">
-        <div aria-hidden="true" className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-50 text-3xl">✅</div>
-        <h2 className="mt-4 text-2xl font-black text-slate-900">تم إرسال طلبك بنجاح</h2>
-        <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-slate-600">
-          طلب شراء كورس <strong className="text-slate-900">{courseTitle}</strong> وصل لفريق أُفُق.
+      <div role="status" aria-live="polite" className="rounded-uf-2xl border border-uf-teal/35 bg-uf-surface p-8 text-center shadow-uf-md">
+        <div aria-hidden="true" className="mx-auto grid h-16 w-16 place-items-center rounded-uf-lg bg-uf-teal-soft text-uf-teal-ink">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-8 w-8">
+            <path d="m5 12.5 4.5 4.5L19 7.5" />
+          </svg>
+        </div>
+        <h2 className="mt-4 text-2xl font-extrabold text-uf-ink">تم إرسال طلبك بنجاح</h2>
+        <p className="mx-auto mt-2 max-w-md text-sm font-medium leading-[1.9] text-uf-ink-2">
+          طلب شراء كورس <strong className="font-extrabold text-uf-ink">{courseTitle}</strong> وصل لفريق أُفُق.
           هنراجع الإيصال ونفعّل الكورس في حسابك بعد تأكيد الدفع.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {orderId && orderId !== "demo-order" ? (
-            <Link href={`/orders/${orderId}`} className="rounded-xl bg-brand px-6 py-3 text-sm font-extrabold text-white hover:bg-brand-dark">
+            <Link href={`/orders/${orderId}`} className={buttonClasses({ className: "min-h-[44px]" })}>
               تفاصيل الطلب
             </Link>
           ) : null}
-          <Link href="/orders" className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">
+          <Link href="/orders" className={buttonClasses({ variant: "secondary", className: "min-h-[44px]" })}>
             متابعة طلباتي
           </Link>
-          <Link href="/courses" className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">
+          <Link href="/courses" className={buttonClasses({ variant: "secondary", className: "min-h-[44px]" })}>
             تصفّح كورسات تانية
           </Link>
         </div>
@@ -183,10 +190,10 @@ export default function CheckoutForm({
   return (
     <form onSubmit={handleSubmit} className="grid gap-6 md:grid-cols-3" noValidate>
       <div className="space-y-6 md:col-span-2">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-          <h2 className="text-lg font-black text-slate-900">1) اختار طريقة الدفع</h2>
+        <section className="rounded-uf-2xl border border-uf-border bg-uf-surface p-5 shadow-uf-sm sm:p-6">
+          <h2 className="text-lg font-extrabold text-uf-ink">1) اختار طريقة الدفع</h2>
           {!anyManualConfigured && !paymobEnabled && (
-            <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold leading-6 text-amber-900">
+            <p className="mt-3 rounded-uf-lg border border-uf-warning/25 bg-uf-warning-soft px-4 py-3 text-xs font-semibold leading-[1.8] text-uf-warning">
               طرق الدفع اليدوي لم تُضبط بعد من لوحة الإدارة. يمكنك التواصل مع الدعم على{" "}
               <a href={`mailto:${SUPPORT_EMAIL}`} className="font-bold underline" dir="ltr">
                 {SUPPORT_EMAIL}
@@ -205,83 +212,85 @@ export default function CheckoutForm({
                   setMethod(m.id);
                   setError("");
                 }}
-                className={`min-h-[82px] rounded-2xl border-2 p-4 text-right transition ${
-                  method === m.id ? "border-brand bg-indigo-50/70" : "border-slate-200 hover:border-slate-300"
+                className={`min-h-[82px] rounded-uf-xl border-2 p-4 text-start transition-[border-color,background-color,box-shadow] duration-200 ${
+                  method === m.id
+                    ? "border-uf-brand bg-uf-brand-soft shadow-uf-xs"
+                    : "border-uf-border bg-uf-surface hover:border-uf-brand/40"
                 }`}
               >
                 <span aria-hidden="true" className="text-2xl">{m.icon}</span>
-                <span className="mt-2 block text-sm font-extrabold text-slate-900">{m.label}</span>
+                <span className="mt-2 block text-sm font-extrabold text-uf-ink">{m.label}</span>
                 {m.id === "paymob" ? (
-                  <span className="mt-0.5 block text-xs font-bold text-emerald-700">تفعيل تلقائي بعد نجاح الدفع</span>
+                  <span className="mt-0.5 block text-xs font-bold text-uf-teal-ink">تفعيل تلقائي بعد نجاح الدفع</span>
                 ) : (
-                  <span className="mt-0.5 block text-xs font-semibold text-slate-600">مراجعة يدوية للإيصال</span>
+                  <span className="mt-0.5 block text-xs font-semibold text-uf-ink-3">مراجعة يدوية للإيصال</span>
                 )}
               </button>
             ))}
           </div>
-          <div className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-sm font-semibold leading-7 text-slate-700">
+          <div className="mt-4 rounded-uf-lg border border-uf-border bg-uf-surface-muted px-4 py-3 text-sm font-semibold leading-[1.9] text-uf-ink-2">
             <p>{activeMethod.hint}</p>
             {activeMethod.highlight && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span
                   dir="ltr"
-                  className="select-all rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-base font-black tracking-wide text-brand"
+                  className="select-all rounded-[10px] border border-uf-brand/30 bg-uf-brand-soft px-3 py-1.5 text-base font-extrabold tracking-wide text-uf-brand-ink"
                 >
                   {activeMethod.highlight}
                 </span>
-                {activeMethod.holder && <span className="text-xs font-bold text-slate-600">{activeMethod.holder}</span>}
+                {activeMethod.holder && <span className="text-xs font-bold text-uf-ink-2">{activeMethod.holder}</span>}
               </div>
             )}
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-          <h2 className="text-lg font-black text-slate-900">2) بيانات الدفع</h2>
+        <section className="rounded-uf-2xl border border-uf-border bg-uf-surface p-5 shadow-uf-sm sm:p-6">
+          <h2 className="text-lg font-extrabold text-uf-ink">2) بيانات الدفع</h2>
           {isOnline ? (
             <div className="mt-4 space-y-4">
-              <p className="rounded-xl bg-indigo-50 px-4 py-3 text-sm font-semibold leading-7 text-indigo-900">
+              <p className="rounded-uf-lg border border-uf-brand/20 bg-uf-brand-soft px-4 py-3 text-sm font-semibold leading-[1.9] text-uf-brand-ink">
                 💳 مش محتاج إيصال — هتتوجه لصفحة Paymob الآمنة (بطاقات بنكية / محفظة إلكترونية) وبعد نجاح الدفع
                 الكورس هيتفعّل تلقائيًا وترجع لصفحة طلبك.
               </p>
               <div>
-                <label htmlFor="checkout-coupon-online" className="mb-1.5 block text-sm font-bold text-slate-700">
+                <label htmlFor="checkout-coupon-online" className={labelCls}>
                   كوبون خصم (اختياري)
                 </label>
-                <input
+                <Input
                   id="checkout-coupon-online"
                   value={coupon}
                   onChange={(e) => setCoupon(e.target.value.toUpperCase())}
                   placeholder="UFUQ20"
                   dir="ltr"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
                 />
               </div>
             </div>
           ) : (
             <div className="mt-4 space-y-4">
               <div>
-                <label htmlFor="checkout-reference" className="mb-1.5 block text-sm font-bold text-slate-700">
+                <label htmlFor="checkout-reference" className={labelCls}>
                   رقم العملية / رقم المحفظة *
                 </label>
-                <input
+                <Input
                   id="checkout-reference"
                   value={reference}
                   onChange={(e) => setReference(e.target.value)}
                   placeholder="مثال: 01234567890 أو رقم عملية إنستاباي"
                   dir="ltr"
                   required
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
                 />
               </div>
               <div>
-                <label htmlFor="checkout-receipt" className="mb-1.5 block text-sm font-bold text-slate-700">
+                <label htmlFor="checkout-receipt" className={labelCls}>
                   صورة الإيصال *
                 </label>
                 <label
                   htmlFor="checkout-receipt"
-                  className="flex min-h-[72px] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand"
+                  className="flex min-h-[72px] cursor-pointer items-center justify-center gap-2 rounded-uf-lg border-2 border-dashed border-uf-border-strong bg-uf-surface-muted px-4 py-5 text-center text-sm font-semibold text-uf-ink-2 transition-colors duration-200 hover:border-uf-brand hover:bg-uf-brand-soft hover:text-uf-brand-ink"
                 >
-                  <span aria-hidden="true">📤</span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0">
+                    <path d="M12 16V5M8 8.5 12 4.5l4 4M5 16.5v2A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-2" />
+                  </svg>
                   <span className="break-all">
                     {receipt ? receipt.name : "اضغط لرفع صورة الإيصال (JPG / PNG / WebP / PDF — حد أقصى 5 ميجا)"}
                   </span>
@@ -295,16 +304,15 @@ export default function CheckoutForm({
                 />
               </div>
               <div>
-                <label htmlFor="checkout-coupon" className="mb-1.5 block text-sm font-bold text-slate-700">
+                <label htmlFor="checkout-coupon" className={labelCls}>
                   كوبون خصم (اختياري)
                 </label>
-                <input
+                <Input
                   id="checkout-coupon"
                   value={coupon}
                   onChange={(e) => setCoupon(e.target.value.toUpperCase())}
                   placeholder="UFUQ20"
                   dir="ltr"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
                 />
               </div>
             </div>
@@ -313,46 +321,48 @@ export default function CheckoutForm({
       </div>
 
       <aside>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/50 sm:p-6 dark:shadow-none">
-          <h2 className="text-lg font-black text-slate-900">ملخص الطلب</h2>
+        <div className="rounded-uf-2xl border border-uf-border bg-uf-surface p-5 shadow-uf-md sm:p-6 md:sticky md:top-24">
+          <h2 className="text-lg font-extrabold text-uf-ink">ملخص الطلب</h2>
           <div className="mt-4 space-y-3 text-sm">
             <div className="flex justify-between gap-3">
-              <span className="text-slate-600">الكورس</span>
-              <span className="break-words text-left font-bold text-slate-900"><bdi>{courseTitle}</bdi></span>
+              <span className="text-uf-ink-3">الكورس</span>
+              <span className="break-words text-end font-bold text-uf-ink"><bdi>{courseTitle}</bdi></span>
             </div>
             <div className="flex justify-between gap-3">
-              <span className="text-slate-600">طريقة الدفع</span>
-              <span className="font-bold text-slate-900">{activeMethod.label}</span>
+              <span className="text-uf-ink-3">طريقة الدفع</span>
+              <span className="font-bold text-uf-ink">{activeMethod.label}</span>
             </div>
-            <div className="flex items-baseline justify-between border-t border-slate-100 pt-3">
-              <span className="font-bold text-slate-700">الإجمالي</span>
-              <span className="text-2xl font-black text-brand">{formatPrice(amount)}</span>
+            <div className="flex items-baseline justify-between border-t border-uf-border pt-3">
+              <span className="font-bold text-uf-ink-2">الإجمالي</span>
+              <span className="text-2xl font-extrabold text-uf-brand-ink">{formatPrice(amount)}</span>
             </div>
             {coupon.trim() && (
-              <p className="text-xs font-semibold text-slate-600">* الخصم (لو الكوبون صالح) بيتحسب على السيرفر تلقائيًا عند التأكيد.</p>
+              <p className="text-xs font-semibold text-uf-ink-3">
+                * الخصم (لو الكوبون صالح) بيتحسب على السيرفر تلقائيًا عند التأكيد.
+              </p>
             )}
           </div>
 
-          <p className="mt-4 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs font-semibold leading-6 text-slate-700">
+          <p className="mt-4 rounded-uf-lg border border-uf-border bg-uf-surface-muted px-3.5 py-2.5 text-xs font-semibold leading-[1.8] text-uf-ink-2">
             {isOnline
               ? "يتم تفعيل الكورس تلقائيًا فور تأكيد نجاح العملية من بوابة الدفع."
               : "بعد تحويل المبلغ ورفع الإيصال، فريق أُفُق هيراجع طلبك ويفعّل الكورس بعد تأكيد الدفع."}
           </p>
 
           {error && (
-            <p role="alert" aria-live="polite" className="mt-4 rounded-xl bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
+            <p role="alert" aria-live="polite" className="mt-4 rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-xs font-semibold leading-[1.8] text-uf-danger">
               {error}
             </p>
           )}
 
-          <button
+          <Button
             type="submit"
+            variant={isOnline ? "teal" : "primary"}
+            size="lg"
+            fullWidth
+            loading={pending}
             disabled={pending || (!isOnline && !activeMethod.configured)}
-            className={`mt-5 min-h-[48px] w-full rounded-xl px-6 py-3.5 text-sm font-extrabold text-white shadow-lg transition disabled:cursor-not-allowed disabled:opacity-60 ${
-              isOnline
-                ? "bg-emerald-700 shadow-emerald-500/25 hover:bg-emerald-800"
-                : "bg-brand shadow-indigo-500/25 hover:bg-brand-dark"
-            }`}
+            className="mt-5 min-h-[48px]"
           >
             {pending
               ? isOnline
@@ -361,13 +371,13 @@ export default function CheckoutForm({
               : isOnline
                 ? "الدفع الآن إلكترونيًا"
                 : "إرسال الطلب للمراجعة"}
-          </button>
+          </Button>
 
-          <div className="mt-3 flex flex-col items-center gap-1.5 text-xs font-semibold text-slate-600">
-            <Link href="/refund-policy" className="text-brand hover:underline">
+          <div className="mt-4 flex flex-col items-center gap-1.5 border-t border-uf-border pt-3.5 text-xs font-semibold text-uf-ink-3">
+            <Link href="/refund-policy" className="text-uf-brand-ink hover:underline">
               سياسة الاسترجاع
             </Link>
-            <Link href={`/courses/${courseSlug}`} className="hover:text-brand">
+            <Link href={`/courses/${courseSlug}`} className="transition-colors hover:text-uf-ink">
               ← رجوع لصفحة الكورس
             </Link>
           </div>

@@ -135,7 +135,7 @@ export default function MobileNav({
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-controls="mobile-nav-drawer"
-        className="grid h-11 w-11 shrink-0 touch-manipulation place-items-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="grid h-11 w-11 shrink-0 touch-manipulation place-items-center rounded-xl border border-uf-border bg-uf-surface text-uf-ink-2 shadow-uf-xs transition-[border-color,background-color,color] duration-200 hover:border-uf-brand hover:bg-uf-brand-soft hover:text-uf-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uf-brand"
       >
         <svg
           className="h-5 w-5"
@@ -161,13 +161,13 @@ export default function MobileNav({
             id="mobile-nav-drawer"
           >
             <div
-              className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
+              className="fixed inset-0 bg-uf-navy-950/60 backdrop-blur-sm"
               onClick={closeDrawer}
               aria-hidden="true"
             />
             <div
               ref={drawerRef}
-              className="fixed inset-y-0 right-0 flex w-[min(88vw,340px)] flex-col overflow-hidden bg-white shadow-2xl sm:w-[380px]"
+              className="fixed inset-y-0 start-0 flex w-[min(88vw,340px)] flex-col overflow-hidden border-e border-uf-border bg-uf-surface text-uf-ink shadow-uf-lg sm:w-[380px]"
               style={{
                 paddingTop: "max(1rem, env(safe-area-inset-top))",
                 paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
@@ -175,7 +175,7 @@ export default function MobileNav({
                 paddingLeft: "max(1rem, env(safe-area-inset-left))",
               }}
             >
-              <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-4">
+              <div className="flex items-center justify-between gap-2 border-b border-uf-border pb-4">
                 <Link
                   href="/"
                   onClick={() => setOpen(false)}
@@ -183,8 +183,8 @@ export default function MobileNav({
                 >
                   <UfuqLogo size="sm" />
                   <span className="flex flex-col leading-none">
-                    <span className="text-xl font-extrabold text-slate-900">أُفُق</span>
-                    <span className="mt-1 text-[11px] font-semibold text-slate-500">منصة تعليمية</span>
+                    <span className="text-xl font-extrabold text-uf-ink">أُفُق</span>
+                    <span className="mt-1 text-[11px] font-semibold text-uf-ink-3">منصة تعليمية</span>
                   </span>
                 </Link>
                 <button
@@ -192,7 +192,7 @@ export default function MobileNav({
                   type="button"
                   onClick={closeDrawer}
                   aria-label="إغلاق القائمة"
-                  className="grid h-11 w-11 shrink-0 touch-manipulation place-items-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  className="grid h-11 w-11 shrink-0 touch-manipulation place-items-center rounded-xl border border-uf-border bg-uf-surface text-uf-ink-2 transition-[border-color,background-color,color] duration-200 hover:border-uf-brand hover:bg-uf-brand-soft hover:text-uf-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uf-brand"
                 >
                   <svg
                     className="h-5 w-5"
@@ -221,10 +221,10 @@ export default function MobileNav({
                       href={item.href}
                       onClick={() => setOpen(false)}
                       aria-current={active ? "page" : undefined}
-                      className={`flex min-h-[46px] touch-manipulation items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-bold transition ${
+                      className={`flex min-h-[46px] touch-manipulation items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-colors ${
                         active
-                          ? "bg-indigo-50 text-brand ring-1 ring-indigo-100"
-                          : "text-slate-700 hover:bg-slate-100 hover:text-brand"
+                          ? "bg-uf-brand-soft text-uf-brand-ink ring-1 ring-uf-brand/20"
+                          : "text-uf-ink-2 hover:bg-uf-surface-muted hover:text-uf-ink"
                       }`}
                     >
                       <span aria-hidden="true" className="text-base">
@@ -232,7 +232,7 @@ export default function MobileNav({
                       </span>
                       <span className="min-w-0 flex-1 truncate">{item.label}</span>
                       {typeof item.badge === "number" && item.badge > 0 && (
-                        <span className="grid min-h-[20px] min-w-[20px] shrink-0 place-items-center rounded-full bg-rose-500 px-1.5 text-[10px] font-black leading-none text-white">
+                        <span className="grid min-h-[20px] min-w-[20px] shrink-0 place-items-center rounded-full bg-uf-danger-solid px-1.5 text-[10px] font-black leading-none text-white">
                           {item.badge > 99 ? "99+" : item.badge}
                         </span>
                       )}
@@ -241,45 +241,45 @@ export default function MobileNav({
                 })}
               </nav>
 
-              <div className="mt-4 space-y-2.5 border-t border-slate-200 pt-4">
+              <div className="mt-4 space-y-2.5 border-t border-uf-border pt-4">
                 {isAuthenticated ? (
                   <>
                     {userName && (
-                      <div className="flex items-center gap-2.5 rounded-2xl bg-slate-50 px-3 py-2.5">
+                      <div className="flex items-center gap-2.5 rounded-uf-lg border border-uf-border bg-uf-surface-muted px-3 py-2.5">
                         <span
                           aria-hidden="true"
-                          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-indigo-50 text-sm font-black text-brand"
+                          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#246bfd,#17a99a)] text-sm font-black text-white"
                         >
                           {userName.slice(0, 1)}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-extrabold text-slate-800">{userName}</span>
-                          <span className="block text-[11px] font-semibold text-slate-500">{roleLabel(role)}</span>
+                          <span className="block truncate text-sm font-extrabold text-uf-ink">{userName}</span>
+                          <span className="block text-[11px] font-semibold text-uf-ink-3">{roleLabel(role)}</span>
                         </span>
                       </div>
                     )}
-                    <LogoutButton className="flex min-h-[46px] w-full touch-manipulation items-center justify-center border border-slate-200 text-slate-700 hover:border-rose-200" />
+                    <LogoutButton className="flex min-h-[46px] w-full touch-manipulation items-center justify-center rounded-xl border border-uf-border-strong text-uf-ink-2 hover:border-uf-danger/40 hover:text-uf-danger" />
                   </>
                 ) : (
                   <>
                     <Link
                       href="/login"
                       onClick={() => setOpen(false)}
-                      className="flex min-h-[46px] w-full touch-manipulation items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-800 transition hover:border-brand hover:text-brand"
+                      className="flex min-h-[46px] w-full touch-manipulation items-center justify-center rounded-xl border border-uf-border-strong bg-uf-surface px-4 py-2.5 text-sm font-bold text-uf-ink transition-colors hover:border-uf-brand hover:text-uf-brand-ink"
                     >
                       تسجيل الدخول
                     </Link>
                     <Link
                       href="/register?role=student"
                       onClick={() => setOpen(false)}
-                      className="flex min-h-[46px] w-full touch-manipulation items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-brand-dark"
+                      className="flex min-h-[46px] w-full touch-manipulation items-center justify-center rounded-xl bg-uf-brand px-4 py-2.5 text-sm font-extrabold text-white shadow-[0_10px_22px_-12px_rgba(36,107,253,.6)] transition-colors hover:bg-uf-brand-hover"
                     >
                       حساب طالب جديد
                     </Link>
                     <Link
                       href="/register?role=teacher"
                       onClick={() => setOpen(false)}
-                      className="flex min-h-[46px] w-full touch-manipulation items-center justify-center rounded-xl bg-indigo-50 px-4 py-2.5 text-sm font-extrabold text-brand transition hover:bg-indigo-100"
+                      className="flex min-h-[46px] w-full touch-manipulation items-center justify-center rounded-xl bg-uf-brand-soft px-4 py-2.5 text-sm font-extrabold text-uf-brand-ink transition-colors hover:bg-uf-surface-muted"
                     >
                       سجّل كمدرس
                     </Link>

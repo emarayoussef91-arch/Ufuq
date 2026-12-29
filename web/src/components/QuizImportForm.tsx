@@ -24,7 +24,7 @@ const TYPE_LABELS: Record<ImportQuestionType, string> = {
 };
 
 const inputCls =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-indigo-100";
+  "w-full rounded-xl border border-uf-border bg-uf-surface px-3 py-2 text-sm outline-none transition focus:border-uf-brand focus:ring-2 focus:ring-uf-brand/20";
 
 function stripKey(row: DraftRow): ImportDraft {
   return {
@@ -185,9 +185,9 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
   return (
     <div className="mt-4 space-y-4">
       {/* رفع الملف + القالب */}
-      <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-[1fr_auto]">
+      <div className="grid gap-3 rounded-uf-xl border border-uf-border bg-uf-surface-muted p-4 md:grid-cols-[1fr_auto]">
         <div>
-          <label htmlFor={`import-file-${quizId}`} className="mb-1.5 block text-xs font-bold text-slate-600">
+          <label htmlFor={`import-file-${quizId}`} className="mb-1.5 block text-xs font-bold text-uf-ink-2">
             ارفع ملف أسئلة (Word .docx / Excel .xlsx أو .xls أو .csv / PDF / نص .txt)
           </label>
           <input
@@ -197,9 +197,9 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
             accept=".xlsx,.xls,.csv,.docx,.pdf,.txt"
             disabled={busy || drafts.length >= 300}
             onChange={(e) => void handleFile(e.target.files?.[0] ?? null)}
-            className="block w-full cursor-pointer rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 file:mr-3 file:cursor-pointer file:border-0 file:bg-brand file:px-4 file:py-2.5 file:text-xs file:font-extrabold file:text-white hover:file:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
+            className="block w-full cursor-pointer rounded-xl border border-uf-border bg-uf-surface text-xs font-semibold text-uf-ink-2 file:mr-3 file:cursor-pointer file:border-0 file:bg-uf-brand file:px-4 file:py-2.5 file:text-xs file:font-extrabold file:text-white hover:file:bg-uf-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
           />
-          <p className="mt-1.5 text-[11px] font-semibold leading-5 text-slate-500">
+          <p className="mt-1.5 text-[11px] font-semibold leading-5 text-uf-ink-3">
             {parsing
               ? "⏳ جاري قراءة الملف وتحليل الأسئلة..."
               : `أقصى حجم ${Math.round(MAX_IMPORT_FILE_BYTES / (1024 * 1024))} ميجا • PDF لازم يكون فيه نص (مش صور ممسوحة ضوئيًا) • تقدر ترفع أكتر من ملف أو تضيف نص ملصوق والكل بيتجمع في المعاينة.`}
@@ -209,19 +209,19 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
           <a
             href="/teacher/quizzes/template"
             download
-            className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-center text-xs font-extrabold text-brand transition hover:bg-indigo-100"
+            className="rounded-xl border border-uf-brand/25 bg-uf-brand-soft px-4 py-2.5 text-center text-xs font-extrabold text-uf-brand-ink transition hover:bg-uf-brand-soft"
           >
             ⬇️ تحميل قالب Excel جاهز
           </a>
-          <span className="text-center text-[10px] font-semibold text-slate-400">
+          <span className="text-center text-[10px] font-semibold text-uf-ink-3">
             الأعمدة: نوع السؤال | نص السؤال | اختيار أ | اختيار ب | اختيار ج | اختيار د | الإجابة الصحيحة | الدرجة
           </span>
         </div>
       </div>
 
       {/* لصق النص */}
-      <details className="rounded-2xl border border-slate-200 bg-white p-4">
-        <summary className="cursor-pointer select-none text-xs font-extrabold text-brand hover:underline">
+      <details className="rounded-uf-xl border border-uf-border bg-uf-surface p-4">
+        <summary className="cursor-pointer select-none text-xs font-extrabold text-uf-brand-ink hover:underline">
           📋 أو الصق الأسئلة كنص / جدول من Excel
         </summary>
         <div className="mt-3 space-y-2">
@@ -242,18 +242,18 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
 الإجابة: صح
 
 مثال 2 (جدول من Excel): الصق الصفوف بأعمدتها هنا مباشرة.`}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-6 text-slate-700 outline-none focus:border-brand focus:bg-white"
+            className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2.5 text-xs leading-6 text-uf-ink-2 outline-none focus:border-uf-brand focus:bg-uf-surface"
           />
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleParsePaste}
               disabled={busy}
-              className="rounded-xl bg-brand px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-brand-dark disabled:opacity-60"
+              className="rounded-xl bg-uf-brand px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-uf-brand-hover disabled:opacity-60"
             >
               تحليل النص وإضافته للمعاينة
             </button>
-            <span className="text-[11px] font-semibold text-slate-400">
+            <span className="text-[11px] font-semibold text-uf-ink-3">
               الأسئلة ممكن تكون مرقّمة 1) / 2. أو تبدأ بـ «س:» — والاختيارات أ) ب) ج) د) أو - — والإجابة «الإجابة: أ» — والدرجة «الدرجة: 2».
             </span>
           </div>
@@ -261,12 +261,12 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
       </details>
 
       {notice && (
-        <p role="status" aria-live="polite" className="rounded-xl bg-emerald-50 px-4 py-3 text-xs font-bold leading-6 text-emerald-800">
+        <p role="status" aria-live="polite" className="rounded-xl bg-uf-teal-soft px-4 py-3 text-xs font-bold leading-6 text-uf-teal-ink">
           {notice}
         </p>
       )}
       {parseErrors.length > 0 && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold leading-6 text-amber-800">
+        <div className="rounded-xl border border-uf-warning/25 bg-uf-warning-soft px-4 py-3 text-xs font-semibold leading-6 text-uf-warning">
           <p className="font-extrabold">⚠️ فيه ملاحظات من قراءة الملف (مش هتمنع باقي الأسئلة):</p>
           <ul className="mt-1 list-inside list-disc space-y-0.5">
             {parseErrors.slice(0, 8).map((msg, i) => (
@@ -277,7 +277,7 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
         </div>
       )}
       {error && (
-        <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-xs font-bold leading-6 text-rose-700">
+        <p role="alert" className="rounded-xl bg-uf-danger-soft px-4 py-3 text-xs font-bold leading-6 text-uf-danger">
           ⚠️ {error}
         </p>
       )}
@@ -285,11 +285,11 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
       {/* المعاينة القابلة للتعديل */}
       {drafts.length > 0 && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/60 px-4 py-3">
-            <div className="text-xs font-extrabold leading-6 text-slate-700">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-uf-xl border border-uf-brand/25 bg-uf-brand-soft/60 px-4 py-3">
+            <div className="text-xs font-extrabold leading-6 text-uf-ink-2">
               👀 معاينة قبل الحفظ: {drafts.length} سؤال • جاهز للحفظ:{" "}
-              <span className="text-emerald-700">{validCount}</span> • محتاج تعديل:{" "}
-              <span className={invalidCount > 0 ? "text-rose-600" : "text-slate-500"}>{invalidCount}</span> • إجمالي الدرجات:{" "}
+              <span className="text-uf-teal-ink">{validCount}</span> • محتاج تعديل:{" "}
+              <span className={invalidCount > 0 ? "text-uf-danger" : "text-uf-ink-3"}>{invalidCount}</span> • إجمالي الدرجات:{" "}
               {totalPoints.toLocaleString("ar-EG")}
             </div>
             <button
@@ -301,7 +301,7 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
                 setNotice("");
               }}
               disabled={saving}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-extrabold text-slate-500 hover:border-rose-200 hover:text-rose-600 disabled:opacity-60"
+              className="rounded-xl border border-uf-border bg-uf-surface px-3 py-2 text-[11px] font-extrabold text-uf-ink-3 hover:border-uf-danger/25 hover:text-uf-danger disabled:opacity-60"
             >
               🗑️ مسح المعاينة كلها
             </button>
@@ -316,26 +316,26 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
               return (
                 <li
                   key={row.key}
-                  className={`rounded-2xl border p-4 ${
-                    invalid ? "border-rose-300 bg-rose-50/40" : "border-slate-200 bg-white"
+                  className={`rounded-uf-xl border p-4 ${
+                    invalid ? "border-uf-danger/25 bg-uf-danger-soft/40" : "border-uf-border bg-uf-surface"
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-black text-slate-600">
+                      <span className="rounded-lg bg-uf-surface-muted px-2 py-0.5 text-[11px] font-black text-uf-ink-2">
                         سؤال {index + 1}
                       </span>
                       {row.source && (
-                        <span className="rounded-lg bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-400">
+                        <span className="rounded-lg bg-uf-surface-muted px-2 py-0.5 text-[10px] font-semibold text-uf-ink-3">
                           {row.source}
                         </span>
                       )}
                       {invalid ? (
-                        <span className="rounded-lg bg-rose-100 px-2 py-0.5 text-[10px] font-extrabold text-rose-700">
+                        <span className="rounded-lg bg-uf-danger-soft px-2 py-0.5 text-[10px] font-extrabold text-uf-danger">
                           يحتاج تعديل
                         </span>
                       ) : (
-                        <span className="rounded-lg bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">
+                        <span className="rounded-lg bg-uf-teal-soft px-2 py-0.5 text-[10px] font-extrabold text-uf-teal-ink">
                           جاهز ✓
                         </span>
                       )}
@@ -344,7 +344,7 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
                       type="button"
                       onClick={() => removeDraft(row.key)}
                       disabled={saving}
-                      className="rounded-lg px-2 py-1 text-[11px] font-extrabold text-rose-500 transition hover:bg-rose-50 hover:underline disabled:opacity-60"
+                      className="rounded-lg px-2 py-1 text-[11px] font-extrabold text-uf-danger transition hover:bg-uf-danger-soft hover:underline disabled:opacity-60"
                     >
                       حذف السؤال
                     </button>
@@ -352,7 +352,7 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
 
                   <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_160px]">
                     <div>
-                      <label htmlFor={`qtype-${row.key}`} className="mb-1 block text-[11px] font-bold text-slate-600">
+                      <label htmlFor={`qtype-${row.key}`} className="mb-1 block text-[11px] font-bold text-uf-ink-2">
                         نوع السؤال
                       </label>
                       <select
@@ -369,7 +369,7 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
                       </select>
                     </div>
                     <div>
-                      <label htmlFor={`points-${row.key}`} className="mb-1 block text-[11px] font-bold text-slate-600">
+                      <label htmlFor={`points-${row.key}`} className="mb-1 block text-[11px] font-bold text-uf-ink-2">
                         درجة السؤال
                       </label>
                       <input
@@ -387,7 +387,7 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
                   </div>
 
                   <div className="mt-3">
-                    <label htmlFor={`qtext-${row.key}`} className="mb-1 block text-[11px] font-bold text-slate-600">
+                    <label htmlFor={`qtext-${row.key}`} className="mb-1 block text-[11px] font-bold text-uf-ink-2">
                       نص السؤال *
                     </label>
                     <textarea
@@ -397,13 +397,13 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
                       rows={2}
                       aria-invalid={invalid}
                       dir="auto"
-                      className={`${inputCls} leading-6 ${invalid ? "border-rose-300" : ""}`}
+                      className={`${inputCls} leading-6 ${invalid ? "border-uf-danger/25" : ""}`}
                     />
                   </div>
 
                   {row.question_type === "mcq" && (
                     <div className="mt-3">
-                      <div className="mb-1 flex flex-wrap items-center gap-2 text-[11px] font-bold text-slate-600">
+                      <div className="mb-1 flex flex-wrap items-center gap-2 text-[11px] font-bold text-uf-ink-2">
                         <span>الاختيارات * (2 على الأقل — علّم الدايرة اللي جنب الإجابة الصحيحة)</span>
                       </div>
                       <div className="grid gap-2 sm:grid-cols-2">
@@ -419,7 +419,7 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
                               aria-label={`الإجابة الصحيحة هي الاختيار ${LETTERS[i]}`}
                               className="h-4 w-4 shrink-0 accent-emerald-600"
                             />
-                            <span className="w-5 shrink-0 text-xs font-extrabold text-slate-500">
+                            <span className="w-5 shrink-0 text-xs font-extrabold text-uf-ink-3">
                               {LETTERS[i]})
                             </span>
                             <input
@@ -428,13 +428,13 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
                               onChange={(e) => setOption(row, i, e.target.value)}
                               placeholder={`الاختيار ${LETTERS[i]}${i < 2 ? " *" : " (اختياري)"}`}
                               dir="auto"
-                              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-indigo-100"
+                              className="w-full rounded-xl border border-uf-border bg-uf-surface px-3 py-2 text-sm outline-none transition focus:border-uf-brand focus:ring-2 focus:ring-uf-brand/20"
                             />
                           </div>
                         ))}
                       </div>
                       {!opts[0] && !opts[1] && (
-                        <p className="mt-1.5 text-[11px] font-semibold text-slate-400">
+                        <p className="mt-1.5 text-[11px] font-semibold text-uf-ink-3">
                           لو الاختيارات الأصلية مش موجودة، اكتب الاختيارات هنا وحدد الصح.
                         </p>
                       )}
@@ -443,13 +443,13 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
 
                   {row.question_type === "true_false" && (
                     <div className="mt-3">
-                      <div className="mb-1 text-[11px] font-bold text-slate-600">الإجابة الصحيحة *</div>
+                      <div className="mb-1 text-[11px] font-bold text-uf-ink-2">الإجابة الصحيحة *</div>
                       <div className="grid gap-2 sm:grid-cols-2">
                         <label
                           className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-extrabold transition ${
                             row.correct_option === 0
-                              ? "border-emerald-400 bg-emerald-50 text-emerald-700"
-                              : "border-slate-200 bg-white text-slate-600"
+                              ? "border-uf-teal/30 bg-uf-teal-soft text-uf-teal-ink"
+                              : "border-uf-border bg-uf-surface text-uf-ink-2"
                           }`}
                         >
                           <input
@@ -465,8 +465,8 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
                         <label
                           className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-extrabold transition ${
                             row.correct_option === 1
-                              ? "border-rose-400 bg-rose-50 text-rose-700"
-                              : "border-slate-200 bg-white text-slate-600"
+                              ? "border-uf-danger/25 bg-uf-danger-soft text-uf-danger"
+                              : "border-uf-border bg-uf-surface text-uf-ink-2"
                           }`}
                         >
                           <input
@@ -484,13 +484,13 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
                   )}
 
                   {row.question_type === "essay" && (
-                    <p className="mt-3 rounded-xl border border-violet-100 bg-violet-50/60 px-3 py-2 text-[11px] font-semibold leading-6 text-violet-800">
+                    <p className="mt-3 rounded-xl border border-uf-brand/25 bg-uf-brand-soft/60 px-3 py-2 text-[11px] font-semibold leading-6 text-uf-brand-ink">
                       ✍️ سؤال مقالي — الطالب يكتب الإجابة و/أو يرفع ملف، وإنت تصححه يدويًا من «نتائج الطلبة».
                     </p>
                   )}
 
                   {invalid && (
-                    <p className="mt-3 rounded-xl bg-rose-100/70 px-3 py-2 text-[11px] font-extrabold text-rose-700">
+                    <p className="mt-3 rounded-xl bg-uf-danger-soft/70 px-3 py-2 text-[11px] font-extrabold text-uf-danger">
                       ⚠️ {errorText}
                     </p>
                   )}
@@ -502,21 +502,21 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
       )}
 
       {drafts.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="flex flex-wrap items-center gap-2 rounded-uf-xl border border-uf-border bg-uf-surface p-4">
           <button
             type="button"
             onClick={handleSave}
             disabled={busy || invalidCount > 0}
-            className="rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-md shadow-emerald-500/20 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-xl bg-uf-teal px-5 py-2.5 text-xs font-extrabold text-white shadow-uf-sm transition hover:bg-uf-teal disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? "⏳ جاري حفظ الأسئلة..." : `💾 حفظ كل الأسئلة (${drafts.length})`}
           </button>
           {invalidCount > 0 ? (
-            <span className="text-[11px] font-bold text-rose-600">
+            <span className="text-[11px] font-bold text-uf-danger">
               صحّح {invalidCount} سؤال بالأحمر الأول عشان تقدر تحفظ.
             </span>
           ) : (
-            <span className="text-[11px] font-semibold text-slate-500">
+            <span className="text-[11px] font-semibold text-uf-ink-3">
               الحفظ بيضيف كل الأسئلة مرة واحدة لامتحان «{quizId.slice(0, 8)}...» — مش هيتم حفظ حاجة قبل ما تضغط الزرار ده.
             </span>
           )}

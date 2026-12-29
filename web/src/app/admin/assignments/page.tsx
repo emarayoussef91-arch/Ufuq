@@ -21,38 +21,38 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-black text-slate-900">📋 الواجبات والتسليمات</h2>
-        <p className="mt-1 text-sm leading-6 text-slate-600">
+        <h2 className="text-xl font-black text-uf-ink">📋 الواجبات والتسليمات</h2>
+        <p className="mt-1 text-sm leading-6 text-uf-ink-2">
           إدارة كاملة لكل واجبات المنصة: أنشئ واجب لأي كورس، عدّل المواعيد والدرجات والمرفقات، صحّح تسليمات الطلبة، أو احذف
           واجب نهائيًا. المدرس بيشوف نفس الواجبات في لوحته.
         </p>
       </div>
 
       {msg && (
-        <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+        <p role="status" className="rounded-xl bg-uf-teal-soft px-4 py-3 text-sm font-semibold text-uf-teal-ink">
           {msg}
         </p>
       )}
       {err && (
-        <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+        <p role="alert" className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">
           {err}
         </p>
       )}
 
       {/* إنشاء واجب جديد */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h3 className="text-base font-black text-slate-900">+ إنشاء واجب جديد</h3>
-        <p className="mt-1 text-xs font-semibold leading-6 text-slate-400">
+      <section className="rounded-uf-xl border border-uf-border bg-uf-surface p-6">
+        <h3 className="text-base font-black text-uf-ink">+ إنشاء واجب جديد</h3>
+        <p className="mt-1 text-xs font-semibold leading-6 text-uf-ink-3">
           اختار الكورس واملأ بيانات الواجب. الواجب المنشور بيظهر للطلبة المشتركين في الكورس على طول، وبيوصلهم إشعار بيه.
         </p>
         <form action={adminCreateAssignmentAction} className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-slate-600">الكورس *</label>
+            <label className="mb-1 block text-xs font-bold text-uf-ink-2">الكورس *</label>
             <select
               name="courseId"
               required
               defaultValue={courseFilter ?? ""}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-brand focus:bg-white"
+              className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2.5 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface"
             >
               <option value="">— اختار الكورس —</option>
               {courses.map((c) => (
@@ -62,7 +62,7 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
               ))}
             </select>
             {courses.length === 0 && (
-              <p className="mt-1 text-[11px] font-semibold text-amber-600">
+              <p className="mt-1 text-[11px] font-semibold text-uf-warning">
                 مفيش كورسات على المنصة لسه — لازم مدرس ينشئ كورس الأول.
               </p>
             )}
@@ -71,7 +71,7 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
           <div className="sm:col-span-2">
             <button
               type="submit"
-              className="rounded-xl bg-brand px-5 py-2.5 text-xs font-extrabold text-white hover:bg-brand-dark"
+              className="rounded-xl bg-uf-brand px-5 py-2.5 text-xs font-extrabold text-white hover:bg-uf-brand-hover"
             >
               إنشاء الواجب
             </button>
@@ -83,8 +83,8 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
       <section>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h3 className="text-base font-black text-slate-900">كل الواجبات ({filtered.length})</h3>
-            <p className="mt-1 text-xs font-semibold text-slate-400">
+            <h3 className="text-base font-black text-uf-ink">كل الواجبات ({filtered.length})</h3>
+            <p className="mt-1 text-xs font-semibold text-uf-ink-3">
               اضغط على أي واجب عشان تفتح تسليمات الطلبة وتصححها.
             </p>
           </div>
@@ -92,7 +92,7 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
             <select
               name="course"
               defaultValue={courseFilter ?? ""}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-brand"
+              className="rounded-xl border border-uf-border bg-uf-surface px-3 py-2 text-xs font-semibold outline-none focus:border-uf-brand"
             >
               <option value="">كل الكورسات</option>
               {courses.map((c) => (
@@ -103,7 +103,7 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
             </select>
             <button
               type="submit"
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-600 hover:border-brand hover:text-brand"
+              className="rounded-xl border border-uf-border bg-uf-surface px-4 py-2 text-xs font-extrabold text-uf-ink-2 hover:border-uf-brand hover:text-uf-brand-ink"
             >
               تصفية
             </button>
@@ -111,9 +111,9 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
         </div>
 
         {filtered.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+          <div className="mt-4 rounded-uf-xl border border-dashed border-uf-border bg-uf-surface p-10 text-center">
             <div className="text-3xl">📭</div>
-            <p className="mt-2 text-sm font-semibold text-slate-500">
+            <p className="mt-2 text-sm font-semibold text-uf-ink-3">
               {courseFilter ? "مفيش واجبات في الكورس ده." : "لسه مفيش واجبات على المنصة — أنشئ أول واجب من الفورم فوق."}
             </p>
           </div>
@@ -122,42 +122,42 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
             {filtered.map((a) => {
               const pending = Math.max(0, a.submissions_count - a.reviewed_count);
               return (
-                <li key={a.id} className="rounded-2xl border border-slate-200 bg-white p-5">
+                <li key={a.id} className="rounded-uf-xl border border-uf-border bg-uf-surface p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/admin/assignments/${a.id}`}
-                          className="font-extrabold text-slate-900 hover:text-brand"
+                          className="font-extrabold text-uf-ink hover:text-uf-brand-ink"
                         >
                           {a.title}
                         </Link>
                         <span
                           className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${
-                            a.is_published ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"
+                            a.is_published ? "bg-uf-teal-soft text-uf-teal-ink" : "bg-uf-surface-muted text-uf-ink-2"
                           }`}
                         >
                           {a.is_published ? "منشور للطلبة" : "مسودة"}
                         </span>
                         {!configured && (
-                          <span className="rounded-lg bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800">
+                          <span className="rounded-lg bg-uf-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-uf-warning">
                             تجريبي
                           </span>
                         )}
                       </div>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-slate-500">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-uf-ink-3">
                         <span>📚 {courseTitle.get(a.course_id) ?? a.course_title}</span>
                         <span>•</span>
                         <span>الدرجة من {formatNumber(a.max_grade)}</span>
                         <span>•</span>
                         <span>{a.due_at ? `آخر موعد: ${formatCairoDateTime(a.due_at)}` : "من غير موعد تسليم"}</span>
                       </div>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs font-semibold text-uf-ink-3">
                         <span>
                           {a.submissions_count} تسليم ({a.reviewed_count} متصحح)
                         </span>
                         {pending > 0 && (
-                          <span className="rounded-lg bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-700">
+                          <span className="rounded-lg bg-uf-warning-soft px-2 py-0.5 text-[11px] font-extrabold text-uf-warning">
                             ⏳ {pending} مستني تصحيح
                           </span>
                         )}
@@ -166,13 +166,13 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
                     <div className="flex shrink-0 flex-wrap items-center gap-2">
                       <Link
                         href={`/admin/reports/assignment/${a.id}`}
-                        className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-extrabold text-brand hover:bg-indigo-100"
+                        className="rounded-xl border border-uf-brand/25 bg-uf-brand-soft px-4 py-2 text-xs font-extrabold text-uf-brand-ink hover:bg-uf-brand-soft"
                       >
                         📊 التقرير
                       </Link>
                       <Link
                         href={`/admin/assignments/${a.id}`}
-                        className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-brand hover:text-brand"
+                        className="rounded-xl border border-uf-border px-4 py-2 text-xs font-bold text-uf-ink-2 hover:border-uf-brand hover:text-uf-brand-ink"
                       >
                         إدارة التسليمات والتصحيح ←
                       </Link>
@@ -180,7 +180,7 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
                         <input type="hidden" name="assignmentId" value={a.id} />
                         <ConfirmButton
                           message={`متأكد إنك عايز تحذف الواجب "${a.title}"؟ هيتم حذف كل تسليمات الطلبة والدرجات المرتبطة بيه نهائيًا، ومش هينفع التراجع.`}
-                          className="rounded-xl border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                          className="rounded-xl border border-uf-danger/25 px-3 py-2 text-xs font-bold text-uf-danger hover:bg-uf-danger-soft disabled:opacity-60"
                         >
                           حذف
                         </ConfirmButton>

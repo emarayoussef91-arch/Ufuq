@@ -13,7 +13,7 @@ export default function PrintButton({
       onClick={() => window.print()}
       className={
         className ??
-        "rounded-xl bg-brand px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-brand-dark"
+        "rounded-xl bg-uf-brand px-5 py-2.5 text-xs font-extrabold text-white shadow-uf-xs transition hover:bg-uf-brand-hover"
       }
     >
       {label}

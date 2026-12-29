@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { updatePasswordAction } from "@/app/actions/auth";
 import { roleHome } from "@/lib/demo-auth";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 
 export default function ResetPasswordForm() {
   const router = useRouter();
@@ -33,37 +35,43 @@ export default function ResetPasswordForm() {
   return (
     <form onSubmit={submit} className="mt-6 space-y-4">
       <div>
-        <label className="mb-1.5 block text-sm font-bold text-slate-700">كلمة المرور الجديدة</label>
-        <input
+        <label htmlFor="reset-password" className="mb-1.5 block text-[13px] font-bold text-uf-ink">
+          كلمة المرور الجديدة
+        </label>
+        <Input
+          id="reset-password"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="اكتب كلمة المرور الجديدة"
           dir="ltr"
           autoComplete="new-password"
-          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+          invalid={Boolean(error)}
         />
       </div>
       <div>
-        <label className="mb-1.5 block text-sm font-bold text-slate-700">تأكيد كلمة المرور</label>
-        <input
+        <label htmlFor="reset-confirm" className="mb-1.5 block text-[13px] font-bold text-uf-ink">
+          تأكيد كلمة المرور
+        </label>
+        <Input
+          id="reset-confirm"
           type="password"
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
           placeholder="اكتبها تاني"
           dir="ltr"
           autoComplete="new-password"
-          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-indigo-100"
+          invalid={Boolean(error)}
         />
       </div>
-      {error && <p className="rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-600">{error}</p>}
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-xl bg-brand px-6 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-brand-dark disabled:opacity-60"
-      >
+      {error && (
+        <p role="alert" aria-live="polite" className="rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger">
+          {error}
+        </p>
+      )}
+      <Button type="submit" size="lg" fullWidth loading={pending} disabled={pending} className="min-h-[48px]">
         {pending ? "جاري الحفظ..." : "حفظ كلمة المرور والدخول"}
-      </button>
+      </Button>
     </form>
   );
 }

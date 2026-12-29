@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { updateProfileAction } from "@/app/actions/profile";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 
 type Props = {
   fullName: string;
@@ -10,6 +12,8 @@ type Props = {
   email: string;
   role: string;
 };
+
+const labelCls = "mb-1.5 block text-[13px] font-bold text-uf-ink";
 
 export default function ProfileForm({ fullName, phone, guardianPhone, email, role }: Props) {
   const [name, setName] = useState(fullName);
@@ -38,66 +42,72 @@ export default function ProfileForm({ fullName, phone, guardianPhone, email, rol
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-lg font-black text-slate-900">البيانات الأساسية</h2>
+    <form onSubmit={submit} className="rounded-uf-2xl border border-uf-border bg-uf-surface p-5 shadow-uf-sm sm:p-6">
+      <h2 className="text-lg font-extrabold text-uf-ink">البيانات الأساسية</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-slate-700">الاسم الكامل</label>
-          <input
+          <label htmlFor="profile-name" className={labelCls}>الاسم الكامل</label>
+          <Input
+            id="profile-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-slate-700">رقم الموبايل</label>
-          <input
+          <label htmlFor="profile-phone" className={labelCls}>رقم الموبايل</label>
+          <Input
+            id="profile-phone"
             value={tel}
             onChange={(e) => setTel(e.target.value)}
             dir="ltr"
             placeholder="01xxxxxxxxx"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
           />
         </div>
         {role === "student" && (
           <div>
-            <label className="mb-1.5 block text-sm font-bold text-slate-700">رقم موبايل ولي الأمر</label>
-            <input
+            <label htmlFor="profile-guardian" className={labelCls}>رقم موبايل ولي الأمر</label>
+            <Input
+              id="profile-guardian"
               value={guardian}
               onChange={(e) => setGuardian(e.target.value)}
               dir="ltr"
               placeholder="01xxxxxxxxx"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15"
             />
           </div>
         )}
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-slate-700">البريد الإلكتروني</label>
-          <input
+          <label htmlFor="profile-email" className={labelCls}>البريد الإلكتروني</label>
+          <Input
+            id="profile-email"
             value={email || "—"}
             disabled
             dir="ltr"
-            className="w-full rounded-xl border border-slate-100 bg-slate-100 px-4 py-3 text-sm text-slate-500"
+            className="cursor-not-allowed bg-uf-surface-muted text-uf-ink-3"
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-slate-700">نوع الحساب</label>
-          <input
+          <label htmlFor="profile-role" className={labelCls}>نوع الحساب</label>
+          <Input
+            id="profile-role"
             value={role === "admin" ? "إدارة" : role === "teacher" ? "مدرس" : "طالب"}
             disabled
-            className="w-full rounded-xl border border-slate-100 bg-slate-100 px-4 py-3 text-sm text-slate-500"
+            className="cursor-not-allowed bg-uf-surface-muted text-uf-ink-3"
           />
         </div>
       </div>
-      {error && <p className="mt-4 rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-600">{error}</p>}
-      {saved && <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700">تم حفظ البيانات ✅</p>}
-      <button
-        type="submit"
-        disabled={pending}
-        className="btn-primary mt-5 rounded-xl px-6 py-3 text-sm font-extrabold disabled:opacity-60"
-      >
+      {error && (
+        <p role="alert" aria-live="polite" className="mt-4 rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger">
+          {error}
+        </p>
+      )}
+      {saved && (
+        <p role="status" aria-live="polite" className="mt-4 rounded-uf-lg border border-uf-success/25 bg-uf-success-soft px-4 py-2.5 text-sm font-semibold text-uf-success">
+          تم حفظ البيانات ✅
+        </p>
+      )}
+      <Button type="submit" loading={pending} disabled={pending} className="mt-5 min-h-[44px]">
         {pending ? "جاري الحفظ..." : "حفظ التعديلات"}
-      </button>
+      </Button>
     </form>
   );
 }

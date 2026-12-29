@@ -10,7 +10,7 @@ export default function ConfirmButton({
   message,
   children,
   pendingText = "جاري التنفيذ...",
-  className = "rounded-xl bg-rose-500 px-4 py-2 text-xs font-extrabold text-white hover:bg-rose-600 disabled:opacity-60",
+  className = "rounded-xl bg-uf-danger-solid px-4 py-2 text-xs font-extrabold text-white hover:bg-uf-danger-solid disabled:opacity-60",
   title,
 }: {
   message: string;
