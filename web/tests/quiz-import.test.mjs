@@ -542,3 +542,46 @@ test("normalizeType: عربي وإنجليزي", () => {
   assert.equal(normalizeType("حاجه تانيه"), null);
   assert.equal(normalizeType(""), null);
 });
+
+test("xlsx round-trip: توليد قالب Excel وإعادة قراءته بنفس مسار الاستيراد", async () => {
+  const XLSX = await import("xlsx");
+  const workbook = XLSX.utils.book_new();
+  const sheet = XLSX.utils.aoa_to_sheet(IMPORT_TEMPLATE_ROWS);
+  XLSX.utils.book_append_sheet(workbook, sheet, "الأسئلة");
+
+  // Same write/read options used in template/route.ts and teacher/actions.ts
+  const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
+  const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
+
+  const parsedWb = XLSX.read(arrayBuffer, { type: "array" });
+  const firstSheet = parsedWb.Sheets[parsedWb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(firstSheet, {
+    header: 1,
+    raw: false,
+    defval: "",
+    blankrows: false,
+  });
+
+  const res = parseImportRows(rows);
+  assert.deepEqual(res.errors, []);
+  assert.equal(res.drafts.length, 4);
+  assert.equal(res.drafts[0].question_type, "mcq");
+  assert.equal(res.drafts[0].correct_option, 0);
+  assert.equal(res.drafts[0].points, 2);
+  assert.equal(res.drafts[1].correct_option, 1);
+  assert.equal(res.drafts[2].question_type, "true_false");
+  assert.equal(res.drafts[3].question_type, "essay");
+
+  // CSV path used in teacher/actions.ts
+  const csv = XLSX.utils.sheet_to_csv(sheet);
+  const csvWb = XLSX.read(csv, { type: "string" });
+  const csvRows = XLSX.utils.sheet_to_json(csvWb.Sheets[csvWb.SheetNames[0]], {
+    header: 1,
+    raw: false,
+    defval: "",
+    blankrows: false,
+  });
+  const csvRes = parseImportRows(csvRows);
+  assert.deepEqual(csvRes.errors, []);
+  assert.equal(csvRes.drafts.length, 4);
+});

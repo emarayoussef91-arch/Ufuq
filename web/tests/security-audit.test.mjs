@@ -37,6 +37,12 @@ test("auth callback route never builds redirects from the request origin/host", 
   assert.doesNotMatch(src, /url\.origin/);
 });
 
+test("paymob callback route derives redirect origin from getSiteUrl(), never url.origin", () => {
+  const src = read("src", "app", "api", "payments", "paymob", "callback", "route.ts");
+  assert.match(src, /getSiteUrl\(\)/);
+  assert.doesNotMatch(src, /url\.origin/);
+});
+
 // ---------------------------------------------------------------------------
 // SEC-02: HTML escaping in email templates
 // ---------------------------------------------------------------------------

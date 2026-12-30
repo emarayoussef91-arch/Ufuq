@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getSiteUrl } from "@/lib/site-url";
 import {
   confirmPaymobOrder,
   flattenPaymobParams,
@@ -15,7 +16,7 @@ import { classifyPaymobTransaction } from "@/lib/paymob-event";
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const origin = url.origin;
+  const origin = getSiteUrl();
 
   const fail = (reason: string) =>
     NextResponse.redirect(new URL(`/orders?payment=${encodeURIComponent(reason)}`, origin));
