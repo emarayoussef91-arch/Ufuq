@@ -70,6 +70,52 @@ test("email templates escape every user-controlled value before interpolation", 
 });
 
 // ---------------------------------------------------------------------------
+// SEC-04: HTTP security headers
+// ---------------------------------------------------------------------------
+
+test("next.config.ts sends baseline security headers and a restrictive CSP on every route", async () => {
+  // Evaluate the config the way a production build does.
+  const prevNodeEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = "production";
+  let config;
+  try {
+    config = (await import("../next.config.ts")).default;
+  } finally {
+    process.env.NODE_ENV = prevNodeEnv;
+  }
+  assert.equal(typeof config.headers, "function");
+  const rules = await config.headers();
+  const rule = rules.find((r) => r.source === "/(.*)");
+  assert.ok(rule, "expected a catch-all header rule");
+  const byKey = new Map(rule.headers.map((h) => [h.key.toLowerCase(), h.value]));
+
+  assert.equal(byKey.get("x-content-type-options"), "nosniff");
+  assert.equal(byKey.get("x-frame-options"), "SAMEORIGIN");
+  assert.equal(byKey.get("referrer-policy"), "strict-origin-when-cross-origin");
+  assert.equal(byKey.get("strict-transport-security"), "max-age=63072000; includeSubDomains; preload");
+  assert.match(byKey.get("permissions-policy") ?? "", /camera=\(\)/);
+  assert.match(byKey.get("permissions-policy") ?? "", /microphone=\(\)/);
+  assert.match(byKey.get("permissions-policy") ?? "", /geolocation=\(\)/);
+
+  const csp = byKey.get("content-security-policy") ?? "";
+  for (const directive of [
+    "default-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+    "script-src 'self'",
+    "connect-src 'self' https://*.supabase.co",
+    "frame-src 'self' https:",
+  ]) {
+    assert.ok(csp.includes(directive), `CSP missing: ${directive}`);
+  }
+  // Must not open scripting to the world.
+  assert.doesNotMatch(csp, /script-src[^;]*unsafe-eval/);
+  assert.doesNotMatch(csp, /default-src[^;]*\*/);
+});
+
+// ---------------------------------------------------------------------------
 // SEC-03: Paymob reference binding + paid-amount verification
 // ---------------------------------------------------------------------------
 
