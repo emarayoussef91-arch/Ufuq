@@ -5,6 +5,7 @@ import {
   isPaymobConfigured,
   paymobHmacValid,
 } from "@/lib/paymob";
+import { parsePaymobAmountCents } from "@/lib/paymob-amount";
 
 /**
  * صفحة الرجوع من Paymob بعد الدفع (GET).
@@ -34,7 +35,10 @@ export async function GET(request: Request) {
 
   if (!success || pending || declined) return fail("failed");
 
-  const confirmed = await confirmPaymobOrder(String(flat.order ?? ""), String(flat.id ?? ""));
+  const amountCents = parsePaymobAmountCents(flat.amount_cents);
+  if (amountCents === null) return fail("failed");
+
+  const confirmed = await confirmPaymobOrder(String(flat.order ?? ""), String(flat.id ?? ""), amountCents);
   if (!confirmed) return fail("pending");
 
   return NextResponse.redirect(new URL(`/orders/${confirmed.id}?payment=success`, origin));

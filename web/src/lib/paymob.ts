@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { createAdminClient, createServiceRoleClient } from "@/lib/supabase/admin";
 import { resolveTrustedTenantId } from "@/lib/tenant";
 import { adminEmails, emailHtml, escapeHtml, getSiteOrigin, sendEmail } from "@/lib/email";
+import { parsePaymobAmountCents } from "@/lib/paymob-amount";
 
 const PAYMOB_BASE = "https://accept.paymob.com/api";
 
@@ -296,9 +297,17 @@ async function notifyOrderPaid(orderId: string, rawTenantId: string | null | und
 export async function confirmPaymobOrder(
   paymobOrderId: string | null | undefined,
   transactionId?: string | null,
+  amountCents?: number | string | null,
 ): Promise<{ id: string } | null> {
   const pid = String(paymobOrderId ?? "").trim();
   if (!pid) return null;
+
+  // The paid amount is HMAC-covered by Paymob and must match the order total server-side.
+  const paidAmountCents = parsePaymobAmountCents(amountCents);
+  if (paidAmountCents === null) {
+    console.error("confirmPaymobOrder: missing or invalid paid amount");
+    return null;
+  }
 
   const bootstrap = createServiceRoleClient();
   if (!bootstrap) {
@@ -339,6 +348,7 @@ export async function confirmPaymobOrder(
   const { data, error } = await admin.rpc("confirm_online_order", {
     p_paymob_order_id: pid,
     p_transaction_id: transactionId ?? null,
+    p_amount_cents: paidAmountCents,
   });
   if (error) {
     console.error("confirm_online_order failed:", error.message);

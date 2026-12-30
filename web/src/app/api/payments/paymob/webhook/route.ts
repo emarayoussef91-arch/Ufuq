@@ -4,6 +4,7 @@ import {
   isPaymobConfigured,
   paymobHmacValid,
 } from "@/lib/paymob";
+import { parsePaymobAmountCents } from "@/lib/paymob-amount";
 
 /**
  * Webhook من Paymob (POST) — بيتنادى مباشرة من Paymob بعد كل عملية.
@@ -40,7 +41,12 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, ignored: true });
   }
 
-  const confirmed = await confirmPaymobOrder(String(flat.order ?? ""), String(flat.id ?? ""));
+  const amountCents = parsePaymobAmountCents(flat.amount_cents);
+  if (amountCents === null) {
+    return Response.json({ ok: false, error: "invalid amount" }, { status: 400 });
+  }
+
+  const confirmed = await confirmPaymobOrder(String(flat.order ?? ""), String(flat.id ?? ""), amountCents);
   if (!confirmed) {
     return Response.json({ ok: false, error: "order not confirmed" }, { status: 500 });
   }

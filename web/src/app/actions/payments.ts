@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getSiteOrigin } from "@/lib/email";
@@ -127,7 +128,32 @@ export async function startPaymobPaymentAction(formData: FormData): Promise<Star
   });
   if (!checkout.ok) return { ok: false, error: checkout.error };
 
-  const { error: refError } = await supabase.rpc("set_online_order_reference", {
+  // Bind the Paymob order reference server-side ONLY (service_role). The RPC is no longer
+  // executable by authenticated users, so a student cannot repoint their order at another
+  // (cheaper) Paymob reference. The admin client is bound to the tenant from the session.
+  const adminCtx = createAdminClient(session.tenantId);
+  if (!adminCtx) {
+    console.error("startPaymobPaymentAction: admin client unavailable");
+    return { ok: false, error: "تعذر تجهيز الطلب للدفع، حاول تاني" };
+  }
+  const { client: admin } = adminCtx;
+
+  // Defense in depth: confirm the order still belongs to this student, tenant, and is pending Paymob.
+  const { data: ownedOrder } = await admin
+    .from("orders")
+    .select("id")
+    .eq("id", orderId)
+    .eq("tenant_id", adminCtx.tenantId)
+    .eq("student_id", session.userId)
+    .eq("status", "pending")
+    .eq("payment_method", "paymob")
+    .maybeSingle();
+  if (!ownedOrder) {
+    console.error("startPaymobPaymentAction: order ownership check failed");
+    return { ok: false, error: "تعذر تجهيز الطلب للدفع، حاول تاني" };
+  }
+
+  const { error: refError } = await admin.rpc("set_online_order_reference", {
     p_order_id: orderId,
     p_reference: `paymob:${checkout.paymobOrderId}`,
   });

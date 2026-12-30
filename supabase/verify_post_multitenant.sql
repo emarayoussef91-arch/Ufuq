@@ -187,7 +187,7 @@ from unnest(array[
   'get_live_join_link(uuid)',
   'increment_site_visit()',
   'set_online_order_reference(uuid,text)',
-  'confirm_online_order(text,text)',
+  'confirm_online_order(text,text,integer)',
   'orders_after_update()',
   'delete_course(uuid)',
   'get_quiz_for_student(uuid)',
@@ -344,6 +344,21 @@ values
         and position('only admins can change the commission rate' in lower(p.prosrc)) > 0
     ),
     'expected BEFORE INSERT OR UPDATE trigger and guard logic'
+  ),
+  (
+    'paymob reference binding is service-role only and confirmation checks amount',
+    not has_function_privilege('anon', 'public.set_online_order_reference(uuid,text)', 'EXECUTE')
+      and not has_function_privilege('authenticated', 'public.set_online_order_reference(uuid,text)', 'EXECUTE')
+      and coalesce(has_function_privilege('service_role', 'public.set_online_order_reference(uuid,text)', 'EXECUTE'), false)
+      and not has_function_privilege('anon', 'public.confirm_online_order(text,text,integer)', 'EXECUTE')
+      and not has_function_privilege('authenticated', 'public.confirm_online_order(text,text,integer)', 'EXECUTE')
+      and coalesce((
+        select position('Paid amount does not match order amount' in p.prosrc) > 0
+        from pg_proc p
+        where p.oid = to_regprocedure('public.confirm_online_order(text,text,integer)')
+      ), false)
+      and to_regclass('public.orders_paymob_reference_uidx') is not null,
+    'expected service_role-only reference binding, unique paymob reference index and amount verification'
   ),
   (
     'request_payout serializes concurrent calls',
