@@ -2,9 +2,11 @@ import {
   confirmPaymobOrder,
   flattenPaymobTransaction,
   isPaymobConfigured,
+  markPaymobOrderRefunded,
   paymobHmacValid,
 } from "@/lib/paymob";
 import { parsePaymobAmountCents } from "@/lib/paymob-amount";
+import { classifyPaymobTransaction } from "@/lib/paymob-event";
 
 /**
  * Webhook من Paymob (POST) — بيتنادى مباشرة من Paymob بعد كل عملية.
@@ -33,12 +35,26 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "invalid hmac" }, { status: 401 });
   }
 
-  const success = String(flat.success).toLowerCase() === "true";
-  const pending = String(flat.pending).toLowerCase() === "true";
-  const declined = String(flat.error_occured ?? "").toLowerCase() === "true";
+  const event = classifyPaymobTransaction(flat);
 
-  if (!success || pending || declined) {
-    return Response.json({ ok: true, ignored: true });
+  // Refund/void parent callbacks only flag the order. They are HMAC-verified above
+  // and idempotent in the RPC, and they never withdraw the student's enrollment.
+  if (event.action === "refund" || event.action === "void") {
+    const flagged = await markPaymobOrderRefunded(
+      String(flat.order ?? ""),
+      String(flat.id ?? ""),
+      event.action,
+    );
+    if (!flagged) {
+      return Response.json({ ok: false, error: "order not flagged" }, { status: 500 });
+    }
+    return Response.json({ ok: true, refunded: true, order_id: flagged.id });
+  }
+
+  // Pending/failed payments and child transactions (including refund/void children
+  // with has_parent_transaction=true) must never confirm an order.
+  if (event.action !== "confirm") {
+    return Response.json({ ok: true, ignored: true, reason: event.reason });
   }
 
   const amountCents = parsePaymobAmountCents(flat.amount_cents);

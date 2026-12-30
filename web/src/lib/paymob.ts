@@ -3,6 +3,7 @@ import { createAdminClient, createServiceRoleClient } from "@/lib/supabase/admin
 import { resolveTrustedTenantId } from "@/lib/tenant";
 import { adminEmails, emailHtml, escapeHtml, getSiteOrigin, sendEmail } from "@/lib/email";
 import { parsePaymobAmountCents } from "@/lib/paymob-amount";
+import { classifyPaymobTransaction } from "@/lib/paymob-event";
 
 const PAYMOB_BASE = "https://accept.paymob.com/api";
 
@@ -376,6 +377,88 @@ export async function confirmPaymobOrder(
 
   if (existing?.id && existing.status !== "paid") {
     await notifyOrderPaid(orderId, adminCtx.tenantId);
+  }
+  return { id: orderId };
+}
+
+/**
+ * Marks the matching confirmed (paid) order as refunded after a HMAC-verified
+ * Paymob refund/void callback. Idempotent: replaying the callback returns the
+ * same order without changing notes twice. The student's enrollment is left
+ * untouched (course access revocation is a separate owner decision).
+ */
+export async function markPaymobOrderRefunded(
+  paymobOrderId: string | null | undefined,
+  transactionId?: string | null,
+  kind: "refund" | "void" = "refund",
+): Promise<{ id: string } | null> {
+  const pid = String(paymobOrderId ?? "").trim();
+  if (!pid) return null;
+
+  const bootstrap = createServiceRoleClient();
+  if (!bootstrap) {
+    console.error("markPaymobOrderRefunded: SUPABASE_SERVICE_ROLE_KEY مش موجود في متغيرات البيئة");
+    return null;
+  }
+
+  const ref = `paymob:${pid}`;
+  // Bootstrap lookup: Paymob order id is HMAC-verified and the tenant is read from
+  // the matched order row itself (trusted DB data), then the RPC runs through an
+  // admin client bound to that tenant.
+  const { data: existingRow } = await bootstrap
+    .from("orders")
+    .select("id, status, tenant_id")
+    .eq("payment_method", "paymob")
+    .eq("payment_reference", ref)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  type ExistingOrder = { id?: string; status?: string; tenant_id?: string | null };
+  const existing = existingRow as ExistingOrder | null;
+
+  let tenantId: string;
+  try {
+    tenantId = resolveTrustedTenantId(existing?.tenant_id);
+  } catch {
+    console.error("markPaymobOrderRefunded: order not found or missing tenant");
+    return null;
+  }
+
+  const adminCtx = createAdminClient(tenantId);
+  if (!adminCtx) {
+    console.error("markPaymobOrderRefunded: SUPABASE_SERVICE_ROLE_KEY مش موجود في متغيرات البيئة");
+    return null;
+  }
+  const { client: admin } = adminCtx;
+
+  const cleanTransactionId = String(transactionId ?? "").trim() || null;
+  const { data, error } = await admin.rpc("mark_online_order_refunded", {
+    p_paymob_order_id: pid,
+    p_transaction_id: cleanTransactionId,
+    p_kind: kind,
+  });
+  if (error) {
+    console.error("mark_online_order_refunded failed:", error.message);
+    return null;
+  }
+
+  const row = (Array.isArray(data) ? data[0] : data) as { id?: string; tenant_id?: string | null } | null;
+  const orderId = row?.id ? String(row.id) : null;
+  if (!orderId) return null;
+
+  let refundedTenant: string;
+  try {
+    refundedTenant = resolveTrustedTenantId(row?.tenant_id);
+  } catch {
+    return null;
+  }
+  if (refundedTenant !== adminCtx.tenantId) {
+    console.error("markPaymobOrderRefunded: refunded order tenant mismatch");
+    return null;
+  }
+  if (existing?.id && String(existing.id) !== orderId) {
+    console.error("markPaymobOrderRefunded: refunded order id mismatch");
+    return null;
   }
   return { id: orderId };
 }

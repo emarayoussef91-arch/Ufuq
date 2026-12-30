@@ -53,22 +53,33 @@ export function resolveSessionTenantId(profileTenantId: string | null | undefine
 }
 
 /**
- * Throws if a target record does not belong to the authenticated session's tenant.
+ * Throws if either tenant id is missing/invalid, or if the target record does not
+ * belong to the authenticated session's tenant. Fail-closed: never falls back to
+ * DEFAULT_TENANT_ID (unlike resolveSessionTenantId, which is for client profiles).
  */
 export function assertSameTenant(
-  sessionTenantId: string,
+  sessionTenantId: string | null | undefined,
   recordTenantId: string | null | undefined,
 ): void {
-  const normalizedSession = resolveSessionTenantId(sessionTenantId);
-  const normalizedRecord = resolveSessionTenantId(recordTenantId);
+  const normalizedSession = resolveTrustedTenantId(sessionTenantId);
+  const normalizedRecord = resolveTrustedTenantId(recordTenantId);
   if (normalizedSession !== normalizedRecord) {
     throw new Error("TENANT_FORBIDDEN");
   }
 }
 
+/**
+ * Boolean variant of assertSameTenant. Invalid/missing tenant ids return false
+ * instead of being treated as the default tenant.
+ */
 export function isSameTenant(
-  sessionTenantId: string,
+  sessionTenantId: string | null | undefined,
   recordTenantId: string | null | undefined,
 ): boolean {
-  return resolveSessionTenantId(sessionTenantId) === resolveSessionTenantId(recordTenantId);
+  try {
+    assertSameTenant(sessionTenantId, recordTenantId);
+    return true;
+  } catch {
+    return false;
+  }
 }

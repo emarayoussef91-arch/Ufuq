@@ -188,6 +188,7 @@ from unnest(array[
   'increment_site_visit()',
   'set_online_order_reference(uuid,text)',
   'confirm_online_order(text,text,integer)',
+  'mark_online_order_refunded(text,text,text)',
   'orders_after_update()',
   'delete_course(uuid)',
   'get_quiz_for_student(uuid)',
@@ -359,6 +360,26 @@ values
       ), false)
       and to_regclass('public.orders_paymob_reference_uidx') is not null,
     'expected service_role-only reference binding, unique paymob reference index and amount verification'
+  ),
+  (
+    'paymob refund/void flagging is service-role only and blocks reconfirmation',
+    not has_function_privilege('anon', 'public.mark_online_order_refunded(text,text,text)', 'EXECUTE')
+      and not has_function_privilege('authenticated', 'public.mark_online_order_refunded(text,text,text)', 'EXECUTE')
+      and coalesce(has_function_privilege('service_role', 'public.mark_online_order_refunded(text,text,text)', 'EXECUTE'), false)
+      and coalesce((
+        select p.prosecdef
+          and position('for update' in lower(p.prosrc)) > 0
+          and position('status = ''refunded''' in p.prosrc) > 0
+          and position('status in (''paid'', ''pending'')' in p.prosrc) > 0
+        from pg_proc p
+        where p.oid = to_regprocedure('public.mark_online_order_refunded(text,text,text)')
+      ), false)
+      and coalesce((
+        select position('Order was refunded or voided' in p.prosrc) > 0
+        from pg_proc p
+        where p.oid = to_regprocedure('public.confirm_online_order(text,text,integer)')
+      ), false),
+    'expected service_role-only idempotent refund flagging and a refunded guard in confirm_online_order'
   ),
   (
     'verification code check is atomic and service-role only',

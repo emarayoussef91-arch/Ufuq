@@ -32,6 +32,7 @@ test("staging migration script is guarded, backs up first, and applies files in 
     "patch_multitenant.sql",
     "patch_tenant_enforcement.sql",
     "patch_security_audit.sql",
+    "patch_paymob_refund_void.sql",
   ];
   let prev = -1;
   for (const name of freshOrder) {
@@ -96,5 +97,5 @@ test("postflight SQL passes on the local patched PostgreSQL container", (t) => {
   );
   assert.equal(res.status, 0, res.stderr);
   // RAISE NOTICE is emitted on stderr by psql.
-  assert.match(`${res.stdout}\n${res.stderr}`, /POSTFLIGHT OK: 144 checks passed/);
+  assert.match(`${res.stdout}\n${res.stderr}`, /POSTFLIGHT OK: 146 checks passed/);
 });

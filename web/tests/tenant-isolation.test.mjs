@@ -20,9 +20,31 @@ test("resolveSessionTenantId falls back to default tenant on invalid client-like
 
 test("assertSameTenant blocks cross-tenant access", () => {
   assert.doesNotThrow(() => assertSameTenant(TENANT_A, TENANT_A));
+  assert.doesNotThrow(() => assertSameTenant(` ${TENANT_A.toUpperCase()} `, TENANT_A));
   assert.equal(isSameTenant(TENANT_A, TENANT_A), true);
   assert.equal(isSameTenant(TENANT_A, TENANT_B), false);
   assert.throws(() => assertSameTenant(TENANT_A, TENANT_B), /TENANT_FORBIDDEN/);
+});
+
+test("assertSameTenant/isSameTenant fail closed on null, empty and invalid tenant ids", () => {
+  const badValues = [null, undefined, "", "   ", "not-a-uuid", "1", DEFAULT_TENANT_ID.slice(0, -1) + "g"];
+
+  for (const bad of badValues) {
+    // A missing/invalid record tenant must never be treated as the default tenant.
+    assert.throws(() => assertSameTenant(TENANT_A, bad), /TENANT_FORBIDDEN/);
+    // A missing/invalid session tenant must also be rejected instead of falling back.
+    assert.throws(() => assertSameTenant(bad, TENANT_A), /TENANT_FORBIDDEN/);
+    assert.throws(() => assertSameTenant(bad, bad), /TENANT_FORBIDDEN/);
+    assert.equal(isSameTenant(TENANT_A, bad), false);
+    assert.equal(isSameTenant(bad, TENANT_A), false);
+    assert.equal(isSameTenant(bad, bad), false);
+  }
+
+  // Even two values that would both resolve to DEFAULT_TENANT_ID are rejected.
+  assert.throws(() => assertSameTenant(null, DEFAULT_TENANT_ID), /TENANT_FORBIDDEN/);
+  assert.throws(() => assertSameTenant("", DEFAULT_TENANT_ID), /TENANT_FORBIDDEN/);
+  assert.equal(isSameTenant(null, DEFAULT_TENANT_ID), false);
+  assert.equal(isSameTenant("", DEFAULT_TENANT_ID), false);
 });
 
 test("PostgreSQL RLS enforces strict tenant isolation (read, update, delete, tenant_id move)", (t) => {
@@ -138,6 +160,7 @@ test("PostgreSQL RLS enforces strict tenant isolation (read, update, delete, ten
     { input: sql, stdio: ["pipe", "pipe", "pipe"] },
   );
 });
+
 
 test("SECURITY DEFINER RPCs enforce tenant boundaries and tenant tables have RLS", (t) => {
   const container = process.env.PG_CONTAINER;
@@ -324,6 +347,179 @@ test("SECURITY DEFINER RPCs enforce tenant boundaries and tenant tables have RLS
       SELECT count(*) INTO v_count FROM public.notifications
       WHERE tenant_id = '${TENANT_B}' AND user_id = 'bbbbbbbb-0000-0000-0000-000000000022';
       IF v_count < 2 THEN RAISE EXCEPTION 'FAIL: paid order notification missing tenant B row'; END IF;
+    END $$;
+
+    ROLLBACK;
+  `;
+
+  execFileSync(
+    "docker",
+    ["exec", "-i", container, "psql", "-v", "ON_ERROR_STOP=1", "-U", "ufuq", "-d", "ufuq"],
+    { input: sql, stdio: ["pipe", "pipe", "pipe"] },
+  );
+});
+
+test("PostgreSQL RLS isolates two teachers within the same tenant", (t) => {
+  const container = process.env.PG_CONTAINER;
+  if (!container) {
+    t.skip("Set PG_CONTAINER to run live PostgreSQL same-tenant teacher RLS assertions");
+    return;
+  }
+
+  const T1 = "77777777-0000-0000-0000-0000000000t1".replace("t1", "01");
+  const T2 = "77777777-0000-0000-0000-000000000002";
+  const C1 = "77777777-1111-0000-0000-000000000001";
+  const C2_PUB = "77777777-1111-0000-0000-000000000002";
+  const C2_DRAFT = "77777777-1111-0000-0000-000000000003";
+  const S1 = "77777777-2222-0000-0000-000000000001";
+  const S2 = "77777777-2222-0000-0000-000000000002";
+  const L1 = "77777777-3333-0000-0000-000000000001";
+  const L2 = "77777777-3333-0000-0000-000000000002";
+  const Q1 = "77777777-4444-0000-0000-000000000001";
+  const Q2 = "77777777-4444-0000-0000-000000000002";
+  const QQ2 = "77777777-4444-1111-0000-000000000002";
+  const A1 = "77777777-5555-0000-0000-000000000001";
+  const A2 = "77777777-5555-0000-0000-000000000002";
+  const LV1 = "77777777-6666-0000-0000-000000000001";
+  const LV2 = "77777777-6666-0000-0000-000000000002";
+  const PAY2 = "77777777-8888-0000-0000-000000000002";
+
+  const sql = `
+    BEGIN;
+    INSERT INTO public.tenants (id, slug, name) VALUES
+      ('${TENANT_A}', 'tenant-a-same', 'Tenant A Same')
+    ON CONFLICT (id) DO NOTHING;
+
+    INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES
+      ('${T1}', 'same-t1@test.local', '{"role":"teacher","full_name":"Same Teacher 1"}'),
+      ('${T2}', 'same-t2@test.local', '{"role":"teacher","full_name":"Same Teacher 2"}')
+    ON CONFLICT (id) DO NOTHING;
+
+    UPDATE public.profiles SET tenant_id = '${TENANT_A}' WHERE id IN ('${T1}', '${T2}');
+    UPDATE public.teacher_profiles SET tenant_id = '${TENANT_A}', is_approved = true WHERE id IN ('${T1}', '${T2}');
+
+    INSERT INTO public.courses (id, teacher_id, tenant_id, title, slug, price, status) VALUES
+      ('${C1}', '${T1}', '${TENANT_A}', 'T1 Course', 'same-t1-course', 100, 'published'),
+      ('${C2_PUB}', '${T2}', '${TENANT_A}', 'T2 Pub Course', 'same-t2-pub', 200, 'published'),
+      ('${C2_DRAFT}', '${T2}', '${TENANT_A}', 'T2 Draft Course', 'same-t2-draft', 200, 'draft');
+
+    INSERT INTO public.sections (id, course_id, tenant_id, title) VALUES
+      ('${S1}', '${C1}', '${TENANT_A}', 'S1'),
+      ('${S2}', '${C2_PUB}', '${TENANT_A}', 'S2');
+
+    INSERT INTO public.lessons (id, section_id, course_id, tenant_id, title) VALUES
+      ('${L1}', '${S1}', '${C1}', '${TENANT_A}', 'L1'),
+      ('${L2}', '${S2}', '${C2_PUB}', '${TENANT_A}', 'L2');
+
+    INSERT INTO public.quizzes (id, course_id, tenant_id, title, is_published) VALUES
+      ('${Q1}', '${C1}', '${TENANT_A}', 'Q1', false),
+      ('${Q2}', '${C2_PUB}', '${TENANT_A}', 'Q2', false);
+
+    INSERT INTO public.quiz_questions (id, quiz_id, tenant_id, question_text, options, correct_option) VALUES
+      ('${QQ2}', '${Q2}', '${TENANT_A}', 'Secret Q2', '["a","b"]'::jsonb, 0);
+
+    INSERT INTO public.assignments (id, course_id, tenant_id, title, is_published) VALUES
+      ('${A1}', '${C1}', '${TENANT_A}', 'A1', false),
+      ('${A2}', '${C2_PUB}', '${TENANT_A}', 'A2', false);
+
+    INSERT INTO public.live_sessions (id, course_id, tenant_id, title, start_at, end_at, created_by) VALUES
+      ('${LV1}', '${C1}', '${TENANT_A}', 'Live 1', now(), now() + interval '1 hour', '${T1}'),
+      ('${LV2}', '${C2_PUB}', '${TENANT_A}', 'Live 2', now(), now() + interval '1 hour', '${T2}');
+
+    INSERT INTO public.live_session_links (session_id, tenant_id, zoom_link, passcode) VALUES
+      ('${LV1}', '${TENANT_A}', 'https://zoom.us/j/7771', 'p1'),
+      ('${LV2}', '${TENANT_A}', 'https://zoom.us/j/7772', 'p2');
+
+    INSERT INTO public.payouts (id, teacher_id, tenant_id, amount, status) VALUES
+      ('${PAY2}', '${T2}', '${TENANT_A}', 500, 'pending');
+
+    SET LOCAL ROLE authenticated;
+    SELECT set_config('request.jwt.claim.sub', '${T1}', true);
+
+    DO $$
+    DECLARE
+      v_count int;
+      v_blocked boolean;
+    BEGIN
+      -- Ownership helpers distinguish teachers within the same tenant.
+      IF NOT public.owns_course('${C1}') THEN RAISE EXCEPTION 'FAIL: T1 does not own C1'; END IF;
+      IF public.owns_course('${C2_PUB}') THEN RAISE EXCEPTION 'FAIL: T1 owns T2 published course'; END IF;
+      IF public.owns_course('${C2_DRAFT}') THEN RAISE EXCEPTION 'FAIL: T1 owns T2 draft course'; END IF;
+      IF NOT public.owns_assignment('${A1}') THEN RAISE EXCEPTION 'FAIL: T1 does not own A1'; END IF;
+      IF public.owns_assignment('${A2}') THEN RAISE EXCEPTION 'FAIL: T1 owns T2 assignment'; END IF;
+      IF NOT public.owns_live_session('${LV1}') THEN RAISE EXCEPTION 'FAIL: T1 does not own LV1'; END IF;
+      IF public.owns_live_session('${LV2}') THEN RAISE EXCEPTION 'FAIL: T1 owns T2 live session'; END IF;
+
+      -- T1 cannot read T2's draft course, unpublished quiz/questions/assignment, live link, or payout.
+      SELECT count(*) INTO v_count FROM public.courses WHERE id = '${C2_DRAFT}';
+      IF v_count <> 0 THEN RAISE EXCEPTION 'FAIL: T1 read T2 draft course'; END IF;
+      SELECT count(*) INTO v_count FROM public.quizzes WHERE id = '${Q2}';
+      IF v_count <> 0 THEN RAISE EXCEPTION 'FAIL: T1 read T2 unpublished quiz'; END IF;
+      SELECT count(*) INTO v_count FROM public.quiz_questions WHERE id = '${QQ2}';
+      IF v_count <> 0 THEN RAISE EXCEPTION 'FAIL: T1 read T2 quiz question'; END IF;
+      SELECT count(*) INTO v_count FROM public.assignments WHERE id = '${A2}';
+      IF v_count <> 0 THEN RAISE EXCEPTION 'FAIL: T1 read T2 unpublished assignment'; END IF;
+      SELECT count(*) INTO v_count FROM public.live_session_links WHERE session_id = '${LV2}';
+      IF v_count <> 0 THEN RAISE EXCEPTION 'FAIL: T1 read T2 live session link'; END IF;
+      SELECT count(*) INTO v_count FROM public.payouts WHERE id = '${PAY2}';
+      IF v_count <> 0 THEN RAISE EXCEPTION 'FAIL: T1 read T2 payout'; END IF;
+
+      -- T1 cannot update or delete T2's resources.
+      UPDATE public.courses SET title = 'HIJACKED' WHERE id = '${C2_PUB}';
+      GET DIAGNOSTICS v_count = ROW_COUNT;
+      IF v_count <> 0 THEN RAISE EXCEPTION 'FAIL: T1 updated T2 course'; END IF;
+      DELETE FROM public.courses WHERE id = '${C2_PUB}';
+      GET DIAGNOSTICS v_count = ROW_COUNT;
+      IF v_count <> 0 THEN RAISE EXCEPTION 'FAIL: T1 deleted T2 course'; END IF;
+
+      UPDATE public.sections SET title = 'HIJACKED' WHERE id = '${S2}';
+      GET DIAGNOSTICS v_count = ROW_COUNT;
+      IF v_count <> 0 THEN RAISE EXCEPTION 'FAIL: T1 updated T2 section'; END IF;
+      DELETE FROM public.sections WHERE id = '${S2}';
+      GET DIAGNOSTICS v_count = ROW_COUNT;
+      IF v_count <> 0 THEN RAISE EXCEPTION 'FAIL: T1 deleted T2 section'; END IF;
+
+      UPDATE public.lessons SET title = 'HIJACKED' WHERE id = '${L2}';
+      GET DIAGNOSTICS v_count = ROW_COUNT;
+      IF v_count <> 0 THEN RAISE EXCEPTION 'FAIL: T1 updated T2 lesson'; END IF;
+      DELETE FROM public.lessons WHERE id = '${L2}';
+      GET DIAGNOSTICS v_count = ROW_COUNT;
+      IF v_count <> 0 THEN RAISE EXCEPTION 'FAIL: T1 deleted T2 lesson'; END IF;
+
+      UPDATE public.quizzes SET title = 'HIJACKED' WHERE id = '${Q2}';
+      GET DIAGNOSTICS v_count = ROW_COUNT;
+      IF v_count <> 0 THEN RAISE EXCEPTION 'FAIL: T1 updated T2 quiz'; END IF;
+      UPDATE public.assignments SET title = 'HIJACKED' WHERE id = '${A2}';
+      GET DIAGNOSTICS v_count = ROW_COUNT;
+      IF v_count <> 0 THEN RAISE EXCEPTION 'FAIL: T1 updated T2 assignment'; END IF;
+      UPDATE public.live_sessions SET title = 'HIJACKED' WHERE id = '${LV2}';
+      GET DIAGNOSTICS v_count = ROW_COUNT;
+      IF v_count <> 0 THEN RAISE EXCEPTION 'FAIL: T1 updated T2 live session'; END IF;
+
+      -- T1 cannot insert a section into T2's course.
+      v_blocked := false;
+      BEGIN
+        INSERT INTO public.sections (course_id, tenant_id, title) VALUES ('${C2_PUB}', '${TENANT_A}', 'Injected');
+      EXCEPTION WHEN others THEN v_blocked := true;
+      END;
+      IF NOT v_blocked THEN RAISE EXCEPTION 'FAIL: T1 inserted section into T2 course'; END IF;
+
+      -- T1 cannot insert a live session link for T2's live session.
+      v_blocked := false;
+      BEGIN
+        INSERT INTO public.live_session_links (session_id, tenant_id, zoom_link) VALUES ('${LV2}', '${TENANT_A}', 'https://evil.example/z');
+      EXCEPTION WHEN others THEN v_blocked := true;
+      END;
+      IF NOT v_blocked THEN RAISE EXCEPTION 'FAIL: T1 inserted link into T2 live session'; END IF;
+
+      -- T1 can still manage own resources.
+      UPDATE public.courses SET title = 'T1 Course Updated' WHERE id = '${C1}';
+      GET DIAGNOSTICS v_count = ROW_COUNT;
+      IF v_count <> 1 THEN RAISE EXCEPTION 'FAIL: T1 could not update own course'; END IF;
+      SELECT count(*) INTO v_count FROM public.quizzes WHERE id = '${Q1}';
+      IF v_count <> 1 THEN RAISE EXCEPTION 'FAIL: T1 could not read own unpublished quiz'; END IF;
+      SELECT count(*) INTO v_count FROM public.live_session_links WHERE session_id = '${LV1}';
+      IF v_count <> 1 THEN RAISE EXCEPTION 'FAIL: T1 could not read own live session link'; END IF;
     END $$;
 
     ROLLBACK;

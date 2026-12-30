@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 import { escapeHtml } from "../src/lib/html-escape.ts";
 import { parsePaymobAmountCents } from "../src/lib/paymob-amount.ts";
 import { hashCode } from "../src/lib/otp.ts";
+import { classifyPaymobTransaction, isPaymobFlagTrue } from "../src/lib/paymob-event.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (...parts) => fs.readFileSync(path.join(here, "..", ...parts), "utf8");
@@ -296,7 +297,6 @@ test("PostgreSQL: payment RPC hardening holds on the patched database", (t) => {
 });
 
 // ---------------------------------------------------------------------------
-// SEC-05: Atomic verification codes (OTP)
 // ---------------------------------------------------------------------------
 
 test("hashCode returns a stable sha256 hex digest and never the plaintext", () => {
@@ -409,6 +409,256 @@ test("PostgreSQL: atomic OTP verification locks attempts, consumes once, accepts
       -- 5) Unknown target reports missing.
       v_res := public.verify_verification_code('${TENANT}', '01000009999', '123456');
       IF v_res->>'status' <> 'missing' THEN RAISE EXCEPTION 'FAIL: expected missing, got %', v_res; END IF;
+    END $$;
+
+    ROLLBACK;
+  `;
+
+  execFileSync(
+    "docker",
+    ["exec", "-i", container, "psql", "-v", "ON_ERROR_STOP=1", "-U", "ufuq", "-d", "ufuq"],
+    { input: sql, stdio: ["pipe", "pipe", "pipe"] },
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Paymob refund / void handling (non-destructive flagging)
+// ---------------------------------------------------------------------------
+
+test("isPaymobFlagTrue and classifyPaymobTransaction handle refund, void, and child events", () => {
+  assert.equal(isPaymobFlagTrue(true), true);
+  assert.equal(isPaymobFlagTrue("true"), true);
+  assert.equal(isPaymobFlagTrue(" TRUE "), true);
+  assert.equal(isPaymobFlagTrue(false), false);
+  assert.equal(isPaymobFlagTrue("false"), false);
+  assert.equal(isPaymobFlagTrue(""), false);
+  assert.equal(isPaymobFlagTrue(null), false);
+  assert.equal(isPaymobFlagTrue(undefined), false);
+  assert.equal(isPaymobFlagTrue(1), false);
+
+  // Normal successful parent transaction confirms the order.
+  assert.deepEqual(
+    classifyPaymobTransaction({ success: true, pending: false, error_occured: false, has_parent_transaction: false }),
+    { action: "confirm" },
+  );
+  assert.deepEqual(
+    classifyPaymobTransaction({ success: "true", pending: "false", error_occured: "false", has_parent_transaction: "false" }),
+    { action: "confirm" },
+  );
+
+  // Authoritative parent refund/void callbacks take precedence over success/child flags.
+  assert.deepEqual(
+    classifyPaymobTransaction({ is_refunded: true, success: true, has_parent_transaction: true }),
+    { action: "refund" },
+  );
+  assert.deepEqual(
+    classifyPaymobTransaction({ is_refunded: "true", is_voided: "true", success: "false" }),
+    { action: "refund" },
+  );
+  assert.deepEqual(
+    classifyPaymobTransaction({ is_voided: true, success: true }),
+    { action: "void" },
+  );
+  assert.deepEqual(
+    classifyPaymobTransaction({ is_voided: "TRUE", has_parent_transaction: true }),
+    { action: "void" },
+  );
+
+  // Child transactions must never confirm an order, even with success = true.
+  assert.deepEqual(
+    classifyPaymobTransaction({ has_parent_transaction: true, success: true }),
+    { action: "ignore", reason: "child_transaction" },
+  );
+  assert.deepEqual(
+    classifyPaymobTransaction({ has_parent_transaction: "true", success: "true" }),
+    { action: "ignore", reason: "child_transaction" },
+  );
+
+  // Non-confirmable parent states.
+  assert.deepEqual(
+    classifyPaymobTransaction({ pending: true, success: true }),
+    { action: "ignore", reason: "pending" },
+  );
+  assert.deepEqual(
+    classifyPaymobTransaction({ error_occured: true, success: true }),
+    { action: "ignore", reason: "error" },
+  );
+  assert.deepEqual(
+    classifyPaymobTransaction({ success: false }),
+    { action: "ignore", reason: "not_successful" },
+  );
+  assert.deepEqual(classifyPaymobTransaction({}), { action: "ignore", reason: "not_successful" });
+});
+
+test("Paymob refund/void wiring: routes classify events, call markPaymobOrderRefunded, and never revoke enrollments", () => {
+  const paymob = read("src", "lib", "paymob.ts");
+  const webhook = read("src", "app", "api", "payments", "paymob", "webhook", "route.ts");
+  const callback = read("src", "app", "api", "payments", "paymob", "callback", "route.ts");
+  const sql = read("..", "supabase", "patch_paymob_refund_void.sql");
+
+  assert.match(paymob, /export async function markPaymobOrderRefunded\(/);
+  assert.match(paymob, /admin\.rpc\("mark_online_order_refunded",\s*\{/);
+  assert.match(paymob, /markPaymobOrderRefunded: refunded order tenant mismatch/);
+  assert.match(paymob, /markPaymobOrderRefunded: refunded order id mismatch/);
+  assert.doesNotMatch(paymob, /\.from\("enrollments"\)\s*\.delete\(/);
+
+  for (const routeSrc of [webhook, callback]) {
+    assert.match(routeSrc, /classifyPaymobTransaction\(flat\)/);
+    assert.match(routeSrc, /if \(event\.action === "refund" \|\| event\.action === "void"\)/);
+    assert.match(routeSrc, /markPaymobOrderRefunded\(/);
+    assert.match(routeSrc, /if \(event\.action !== "confirm"\)/);
+  }
+  assert.match(webhook, /ignored:\s*true,\s*reason:\s*event\.reason/);
+  assert.match(callback, /payment=refunded/);
+  assert.match(callback, /fail\("refunded"\)/);
+
+  assert.match(sql, /revoke all on function public\.mark_online_order_refunded\(text, text, text\) from public, anon, authenticated/);
+  assert.match(sql, /grant execute on function public\.mark_online_order_refunded\(text, text, text\) to service_role/);
+  assert.match(sql, /revoke all on function public\.confirm_online_order\(text, text, integer\) from public, anon, authenticated/);
+  assert.match(sql, /grant execute on function public\.confirm_online_order\(text, text, integer\) to service_role/);
+  assert.match(sql, /Order was refunded or voided/);
+  assert.doesNotMatch(sql, /delete\s+from\s+public\.enrollments/i);
+});
+
+test("PostgreSQL: mark_online_order_refunded flags paid/pending orders, blocks reconfirmation, and preserves enrollment", (t) => {
+  const container = process.env.PG_CONTAINER;
+  if (!container) {
+    t.skip("Set PG_CONTAINER to run live PostgreSQL assertions for refund/void flagging");
+    return;
+  }
+
+  const TENANT = "99999999-0000-0000-0000-00000000000c";
+  const TEACHER = "99999999-0000-0000-0000-0000000000c5";
+  const STUDENT = "99999999-0000-0000-0000-0000000000c6";
+  const COURSE_PAID = "99999999-0000-0000-0000-0000000000c7";
+  const COURSE_PEND = "99999999-0000-0000-0000-0000000000c8";
+  const COURSE_REJ = "99999999-0000-0000-0000-0000000000c9";
+  const ORDER_PAID = "99999999-0000-0000-0000-0000000000f7";
+  const ORDER_PEND = "99999999-0000-0000-0000-0000000000f8";
+  const ORDER_REJ = "99999999-0000-0000-0000-0000000000f9";
+
+  const sql = `
+    BEGIN;
+    INSERT INTO public.tenants (id, slug, name) VALUES
+      ('${TENANT}', 'sec-refund-test', 'Security Refund Test')
+    ON CONFLICT (id) DO NOTHING;
+
+    INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES
+      ('${TEACHER}', 'sec-ref-teacher@test.local', '{"role":"teacher","full_name":"Sec Ref Teacher"}'),
+      ('${STUDENT}', 'sec-ref-student@test.local', '{"role":"student","full_name":"Sec Ref Student"}')
+    ON CONFLICT (id) DO NOTHING;
+
+    UPDATE public.profiles SET tenant_id = '${TENANT}' WHERE id IN ('${TEACHER}', '${STUDENT}');
+    UPDATE public.teacher_profiles SET tenant_id = '${TENANT}', is_approved = true WHERE id = '${TEACHER}';
+
+    INSERT INTO public.courses (id, teacher_id, tenant_id, title, slug, price, status) VALUES
+      ('${COURSE_PAID}', '${TEACHER}', '${TENANT}', 'Ref Course Paid', 'ref-course-paid', 300, 'published'),
+      ('${COURSE_PEND}', '${TEACHER}', '${TENANT}', 'Ref Course Pend', 'ref-course-pend', 200, 'published'),
+      ('${COURSE_REJ}', '${TEACHER}', '${TENANT}', 'Ref Course Rej', 'ref-course-rej', 150, 'published');
+
+    INSERT INTO public.orders (id, student_id, course_id, tenant_id, payment_method, payment_reference, status, amount) VALUES
+      ('${ORDER_PAID}', '${STUDENT}', '${COURSE_PAID}', '${TENANT}', 'paymob', 'paymob:ref-paid-1', 'pending', 300),
+      ('${ORDER_PEND}', '${STUDENT}', '${COURSE_PEND}', '${TENANT}', 'paymob', 'paymob:ref-pend-1', 'pending', 200),
+      ('${ORDER_REJ}', '${STUDENT}', '${COURSE_REJ}', '${TENANT}', 'paymob', 'paymob:ref-rej-1', 'pending', 150);
+
+    -- orders_before_insert_trg forces status='pending' on insert, so set rejected via update.
+    UPDATE public.orders SET status = 'rejected' WHERE id = '${ORDER_REJ}';
+
+    SET LOCAL ROLE authenticated;
+    DO $$
+    DECLARE v_blocked boolean := false;
+    BEGIN
+      BEGIN
+        PERFORM public.mark_online_order_refunded('ref-paid-1', 'tx-auth', 'refund');
+      EXCEPTION WHEN others THEN v_blocked := true;
+      END;
+      IF NOT v_blocked THEN
+        RAISE EXCEPTION 'FAIL: authenticated role could execute mark_online_order_refunded';
+      END IF;
+    END $$;
+
+    RESET ROLE;
+
+    SET LOCAL ROLE service_role;
+    DO $$
+    DECLARE
+      v_order public.orders%rowtype;
+      v_notes_first text;
+      v_blocked boolean;
+    BEGIN
+      -- 1) Confirm paid order and verify enrollment exists.
+      v_order := public.confirm_online_order('ref-paid-1', 'tx-buy-1', 30000);
+      IF v_order.status <> 'paid' THEN RAISE EXCEPTION 'FAIL: expected paid, got %', v_order.status; END IF;
+      IF NOT EXISTS (
+        SELECT 1 FROM public.enrollments
+        WHERE student_id = '${STUDENT}' AND course_id = '${COURSE_PAID}' AND tenant_id = '${TENANT}'
+      ) THEN
+        RAISE EXCEPTION 'FAIL: enrollment missing after confirm';
+      END IF;
+
+      -- 2) Refund flags the order as refunded and preserves the enrollment.
+      v_order := public.mark_online_order_refunded('ref-paid-1', 'tx-ref-1', 'refund');
+      IF v_order.status <> 'refunded' THEN RAISE EXCEPTION 'FAIL: expected refunded, got %', v_order.status; END IF;
+      IF position('tx-ref-1' in coalesce(v_order.notes, '')) = 0 THEN
+        RAISE EXCEPTION 'FAIL: refund note missing transaction id: %', v_order.notes;
+      END IF;
+      v_notes_first := v_order.notes;
+      IF NOT EXISTS (
+        SELECT 1 FROM public.enrollments
+        WHERE student_id = '${STUDENT}' AND course_id = '${COURSE_PAID}' AND tenant_id = '${TENANT}'
+      ) THEN
+        RAISE EXCEPTION 'FAIL: mark_online_order_refunded deleted enrollment';
+      END IF;
+
+      -- 3) Replaying the refund callback is idempotent and does not duplicate notes.
+      v_order := public.mark_online_order_refunded('ref-paid-1', 'tx-ref-1', 'refund');
+      IF v_order.status <> 'refunded' OR v_order.notes IS DISTINCT FROM v_notes_first THEN
+        RAISE EXCEPTION 'FAIL: refund replay was not idempotent';
+      END IF;
+
+      -- 4) confirm_online_order refuses to confirm a refunded order.
+      v_blocked := false;
+      BEGIN
+        PERFORM public.confirm_online_order('ref-paid-1', 'tx-buy-1', 30000);
+      EXCEPTION WHEN others THEN v_blocked := true;
+      END;
+      IF NOT v_blocked THEN
+        RAISE EXCEPTION 'FAIL: confirm_online_order confirmed a refunded order';
+      END IF;
+
+      -- 5) Pending order quarantined by void callback cannot be confirmed later.
+      v_order := public.mark_online_order_refunded('ref-pend-1', 'tx-void-1', 'void');
+      IF v_order.status <> 'refunded' OR position('Void' in coalesce(v_order.notes, '')) = 0 THEN
+        RAISE EXCEPTION 'FAIL: pending void quarantine failed: % / %', v_order.status, v_order.notes;
+      END IF;
+      v_blocked := false;
+      BEGIN
+        PERFORM public.confirm_online_order('ref-pend-1', 'tx-late-1', 20000);
+      EXCEPTION WHEN others THEN v_blocked := true;
+      END;
+      IF NOT v_blocked THEN
+        RAISE EXCEPTION 'FAIL: confirm_online_order confirmed a void-quarantined order';
+      END IF;
+
+      -- 6) Rejected orders cannot be marked refunded.
+      v_blocked := false;
+      BEGIN
+        PERFORM public.mark_online_order_refunded('ref-rej-1', 'tx-rej-1', 'refund');
+      EXCEPTION WHEN others THEN v_blocked := true;
+      END;
+      IF NOT v_blocked THEN
+        RAISE EXCEPTION 'FAIL: rejected order was marked refunded';
+      END IF;
+
+      -- 7) Invalid kind is rejected.
+      v_blocked := false;
+      BEGIN
+        PERFORM public.mark_online_order_refunded('ref-paid-1', 'tx-bad', 'chargeback');
+      EXCEPTION WHEN others THEN v_blocked := true;
+      END;
+      IF NOT v_blocked THEN
+        RAISE EXCEPTION 'FAIL: invalid refund kind was accepted';
+      END IF;
     END $$;
 
     ROLLBACK;

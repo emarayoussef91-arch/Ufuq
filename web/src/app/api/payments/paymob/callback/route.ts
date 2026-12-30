@@ -3,9 +3,11 @@ import {
   confirmPaymobOrder,
   flattenPaymobParams,
   isPaymobConfigured,
+  markPaymobOrderRefunded,
   paymobHmacValid,
 } from "@/lib/paymob";
 import { parsePaymobAmountCents } from "@/lib/paymob-amount";
+import { classifyPaymobTransaction } from "@/lib/paymob-event";
 
 /**
  * صفحة الرجوع من Paymob بعد الدفع (GET).
@@ -29,11 +31,23 @@ export async function GET(request: Request) {
     return fail("invalid");
   }
 
-  const success = String(flat.success).toLowerCase() === "true";
-  const pending = String(flat.pending).toLowerCase() === "true";
-  const declined = String(flat.error_occured ?? "").toLowerCase() === "true";
+  const event = classifyPaymobTransaction(flat);
 
-  if (!success || pending || declined) return fail("failed");
+  // Refund/void callbacks flag the order but never confirm it and never withdraw
+  // the student's course access here.
+  if (event.action === "refund" || event.action === "void") {
+    const flagged = await markPaymobOrderRefunded(
+      String(flat.order ?? ""),
+      String(flat.id ?? ""),
+      event.action,
+    );
+    return flagged
+      ? NextResponse.redirect(new URL(`/orders/${flagged.id}?payment=refunded`, origin))
+      : fail("refunded");
+  }
+
+  // Pending/failed payments and child transactions must never confirm an order.
+  if (event.action !== "confirm") return fail("failed");
 
   const amountCents = parsePaymobAmountCents(flat.amount_cents);
   if (amountCents === null) return fail("failed");
