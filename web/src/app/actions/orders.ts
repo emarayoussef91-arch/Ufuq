@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getSession } from "@/lib/auth";
-import { adminEmails, emailHtml, getSiteOrigin, sendEmail } from "@/lib/email";
+import { adminEmails, emailHtml, escapeHtml, getSiteOrigin, sendEmail } from "@/lib/email";
 
 export type SubmitOrderResult = { ok: boolean; error?: string; orderId?: string };
 
@@ -139,7 +139,8 @@ export async function submitOrderAction(formData: FormData): Promise<SubmitOrder
   // إشعارات الإيميل (بتشتغل لو RESEND_API_KEY متظبط)
   try {
     const origin = await getSiteOrigin();
-    const courseTitle = (courseCheck.title as string | undefined) ?? "الكورس";
+    const courseTitle = escapeHtml((courseCheck.title as string | undefined) ?? "الكورس");
+    const studentName = escapeHtml(session.profile.full_name);
     const amount = order && order.amount !== undefined ? Number(order.amount) : null;
     const amountText = amount !== null && Number.isFinite(amount) ? ` بمبلغ <b>${amount} ج.م</b>` : "";
 
@@ -159,7 +160,7 @@ export async function submitOrderAction(formData: FormData): Promise<SubmitOrder
         subject: "أُفُق — طلب شراء جديد مستني مراجعة 🧾",
         html: emailHtml({
           title: "طلب شراء جديد مستني مراجعة",
-          body: `<b>${session.profile.full_name}</b> أرسل طلب شراء لكورس <b>${courseTitle}</b>${amountText}.<br>راجع الإيصال وأكّد الدفع من لوحة الإدارة.`,
+          body: `<b>${studentName}</b> أرسل طلب شراء لكورس <b>${courseTitle}</b>${amountText}.<br>راجع الإيصال وأكّد الدفع من لوحة الإدارة.`,
           ctaLabel: "مراجعة الطلبات",
           ctaUrl: `${origin}/admin/orders`,
         }),

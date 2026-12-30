@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { createAdminClient, createServiceRoleClient } from "@/lib/supabase/admin";
 import { resolveTrustedTenantId } from "@/lib/tenant";
-import { adminEmails, emailHtml, getSiteOrigin, sendEmail } from "@/lib/email";
+import { adminEmails, emailHtml, escapeHtml, getSiteOrigin, sendEmail } from "@/lib/email";
 
 const PAYMOB_BASE = "https://accept.paymob.com/api";
 
@@ -258,7 +258,8 @@ async function notifyOrderPaid(orderId: string, rawTenantId: string | null | und
     if (!student?.email) return;
 
     const origin = await getSiteOrigin();
-    const courseTitle = course?.title ?? "الكورس";
+    const courseTitle = escapeHtml(course?.title ?? "الكورس");
+    const studentName = escapeHtml(student.full_name);
     const amount = Number(row.amount);
 
     await Promise.all([
@@ -267,7 +268,7 @@ async function notifyOrderPaid(orderId: string, rawTenantId: string | null | und
         subject: "أُفُق — تم تأكيد الدفع وتفعيل الكورس 🎉",
         html: emailHtml({
           title: "تم تأكيد الدفع وتفعيل الكورس 🎉",
-          body: `أهلاً <b>${student.full_name}</b>،<br>تم استلام دفعتك الإلكترونية لكورس <b>${courseTitle}</b> بمبلغ <b>${amount.toLocaleString("ar-EG")} ج.م</b>، والكورس بقى متاح في حسابك. ابدأ التعلم من «كورساتي».`,
+          body: `أهلاً <b>${studentName}</b>،<br>تم استلام دفعتك الإلكترونية لكورس <b>${courseTitle}</b> بمبلغ <b>${amount.toLocaleString("ar-EG")} ج.م</b>، والكورس بقى متاح في حسابك. ابدأ التعلم من «كورساتي».`,
           ctaLabel: "ابدأ التعلم",
           ctaUrl: course ? `${origin}/learn/${course.id}` : `${origin}/dashboard`,
         }),
@@ -277,7 +278,7 @@ async function notifyOrderPaid(orderId: string, rawTenantId: string | null | und
         subject: "أُفُق — دفعة إلكترونية جديدة 🎉",
         html: emailHtml({
           title: "دفعة إلكترونية جديدة",
-          body: `<b>${student.full_name}</b> دفع إلكترونيًا (Paymob) لكورس <b>${courseTitle}</b> بمبلغ <b>${amount.toLocaleString("ar-EG")} ج.م</b> وتم تفعيل الكورس تلقائيًا.`,
+          body: `<b>${studentName}</b> دفع إلكترونيًا (Paymob) لكورس <b>${courseTitle}</b> بمبلغ <b>${amount.toLocaleString("ar-EG")} ج.م</b> وتم تفعيل الكورس تلقائيًا.`,
           ctaLabel: "عرض الطلبات",
           ctaUrl: `${origin}/admin/orders`,
         }),

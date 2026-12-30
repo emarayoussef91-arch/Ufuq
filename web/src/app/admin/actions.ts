@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/auth";
-import { emailHtml, getSiteOrigin, sendEmail } from "@/lib/email";
+import { emailHtml, escapeHtml, getSiteOrigin, sendEmail } from "@/lib/email";
 import { resolvePublicTenantId } from "@/lib/tenant";
 import {
   ASSIGN_PATCH_MSG,
@@ -200,7 +200,8 @@ export async function reviewOrderAction(formData: FormData): Promise<void> {
   try {
     if (studentInfo?.email) {
       const origin = await getSiteOrigin();
-      const courseTitle = courseInfo?.title ?? "الكورس";
+      const courseTitle = escapeHtml(courseInfo?.title ?? "الكورس");
+      const studentName = escapeHtml(studentInfo.full_name);
       const amount = info ? Number(info.amount) : null;
       if (decision === "paid") {
         await sendEmail({
@@ -208,19 +209,19 @@ export async function reviewOrderAction(formData: FormData): Promise<void> {
           subject: "أُفُق — تم تأكيد الدفع وتفعيل الكورس 🎉",
           html: emailHtml({
             title: "تم تأكيد الدفع وتفعيل الكورس 🎉",
-            body: `أهلاً <b>${studentInfo.full_name}</b>،<br>تم تأكيد دفعتك لكورس <b>${courseTitle}</b>${amount ? ` بمبلغ <b>${amount} ج.م</b>` : ""}، والكورس بقى متاح في حسابك. ابدأ التعلم من «كورساتي».`,
+            body: `أهلاً <b>${studentName}</b>،<br>تم تأكيد دفعتك لكورس <b>${courseTitle}</b>${amount ? ` بمبلغ <b>${amount} ج.م</b>` : ""}، والكورس بقى متاح في حسابك. ابدأ التعلم من «كورساتي».`,
             ctaLabel: "ابدأ التعلم",
             ctaUrl: courseInfo ? `${origin}/learn/${courseInfo.id}` : `${origin}/dashboard`,
           }),
         });
       } else {
-        const reasonHtml = reason ? `<br><b>سبب الرفض:</b> ${reason}` : "";
+        const reasonHtml = reason ? `<br><b>سبب الرفض:</b> ${escapeHtml(reason)}` : "";
         await sendEmail({
           to: studentInfo.email,
           subject: "أُفُق — تم رفض طلب الشراء",
           html: emailHtml({
             title: "تم رفض طلب الشراء",
-            body: `أهلاً <b>${studentInfo.full_name}</b>،<br>للأسف طلبك لكورس <b>${courseTitle}</b> اترفض لأن الإيصال أو بيانات الدفع غير واضحة أو غير مطابقة.${reasonHtml}<br>تقدر تراجع تفاصيل طلبك وتبعت طلب جديد بإيصال صحيح.`,
+            body: `أهلاً <b>${studentName}</b>،<br>للأسف طلبك لكورس <b>${courseTitle}</b> اترفض لأن الإيصال أو بيانات الدفع غير واضحة أو غير مطابقة.${reasonHtml}<br>تقدر تراجع تفاصيل طلبك وتبعت طلب جديد بإيصال صحيح.`,
             ctaLabel: "إعادة المحاولة",
             ctaUrl: courseInfo ? `${origin}/checkout/${courseInfo.slug}` : `${origin}/orders`,
           }),
@@ -274,14 +275,15 @@ export async function recordPayoutAction(formData: FormData): Promise<void> {
     const email = teacherProfile?.email as string | null | undefined;
     if (email) {
       const origin = await getSiteOrigin();
-      const methodText = method ? ` عن طريق <b>${method}</b>` : "";
-      const refText = reference ? ` (رقم مرجعي: <b>${reference}</b>)` : "";
+      const teacherName = escapeHtml((teacherProfile?.full_name as string | undefined) ?? "أستاذنا");
+      const methodText = method ? ` عن طريق <b>${escapeHtml(method)}</b>` : "";
+      const refText = reference ? ` (رقم مرجعي: <b>${escapeHtml(reference)}</b>)` : "";
       await sendEmail({
         to: email,
         subject: "أُفُق — تم تحويل أرباحك 💸",
         html: emailHtml({
           title: "تم تحويل أرباحك 💸",
-          body: `أهلاً <b>${(teacherProfile?.full_name as string | undefined) ?? "أستاذنا"}</b>،<br>تم تسجيل تحويل بمبلغ <b>${amount} ج.م</b>${methodText}${refText}.<br>تقدر تراجع سجل التحويلات من لوحة المدرس.`,
+          body: `أهلاً <b>${teacherName}</b>،<br>تم تسجيل تحويل بمبلغ <b>${amount} ج.م</b>${methodText}${refText}.<br>تقدر تراجع سجل التحويلات من لوحة المدرس.`,
           ctaLabel: "الأرباح والتحويلات",
           ctaUrl: `${origin}/teacher/earnings`,
         }),
@@ -382,14 +384,15 @@ async function notifyTeacherPayout(
     const email = teacherProfile?.email as string | null | undefined;
     if (!email) return;
     const origin = await getSiteOrigin();
-    const methodText = method ? ` عن طريق <b>${method}</b>` : "";
-    const refText = reference ? ` (رقم مرجعي: <b>${reference}</b>)` : "";
+    const teacherName = escapeHtml((teacherProfile?.full_name as string | undefined) ?? "أستاذنا");
+    const methodText = method ? ` عن طريق <b>${escapeHtml(method)}</b>` : "";
+    const refText = reference ? ` (رقم مرجعي: <b>${escapeHtml(reference)}</b>)` : "";
     await sendEmail({
       to: email,
       subject: "أُفُق — تم تحويل أرباحك 💸",
       html: emailHtml({
         title: "تم تحويل أرباحك 💸",
-        body: `أهلاً <b>${(teacherProfile?.full_name as string | undefined) ?? "أستاذنا"}</b>،<br>تم تأكيد تحويل بمبلغ <b>${amount} ج.م</b>${methodText}${refText}.<br>تقدر تراجع سجل التحويلات من لوحة المدرس.`,
+        body: `أهلاً <b>${teacherName}</b>،<br>تم تأكيد تحويل بمبلغ <b>${amount} ج.م</b>${methodText}${refText}.<br>تقدر تراجع سجل التحويلات من لوحة المدرس.`,
         ctaLabel: "الأرباح والتحويلات",
         ctaUrl: `${origin}/teacher/earnings`,
       }),

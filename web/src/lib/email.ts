@@ -16,6 +16,8 @@ export async function getSiteOrigin(): Promise<string> {
   return getSiteUrl();
 }
 
+export { escapeHtml } from "@/lib/html-escape";
+
 export function adminEmails(): string[] {
   const configured = (process.env.ADMIN_EMAIL ?? "")
     .split(",")
