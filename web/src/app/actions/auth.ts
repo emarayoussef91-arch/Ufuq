@@ -1,7 +1,7 @@
 "use server";
 
 import { randomInt } from "crypto";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -527,15 +527,12 @@ export async function resendCustomCodeAction(target: string): Promise<AuthResult
   return { ok: true };
 }
 
-async function siteOrigin(): Promise<string> {
-  const h = await headers();
-  const explicit = h.get("origin");
-  if (explicit) return explicit;
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  if (host) {
-    const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
-    return `${proto}://${host}`;
-  }
+/**
+ * Canonical origin for auth emails (confirmation / password reset links).
+ * Uses trusted server config only — never the spoofable Origin / Host headers —
+ * so an attacker cannot make reset emails point at their own domain.
+ */
+function siteOrigin(): string {
   return getSiteUrl();
 }
 

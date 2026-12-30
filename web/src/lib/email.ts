@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import { OWNER_EMAIL, getSiteUrl } from "@/lib/site-url";
 
 type SendEmailInput = {
@@ -7,15 +6,13 @@ type SendEmailInput = {
   html: string;
 };
 
+/**
+ * Canonical public origin used in emails and payment redirect URLs.
+ * Comes ONLY from trusted server configuration (NEXT_PUBLIC_SITE_URL / platform env),
+ * never from request headers (origin / forwarded host) which a client can spoof
+ * to poison password-reset links or redirect payment callbacks to an attacker domain.
+ */
 export async function getSiteOrigin(): Promise<string> {
-  const h = await headers();
-  const explicit = h.get("origin");
-  if (explicit) return explicit;
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  if (host) {
-    const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
-    return `${proto}://${host}`;
-  }
   return getSiteUrl();
 }
 
