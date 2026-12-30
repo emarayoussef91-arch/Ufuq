@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { escapeHtml } from "../src/lib/html-escape.ts";
 import { parsePaymobAmountCents } from "../src/lib/paymob-amount.ts";
+import { hashCode } from "../src/lib/otp.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (...parts) => fs.readFileSync(path.join(here, "..", ...parts), "utf8");
@@ -282,6 +283,132 @@ test("PostgreSQL: payment RPC hardening holds on the patched database", (t) => {
       IF NOT EXISTS (SELECT 1 FROM public.orders WHERE id = v_new_order AND payment_reference = 'paymob:777888') THEN
         RAISE EXCEPTION 'FAIL: service_role could not bind a paymob reference';
       END IF;
+    END $$;
+
+    ROLLBACK;
+  `;
+
+  execFileSync(
+    "docker",
+    ["exec", "-i", container, "psql", "-v", "ON_ERROR_STOP=1", "-U", "ufuq", "-d", "ufuq"],
+    { input: sql, stdio: ["pipe", "pipe", "pipe"] },
+  );
+});
+
+// ---------------------------------------------------------------------------
+// SEC-05: Atomic verification codes (OTP)
+// ---------------------------------------------------------------------------
+
+test("hashCode returns a stable sha256 hex digest and never the plaintext", () => {
+  const digest = hashCode("123456");
+  assert.match(digest, /^[0-9a-f]{64}$/);
+  // sha256("123456") — computed with Node's crypto, matches SQL encode(sha256(convert_to('123456','UTF8')),'hex')
+  assert.equal(digest, "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92");
+  assert.equal(hashCode("123456"), digest);
+  assert.notEqual(hashCode("123456"), "123456");
+  assert.notEqual(hashCode("654321"), digest);
+});
+
+test("auth.ts verifies codes through the atomic RPC, stores hashes, and keeps a legacy fallback", () => {
+  const src = read("src", "app", "actions", "auth.ts");
+  assert.equal((src.match(/code: hashCode\(code\)/g) ?? []).length, 2, "both OTP inserts must store hashCode(code)");
+  assert.match(src, /admin\.rpc\("verify_verification_code",\s*\{\s*p_tenant_id: adminCtx\.tenantId,\s*p_target: cleanTarget,\s*p_code: cleanCode,?\s*\}\)/);
+  assert.match(src, /PGRST202|could not find the function/);
+  assert.match(src, /stored\.code !== expectedHash && stored\.code !== cleanCode/);
+  // The old read-then-increment update must be gone from the primary path.
+  assert.doesNotMatch(src, /update\(\{ attempts: codeRow\.attempts \+ 1 \}\)/);
+});
+
+test("SQL patch: verify_verification_code is atomic, hashed, and service-role only", () => {
+  const sql = read("..", "supabase", "patch_security_audit.sql");
+  assert.match(sql, /create or replace function public\.verify_verification_code\(\s*p_tenant_id uuid,\s*p_target text,\s*p_code text\s*\)/);
+  assert.match(sql, /create or replace function public\.verify_verification_code[\s\S]*?for update;/);
+  assert.match(sql, /set attempts = attempts \+ 1/);
+  assert.match(sql, /encode\(sha256\(convert_to\(v_code, 'UTF8'\)\), 'hex'\)/);
+  assert.match(sql, /revoke all on function public\.verify_verification_code\(uuid, text, text\) from public, anon, authenticated/);
+  assert.match(sql, /grant execute on function public\.verify_verification_code\(uuid, text, text\) to service_role/);
+});
+
+test("PostgreSQL: atomic OTP verification locks attempts, consumes once, accepts legacy plaintext", (t) => {
+  const container = process.env.PG_CONTAINER;
+  if (!container) {
+    t.skip("Set PG_CONTAINER to run live PostgreSQL assertions for the OTP RPC");
+    return;
+  }
+
+  const TENANT = "99999999-0000-0000-0000-00000000000b";
+  const USER = "99999999-0000-0000-0000-0000000000b1";
+  const TARGET_WRONG = "01000000001";
+  const TARGET_OK = "01000000002";
+  const TARGET_LEGACY = "01000000003";
+  const HASH_OK = hashCode("123456");
+
+  const sql = `
+    BEGIN;
+    INSERT INTO public.tenants (id, slug, name) VALUES
+      ('${TENANT}', 'sec-otp-test', 'Security OTP Test')
+    ON CONFLICT (id) DO NOTHING;
+    INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES
+      ('${USER}', 'sec-otp@test.local', '{"role":"student","full_name":"OTP User"}')
+    ON CONFLICT (id) DO NOTHING;
+    UPDATE public.profiles SET tenant_id = '${TENANT}' WHERE id = '${USER}';
+
+    INSERT INTO public.verification_codes (tenant_id, user_id, target, channel, login_email, code, expires_at) VALUES
+      ('${TENANT}', '${USER}', '${TARGET_WRONG}', 'whatsapp', 'sec-otp@test.local', '${HASH_OK}', now() + interval '15 minutes'),
+      ('${TENANT}', '${USER}', '${TARGET_OK}', 'whatsapp', 'sec-otp@test.local', '${HASH_OK}', now() + interval '15 minutes'),
+      ('${TENANT}', '${USER}', '${TARGET_LEGACY}', 'whatsapp', 'sec-otp@test.local', '654321', now() + interval '15 minutes');
+
+    SET LOCAL ROLE authenticated;
+    DO $$
+    DECLARE v_blocked boolean := false;
+    BEGIN
+      BEGIN
+        PERFORM public.verify_verification_code('${TENANT}', '${TARGET_OK}', '123456');
+      EXCEPTION WHEN others THEN v_blocked := true;
+      END;
+      IF NOT v_blocked THEN RAISE EXCEPTION 'FAIL: authenticated role could execute verify_verification_code'; END IF;
+    END $$;
+
+    RESET ROLE;
+
+    SET LOCAL ROLE service_role;
+    DO $$
+    DECLARE
+      v_res jsonb;
+      v_attempts int;
+      v_consumed timestamptz;
+    BEGIN
+      -- 1) Wrong code increments attempts atomically.
+      v_res := public.verify_verification_code('${TENANT}', '${TARGET_WRONG}', '000000');
+      IF v_res->>'status' <> 'wrong' THEN RAISE EXCEPTION 'FAIL: wrong code status %', v_res; END IF;
+      SELECT attempts INTO v_attempts FROM public.verification_codes
+       WHERE tenant_id = '${TENANT}' AND target = '${TARGET_WRONG}';
+      IF v_attempts <> 1 THEN RAISE EXCEPTION 'FAIL: attempts should be 1, got %', v_attempts; END IF;
+
+      -- 2) Four more wrong attempts lock the code; the real code no longer works.
+      FOR i IN 2..5 LOOP
+        v_res := public.verify_verification_code('${TENANT}', '${TARGET_WRONG}', '000000');
+        IF v_res->>'status' <> 'wrong' THEN RAISE EXCEPTION 'FAIL: expected wrong at attempt %, got %', i, v_res; END IF;
+      END LOOP;
+      v_res := public.verify_verification_code('${TENANT}', '${TARGET_WRONG}', '123456');
+      IF v_res->>'status' <> 'locked' THEN RAISE EXCEPTION 'FAIL: expected locked, got %', v_res; END IF;
+
+      -- 3) Correct code is accepted exactly once (hashed row).
+      v_res := public.verify_verification_code('${TENANT}', '${TARGET_OK}', '123456');
+      IF v_res->>'status' <> 'ok' OR v_res->>'user_id' <> '${USER}' THEN RAISE EXCEPTION 'FAIL: expected ok, got %', v_res; END IF;
+      SELECT consumed_at INTO v_consumed FROM public.verification_codes
+       WHERE tenant_id = '${TENANT}' AND target = '${TARGET_OK}';
+      IF v_consumed IS NULL THEN RAISE EXCEPTION 'FAIL: consumed_at not set'; END IF;
+      v_res := public.verify_verification_code('${TENANT}', '${TARGET_OK}', '123456');
+      IF v_res->>'status' <> 'consumed' THEN RAISE EXCEPTION 'FAIL: expected consumed on replay, got %', v_res; END IF;
+
+      -- 4) Legacy plaintext rows still verify.
+      v_res := public.verify_verification_code('${TENANT}', '${TARGET_LEGACY}', '654321');
+      IF v_res->>'status' <> 'ok' THEN RAISE EXCEPTION 'FAIL: legacy plaintext code rejected: %', v_res; END IF;
+
+      -- 5) Unknown target reports missing.
+      v_res := public.verify_verification_code('${TENANT}', '01000009999', '123456');
+      IF v_res->>'status' <> 'missing' THEN RAISE EXCEPTION 'FAIL: expected missing, got %', v_res; END IF;
     END $$;
 
     ROLLBACK;

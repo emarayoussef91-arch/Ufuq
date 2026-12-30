@@ -216,4 +216,90 @@ $$;
 revoke all on function public.create_order(uuid, public.payment_method, text, text, text) from public, anon;
 grant execute on function public.create_order(uuid, public.payment_method, text, text, text) to authenticated;
 
+-- ------------------------------------------------------------
+-- 2) WhatsApp / email verification codes (OTP)
+--
+--  Vulnerability fixed:
+--   * Verification read the latest code row, then incremented attempts
+--     in a separate statement. Concurrent requests could all read
+--     attempts = 0 and all be accepted -> unlimited brute force of a
+--     6-digit code.
+--
+--  Fix:
+--   * verify_verification_code() locks the latest code row FOR UPDATE and
+--     checks / increments / consumes it in a single transaction.
+--   * Executable only by service_role.
+--   * Accepts a SHA-256 hash of the code (new rows) and still accepts the
+--     legacy plaintext value so in-flight codes keep working during rollout.
+-- ------------------------------------------------------------
+
+create index if not exists verification_codes_tenant_target_idx
+  on public.verification_codes (tenant_id, target, created_at desc, id desc);
+
+create or replace function public.verify_verification_code(
+  p_tenant_id uuid,
+  p_target text,
+  p_code text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_row public.verification_codes%rowtype;
+  v_target text := trim(coalesce(p_target, ''));
+  v_code text := regexp_replace(coalesce(p_code, ''), '\s+', '', 'g');
+begin
+  if p_tenant_id is null or v_target = '' or v_code = '' then
+    return jsonb_build_object('status', 'missing');
+  end if;
+
+  select * into v_row
+  from public.verification_codes
+  where tenant_id = p_tenant_id
+    and target = v_target
+  order by created_at desc, id desc
+  limit 1
+  for update;
+
+  if not found then
+    return jsonb_build_object('status', 'missing');
+  end if;
+  if v_row.consumed_at is not null then
+    return jsonb_build_object('status', 'consumed');
+  end if;
+  if v_row.expires_at < now() then
+    return jsonb_build_object('status', 'expired');
+  end if;
+  if v_row.attempts >= 5 then
+    return jsonb_build_object('status', 'locked');
+  end if;
+
+  -- SHA-256 hash (rows written by current app code) or legacy plaintext.
+  if v_row.code is distinct from v_code
+     and v_row.code is distinct from encode(sha256(convert_to(v_code, 'UTF8')), 'hex') then
+    update public.verification_codes
+       set attempts = attempts + 1
+     where id = v_row.id
+       and tenant_id = p_tenant_id;
+    return jsonb_build_object('status', 'wrong', 'attempts', v_row.attempts + 1);
+  end if;
+
+  update public.verification_codes
+     set consumed_at = now()
+   where id = v_row.id
+     and tenant_id = p_tenant_id;
+
+  return jsonb_build_object(
+    'status', 'ok',
+    'user_id', v_row.user_id,
+    'login_email', v_row.login_email
+  );
+end;
+$$;
+
+revoke all on function public.verify_verification_code(uuid, text, text) from public, anon, authenticated;
+grant execute on function public.verify_verification_code(uuid, text, text) to service_role;
+
 commit;

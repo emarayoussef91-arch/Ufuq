@@ -13,6 +13,7 @@ import { isWhatsAppConfigured, sendWhatsAppCode } from "@/lib/whatsapp";
 import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
 import { resolvePostAuthDestination } from "@/lib/safe-redirect";
 import { getSiteUrl } from "@/lib/site-url";
+import { hashCode } from "@/lib/otp";
 
 export type AuthResult = {
   ok: boolean;
@@ -258,7 +259,7 @@ export async function signUpAction(input: SignUpInput): Promise<AuthResult> {
     channel: "whatsapp",
     login_email: loginEmail,
     phone_e164: phoneE164,
-    code,
+    code: hashCode(code),
     expires_at: expiresAt,
   });
   if (codeError) {
@@ -390,15 +391,17 @@ export async function verifyCustomCodeAction(target: string, code: string): Prom
   if (!cleanTarget) return { ok: false, error: "اكتب الإيميل أو رقم الموبايل اللي سجّلت بيه" };
   if (!/^\d{6}$/.test(cleanCode)) return { ok: false, error: "كود التفعيل 6 أرقام — اكتبه كامل" };
 
-  const { data: row } = await admin
-    .from("verification_codes")
-    .select("*")
-    .eq("tenant_id", adminCtx.tenantId)
-    .eq("target", cleanTarget)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const MSG_MISSING = "مفيش كود تفعيل متبعت للبيانات دي — اطلب كود جديد أو سجّل حساب جديد";
+  const MSG_CONSUMED = "الحساب ده اتفعّل بالفعل — سجّل دخولك على طول";
+  const MSG_EXPIRED = "الكود انتهت صلاحيته — اطلب كود جديد من تحت";
+  const MSG_LOCKED = "حاولت كتير — اطلب كود جديد من تحت";
+  const MSG_WRONG = "الكود غلط — اتأكد من الأرقام اللي وصلك على واتساب";
 
+  type VerifyResult = {
+    status?: string;
+    user_id?: string;
+    login_email?: string;
+  };
   type CodeRow = {
     id: number;
     user_id: string;
@@ -409,34 +412,74 @@ export async function verifyCustomCodeAction(target: string, code: string): Prom
     expires_at: string;
     consumed_at: string | null;
   };
-  const codeRow = row as CodeRow | null;
 
-  if (!codeRow) {
-    return { ok: false, error: "مفيش كود تفعيل متبعت للبيانات دي — اطلب كود جديد أو سجّل حساب جديد" };
-  }
-  if (codeRow.consumed_at) {
-    return { ok: false, error: "الحساب ده اتفعّل بالفعل — سجّل دخولك على طول" };
-  }
-  if (new Date(codeRow.expires_at).getTime() < Date.now()) {
-    return { ok: false, error: "الكود انتهت صلاحيته — اطلب كود جديد من تحت" };
-  }
-  if (codeRow.attempts >= 5) {
-    return { ok: false, error: "حاولت كتير — اطلب كود جديد من تحت" };
-  }
-  if (codeRow.code !== cleanCode) {
+  // Atomic verification (row lock + attempt increment + consume in one transaction) via
+  // verify_verification_code(), executable only by the service role. This closes the race
+  // where parallel requests all read attempts = 0 against a 6-digit code.
+  let codeRow: { user_id: string; login_email: string } | null = null;
+  const { data: verifyData, error: verifyError } = await admin.rpc("verify_verification_code", {
+    p_tenant_id: adminCtx.tenantId,
+    p_target: cleanTarget,
+    p_code: cleanCode,
+  });
+
+  if (!verifyError && verifyData && typeof verifyData === "object") {
+    const result = verifyData as VerifyResult;
+    if (result.status === "ok" && result.user_id && result.login_email) {
+      codeRow = { user_id: result.user_id, login_email: result.login_email };
+    } else if (result.status === "consumed") {
+      return { ok: false, error: MSG_CONSUMED };
+    } else if (result.status === "expired") {
+      return { ok: false, error: MSG_EXPIRED };
+    } else if (result.status === "locked") {
+      return { ok: false, error: MSG_LOCKED };
+    } else if (result.status === "wrong") {
+      return { ok: false, error: MSG_WRONG };
+    } else {
+      return { ok: false, error: MSG_MISSING };
+    }
+  } else {
+    const missingFunction =
+      !!verifyError &&
+      (verifyError.code === "PGRST202" || /could not find the function|schema cache/i.test(verifyError.message ?? ""));
+    if (!missingFunction) {
+      console.error("verify_verification_code failed:", verifyError?.message ?? "unknown");
+      return { ok: false, error: "تعذر التحقق من الكود، حاول تاني" };
+    }
+
+    // Fallback for databases where supabase/patch_security_audit.sql has not been applied yet.
+    // Still accepts both hashed rows (new app code) and legacy plaintext rows.
+    const { data: row } = await admin
+      .from("verification_codes")
+      .select("*")
+      .eq("tenant_id", adminCtx.tenantId)
+      .eq("target", cleanTarget)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const stored = row as CodeRow | null;
+    if (!stored) return { ok: false, error: MSG_MISSING };
+    if (stored.consumed_at) return { ok: false, error: MSG_CONSUMED };
+    if (new Date(stored.expires_at).getTime() < Date.now()) return { ok: false, error: MSG_EXPIRED };
+    if (stored.attempts >= 5) return { ok: false, error: MSG_LOCKED };
+    const expectedHash = hashCode(cleanCode);
+    if (stored.code !== expectedHash && stored.code !== cleanCode) {
+      await admin
+        .from("verification_codes")
+        .update({ attempts: stored.attempts + 1 })
+        .eq("tenant_id", adminCtx.tenantId)
+        .eq("id", stored.id);
+      return { ok: false, error: MSG_WRONG };
+    }
     await admin
       .from("verification_codes")
-      .update({ attempts: codeRow.attempts + 1 })
+      .update({ consumed_at: new Date().toISOString() })
       .eq("tenant_id", adminCtx.tenantId)
-      .eq("id", codeRow.id);
-    return { ok: false, error: "الكود غلط — اتأكد من الأرقام اللي وصلك على واتساب" };
+      .eq("id", stored.id);
+    codeRow = { user_id: stored.user_id, login_email: stored.login_email };
   }
+  if (!codeRow) return { ok: false, error: MSG_MISSING };
 
-  await admin
-    .from("verification_codes")
-    .update({ consumed_at: new Date().toISOString() })
-    .eq("tenant_id", adminCtx.tenantId)
-    .eq("id", codeRow.id);
   await admin.auth.admin.updateUserById(codeRow.user_id, { email_confirm: true });
 
   const { data: profile } = await admin
@@ -517,7 +560,7 @@ export async function resendCustomCodeAction(target: string): Promise<AuthResult
     channel: "whatsapp",
     login_email: last.login_email,
     phone_e164: last.phone_e164,
-    code,
+    code: hashCode(code),
     expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
   });
   if (insertError) return { ok: false, error: "تعذر إرسال كود جديد، حاول تاني" };

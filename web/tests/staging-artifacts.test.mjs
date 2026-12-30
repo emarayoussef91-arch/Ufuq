@@ -96,5 +96,5 @@ test("postflight SQL passes on the local patched PostgreSQL container", (t) => {
   );
   assert.equal(res.status, 0, res.stderr);
   // RAISE NOTICE is emitted on stderr by psql.
-  assert.match(`${res.stdout}\n${res.stderr}`, /POSTFLIGHT OK: 143 checks passed/);
+  assert.match(`${res.stdout}\n${res.stderr}`, /POSTFLIGHT OK: 144 checks passed/);
 });

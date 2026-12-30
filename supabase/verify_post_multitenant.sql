@@ -361,6 +361,24 @@ values
     'expected service_role-only reference binding, unique paymob reference index and amount verification'
   ),
   (
+    'verification code check is atomic and service-role only',
+    coalesce((
+      select p.prosecdef
+      from pg_proc p
+      where p.oid = to_regprocedure('public.verify_verification_code(uuid,text,text)')
+    ), false)
+      and not has_function_privilege('anon', 'public.verify_verification_code(uuid,text,text)', 'EXECUTE')
+      and not has_function_privilege('authenticated', 'public.verify_verification_code(uuid,text,text)', 'EXECUTE')
+      and coalesce(has_function_privilege('service_role', 'public.verify_verification_code(uuid,text,text)', 'EXECUTE'), false)
+      and coalesce((
+        select position('for update' in lower(p.prosrc)) > 0
+           and position('attempts = attempts + 1' in p.prosrc) > 0
+        from pg_proc p
+        where p.oid = to_regprocedure('public.verify_verification_code(uuid,text,text)')
+      ), false),
+    'expected FOR UPDATE row lock and atomic attempts increment inside verify_verification_code'
+  ),
+  (
     'request_payout serializes concurrent calls',
     exists (
       select 1 from pg_proc p
