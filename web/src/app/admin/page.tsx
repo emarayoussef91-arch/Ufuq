@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getAdminOverview } from "@/lib/dashboard-queries";
+import AnimatedCounter from "@/components/AnimatedCounter";
 
 export default async function AdminOverviewPage() {
   await connection();
@@ -22,12 +23,14 @@ export default async function AdminOverviewPage() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="uf-stagger grid gap-3 sm:grid-cols-2">
         {cards.map((c) => (
-          <Link key={c.label} href={c.href} className={`card-hover rounded-uf-xl border p-5 ${c.cls}`}>
+          <Link key={c.label} href={c.href} className={`uf-card-glow rounded-uf-xl border p-5 ${c.cls}`}>
             <div className="flex items-center justify-between">
               <span className="text-2xl">{c.icon}</span>
-              <span className="text-3xl font-black">{c.value}</span>
+              <span className="text-3xl font-black">
+                {typeof c.value === "number" ? <AnimatedCounter value={c.value} /> : c.value}
+              </span>
             </div>
             <div className="mt-2 text-sm font-extrabold">{c.label}</div>
             <div className="mt-1 text-[11px] font-bold opacity-70">اضغط للمراجعة ←</div>
@@ -35,32 +38,44 @@ export default async function AdminOverviewPage() {
         ))}
       </div>
 
-      <div className="rounded-uf-xl border border-uf-border bg-uf-surface p-6 shadow-uf-xs">
+      <div className="uf-enter uf-enter-delay-2 rounded-uf-xl border border-uf-border bg-uf-surface p-6 shadow-uf-xs">
         <h2 className="text-lg font-black text-uf-ink">ملخص سريع</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="uf-stagger mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <div className="text-xs font-bold text-uf-ink-3">زوار اليوم</div>
-            <div className="mt-1 text-2xl font-black text-uf-brand-ink">{s.todayVisits.toLocaleString("ar-EG")}</div>
+            <div className="mt-1 text-2xl font-black text-uf-brand-ink">
+              <AnimatedCounter value={s.todayVisits} locale="ar-EG" />
+            </div>
           </div>
           <div>
             <div className="text-xs font-bold text-uf-ink-3">إجمالي الزيارات</div>
-            <div className="mt-1 text-2xl font-black text-uf-ink">{s.totalVisits.toLocaleString("ar-EG")}</div>
+            <div className="mt-1 text-2xl font-black text-uf-ink">
+              <AnimatedCounter value={s.totalVisits} locale="ar-EG" />
+            </div>
           </div>
           <div>
             <div className="text-xs font-bold text-uf-ink-3">المستفيدين (مشتركين)</div>
-            <div className="mt-1 text-2xl font-black text-uf-teal-ink">{s.beneficiaries.toLocaleString("ar-EG")}</div>
+            <div className="mt-1 text-2xl font-black text-uf-teal-ink">
+              <AnimatedCounter value={s.beneficiaries} locale="ar-EG" />
+            </div>
           </div>
           <div>
             <div className="text-xs font-bold text-uf-ink-3">إجمالي الحسابات</div>
-            <div className="mt-1 text-2xl font-black text-uf-ink">{s.totalAccounts.toLocaleString("ar-EG")}</div>
+            <div className="mt-1 text-2xl font-black text-uf-ink">
+              <AnimatedCounter value={s.totalAccounts} locale="ar-EG" />
+            </div>
           </div>
           <div>
             <div className="text-xs font-bold text-uf-ink-3">إجمالي الطلبات</div>
-            <div className="mt-1 text-2xl font-black text-uf-ink">{s.totalOrders}</div>
+            <div className="mt-1 text-2xl font-black text-uf-ink">
+              <AnimatedCounter value={s.totalOrders} />
+            </div>
           </div>
           <div>
             <div className="text-xs font-bold text-uf-ink-3">طلبات مدفوعة ومؤكدة</div>
-            <div className="mt-1 text-2xl font-black text-uf-teal-ink">{s.paidOrders}</div>
+            <div className="mt-1 text-2xl font-black text-uf-teal-ink">
+              <AnimatedCounter value={s.paidOrders} />
+            </div>
           </div>
           <div>
             <div className="text-xs font-bold text-uf-ink-3">نسبة العمولة الافتراضية</div>

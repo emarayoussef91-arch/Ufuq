@@ -16,18 +16,21 @@ import {
   notificationIcon,
 } from "@/lib/notification-utils";
 import type { StudentExamRow } from "@/lib/exams";
+import AnimatedCounter from "@/components/AnimatedCounter";
 import { buttonClasses } from "@/components/ui/Button";
 
 function StatCard({
   icon,
   label,
   value,
+  suffix = "",
   hint,
   tone = "brand",
 }: {
   icon: string;
   label: string;
-  value: string | number;
+  value: number;
+  suffix?: string;
   hint?: string;
   tone?: "brand" | "teal" | "gold" | "ink";
 }) {
@@ -38,14 +41,16 @@ function StatCard({
     ink: "bg-uf-surface-muted text-uf-ink-2",
   };
   return (
-    <div className="rounded-uf-xl border border-uf-border bg-uf-surface p-4 shadow-uf-xs transition-[transform,box-shadow] duration-200 ease-uf hover:-translate-y-0.5 hover:shadow-uf-sm">
+    <div className="uf-card-glow rounded-uf-xl border border-uf-border bg-uf-surface p-4 shadow-uf-xs">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-bold text-uf-ink-3">{label}</span>
         <span aria-hidden="true" className={`grid h-9 w-9 place-items-center rounded-[11px] text-lg ${tones[tone]}`}>
           {icon}
         </span>
       </div>
-      <div className="mt-2 text-[26px] font-extrabold leading-none text-uf-ink">{value}</div>
+      <div className="mt-2 text-[26px] font-extrabold leading-none text-uf-ink">
+        <AnimatedCounter value={value} suffix={suffix} />
+      </div>
       {hint && <div className="mt-1.5 text-[11px] font-semibold text-uf-ink-3">{hint}</div>}
     </div>
   );
@@ -158,9 +163,9 @@ export default async function DashboardPage() {
         )}
 
         {/* كروت الإحصائيات */}
-        <div className="mb-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="uf-stagger mb-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatCard icon="📚" label="كورساتي" value={totalCourses} hint={totalCourses > 0 ? "كورس مفعّل في حسابك" : "لسه مشترك في كورس"} tone="brand" />
-          <StatCard icon="📈" label="متوسط التقدم" value={`${avgProgress}%`} hint="متوسط إنجازك في كل الكورسات" tone="teal" />
+          <StatCard icon="📈" label="متوسط التقدم" value={avgProgress} suffix="%" hint="متوسط إنجازك في كل الكورسات" tone="teal" />
           <StatCard
             icon="📝"
             label="امتحانات متاحة"
@@ -196,7 +201,7 @@ export default async function DashboardPage() {
                 <div className="mt-3.5 flex items-center gap-3">
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/15">
                     <div
-                      className="h-full rounded-full bg-[linear-gradient(90deg,#5be0cf,#8ab4ff)]"
+                      className="uf-progress-bar h-full rounded-full bg-[linear-gradient(90deg,#5eddd2,#8ab4ff)]"
                       style={{ width: `${Math.min(100, Math.max(0, continueLearning.percent))}%` }}
                     />
                   </div>
@@ -363,7 +368,7 @@ export default async function DashboardPage() {
                   </Link>
                 </div>
               ) : (
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="uf-stagger grid gap-4 sm:grid-cols-2">
                   {enrollments.map((enr) => {
                     const c = enr.course;
                     if (!c) return null;
@@ -402,7 +407,7 @@ export default async function DashboardPage() {
                           </div>
                           <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-uf-surface-muted">
                             <div
-                              className="h-full rounded-full bg-[linear-gradient(90deg,#17a99a,#246bfd)] transition-all"
+                              className="uf-progress-bar h-full rounded-full bg-[linear-gradient(90deg,#17a99a,#246afd)] transition-all"
                               style={{ width: `${pr.percent}%` }}
                             />
                           </div>

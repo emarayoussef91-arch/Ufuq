@@ -48,9 +48,9 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-flex items-center gap-2 transition-colors hover:text-white"
+                    className="group inline-flex items-center gap-2 transition-[color,transform] duration-200 hover:translate-x-[-2px] hover:text-white"
                   >
-                    <span aria-hidden="true" className="h-1 w-1 rounded-full bg-white/30" />
+                    <span aria-hidden="true" className="h-1 w-1 rounded-full bg-white/30 transition-colors group-hover:bg-[#5eddd2]" />
                     {link.label}
                   </Link>
                 </li>

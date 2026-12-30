@@ -10,44 +10,52 @@ const sizeMap = {
 };
 
 /**
- * Custom Ufuq brand mark: open book / horizon wings + rising sun
- * in the Hybrid Premium brand gradient + amber palette.
+ * Refined Ufuq brand mark:
+ * Open book wings (knowledge) + turquoise horizon (future & growth)
+ * + rising gold sun (ambition & clarity).
+ * Works crisply across Arabic & English contexts, light & dark themes.
  */
 export default function UfuqLogo({ size = "sm", className = "" }: UfuqLogoProps) {
   return (
     <span
       aria-hidden="true"
-      className={`inline-grid shrink-0 place-items-center bg-[linear-gradient(135deg,#246bfd_0%,#4c7dff_45%,#6d5df6_100%)] shadow-[0_10px_22px_-10px_rgba(36,107,253,0.65),inset_0_1px_0_rgba(255,255,255,0.25)] ${sizeMap[size]} ${className}`}
+      className={`group/logo relative inline-grid shrink-0 place-items-center overflow-hidden bg-[linear-gradient(140deg,#0d192f_0%,#1c4fd6_48%,#246afd_76%,#21b8a6_115%)] shadow-[0_10px_24px_-10px_rgba(36,106,253,0.72),0_0_0_1px_rgba(94,221,210,0.22),inset_0_1px_0_rgba(255,255,255,0.28)] transition-[transform,box-shadow] duration-200 ease-uf hover:scale-[1.04] hover:shadow-[0_14px_28px_-10px_rgba(36,106,253,0.82),0_0_0_1px_rgba(94,221,210,0.42),inset_0_1px_0_rgba(255,255,255,0.38)] ${sizeMap[size]} ${className}`}
     >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_75%_20%,rgba(94,221,210,0.35),transparent_58%)]"
+      />
       <svg
         viewBox="0 0 36 36"
-        className="h-[68%] w-[68%]"
+        className="relative h-[70%] w-[70%]"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         focusable="false"
       >
-        {/* Rising horizon sun */}
-        <circle cx="18" cy="11.5" r="3.4" fill="#FBBF24" />
-        {/* Horizon arc / rays */}
+        {/* Rising golden sun of knowledge */}
+        <circle cx="18" cy="12" r="3.2" fill="#F2B84B" />
+        {/* Warm horizon glow arc */}
         <path
-          d="M11 16.2a7.5 7.5 0 0 1 14 0"
+          d="M10.5 17a7.8 7.8 0 0 1 15 0"
           stroke="#FDE68A"
-          strokeWidth="1.8"
+          strokeWidth="1.75"
           strokeLinecap="round"
+          strokeOpacity="0.95"
         />
-        {/* Open book / wings forming the horizon */}
+        {/* Open book / ascending horizon wings */}
         <path
-          d="M6.5 24.5c3.5-2.6 7.5-2.8 11.5-.3 4-2.5 8-2.3 11.5.3"
+          d="M6.2 24.4c3.6-2.7 7.8-2.9 11.8-.3 4-2.6 8.2-2.4 11.8.3"
           stroke="#FFFFFF"
-          strokeWidth="2.4"
+          strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
+        {/* Forward turquoise horizon line (growth & future) */}
         <path
-          d="M9 28c2.9-1.8 5.9-1.9 9 0 3.1-1.9 6.1-1.8 9 0"
-          stroke="#E0E7FF"
-          strokeWidth="2"
+          d="M9.4 28.4c2.8-1.7 5.7-1.8 8.6 0 2.9-1.8 5.8-1.7 8.6 0"
+          stroke="#5EDDD2"
+          strokeWidth="2.1"
           strokeLinecap="round"
           strokeLinejoin="round"
         />

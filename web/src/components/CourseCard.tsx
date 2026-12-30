@@ -10,6 +10,7 @@ import {
 import CategoryIcon from "@/components/CategoryIcon";
 import CourseThumbnail from "@/components/CourseThumbnail";
 import TeacherAvatar from "@/components/TeacherAvatar";
+import TiltCard from "@/components/TiltCard";
 
 export default function CourseCard({ course }: { course: CourseCardData }) {
   const eligibility = getCoursePurchaseEligibility(course);
@@ -17,18 +18,21 @@ export default function CourseCard({ course }: { course: CourseCardData }) {
   const teacherPhoto = course.teacher_avatar_url || course.teacher?.avatar_url || null;
 
   return (
+    <TiltCard>
     <Link
       href={`/courses/${course.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-uf-xl border border-uf-border bg-uf-surface shadow-uf-sm transition-[transform,box-shadow,border-color] duration-200 ease-uf hover:-translate-y-1 hover:border-uf-brand/35 hover:shadow-uf-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uf-brand"
+      className="uf-card-glow group flex h-full flex-col overflow-hidden rounded-uf-xl border border-uf-border bg-uf-surface shadow-uf-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uf-brand"
     >
       <div className="relative overflow-hidden">
-        <CourseThumbnail
-          src={course.thumbnail_url}
-          alt={course.title}
-          seed={course.id + course.title}
-          categoryIcon={course.category?.icon}
-          categorySlug={course.category?.slug}
-        />
+        <div className="transition-transform duration-500 ease-uf group-hover:scale-[1.03]">
+          <CourseThumbnail
+            src={course.thumbnail_url}
+            alt={course.title}
+            seed={course.id + course.title}
+            categoryIcon={course.category?.icon}
+            categorySlug={course.category?.slug}
+          />
+        </div>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081224]/55 via-transparent to-transparent"
@@ -109,7 +113,7 @@ export default function CourseCard({ course }: { course: CourseCardData }) {
                 strokeWidth={2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100"
+                className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-uf group-hover:-translate-x-0.5 rtl:-scale-x-100"
               >
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
@@ -118,5 +122,6 @@ export default function CourseCard({ course }: { course: CourseCardData }) {
         </div>
       </div>
     </Link>
+    </TiltCard>
   );
 }

@@ -18,7 +18,7 @@ export default async function Header() {
 
   return (
     <header
-      className="sticky top-0 z-50 border-b border-uf-border/80 bg-uf-surface/85 backdrop-blur-xl"
+      className="sticky top-0 z-50 border-b border-uf-border/80 bg-uf-surface/85 shadow-[0_8px_28px_-24px_rgba(8,19,37,0.55)] backdrop-blur-xl transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#0d192f]/88"
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 lg:gap-4">

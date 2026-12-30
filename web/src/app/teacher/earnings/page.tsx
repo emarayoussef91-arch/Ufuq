@@ -179,22 +179,22 @@ export default async function TeacherEarningsPage({ searchParams }: { searchPara
         ) : (
           <>
             <div className="mt-5 flex items-end gap-2 overflow-x-auto pb-2" style={{ minHeight: 190 }}>
-              {monthly.map((m) => {
+              {monthly.map((m, idx) => {
                 const salesH = Math.round((m.sales / maxBar) * 120);
                 const netH = Math.round((m.net / maxBar) * 120);
                 return (
-                  <div key={m.month} className="flex min-w-[52px] flex-1 flex-col items-center gap-1.5">
-                    <div className="text-[10px] font-extrabold text-uf-ink-3" dir="ltr">
+                  <div key={m.month} className="group flex min-w-[52px] flex-1 flex-col items-center gap-1.5">
+                    <div className="text-[10px] font-extrabold text-uf-ink-3 transition-colors group-hover:text-uf-teal-ink" dir="ltr">
                       {m.net > 0 ? formatPrice(m.net) : ""}
                     </div>
                     <div className="flex h-[124px] items-end gap-1" title={`${m.label}: مبيعات ${m.sales} — عمولة ${m.commission} — صافي ${m.net} (${m.orders} طلب)`}>
                       <div
-                        className={`w-4 rounded-t-md sm:w-5 ${m.sales > 0 ? "bg-uf-brand/35" : "bg-uf-surface-muted"}`}
-                        style={{ height: Math.max(2, salesH) }}
+                        className={`uf-bar-grow w-4 rounded-t-md transition-[filter,transform] duration-200 group-hover:brightness-110 sm:w-5 ${m.sales > 0 ? "bg-uf-brand/40" : "bg-uf-surface-muted"}`}
+                        style={{ height: Math.max(2, salesH), animationDelay: `${idx * 45}ms` }}
                       />
                       <div
-                        className={`w-4 rounded-t-md sm:w-5 ${m.net > 0 ? "bg-uf-teal" : "bg-uf-surface-muted"}`}
-                        style={{ height: Math.max(2, netH) }}
+                        className={`uf-bar-grow w-4 rounded-t-md transition-[filter,transform] duration-200 group-hover:brightness-110 sm:w-5 ${m.net > 0 ? "bg-uf-teal shadow-[0_0_14px_-4px_rgba(94,221,210,0.55)]" : "bg-uf-surface-muted"}`}
+                        style={{ height: Math.max(2, netH), animationDelay: `${idx * 45 + 60}ms` }}
                       />
                     </div>
                     <div className="text-[10px] font-bold text-uf-ink-3">{m.label}</div>

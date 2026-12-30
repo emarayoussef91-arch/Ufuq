@@ -3,6 +3,7 @@ import Link from "next/link";
 import CourseCard from "@/components/CourseCard";
 import CategoryIcon from "@/components/CategoryIcon";
 import JsonLd from "@/components/JsonLd";
+import Reveal from "@/components/Reveal";
 import TeacherAvatar from "@/components/TeacherAvatar";
 import {
   getPublicCategories,
@@ -196,24 +197,38 @@ export default async function Home() {
 
       {/* ============ Hero (Hybrid Premium navy band) ============ */}
       <section className="uf-band uf-grid-overlay relative overflow-hidden">
+        <span
+          aria-hidden="true"
+          className="uf-orb-drift absolute -top-24 start-[12%] h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(36,106,253,0.44),transparent_70%)] blur-3xl"
+        />
+        <span
+          aria-hidden="true"
+          className="uf-orb-drift absolute -bottom-24 end-[8%] h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(94,221,210,0.32),transparent_70%)] blur-3xl"
+          style={{ animationDelay: "-3.5s" }}
+        />
+        <span
+          aria-hidden="true"
+          className="uf-orb absolute top-[38%] end-[42%] h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(242,184,75,0.14),transparent_72%)] blur-2xl"
+          style={{ animationDelay: "-2s" }}
+        />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-12 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-10 lg:pb-16 lg:pt-20">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pe-4 ps-1.5 text-xs font-semibold text-[#cbd8ef] backdrop-blur sm:text-[12.5px]">
+            <span className="uf-enter inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pe-4 ps-1.5 text-xs font-semibold text-[#cbd8ef] backdrop-blur sm:text-[12.5px]">
               <span aria-hidden="true" className="grid h-6 w-6 place-items-center rounded-full bg-uf-gold/20 text-uf-gold">
                 <SparkIcon />
               </span>
               منصة تعليمية — اتعلم من أفضل المدرسين
             </span>
 
-            <h1 className="mt-5 text-[clamp(2.15rem,5vw,3.7rem)] font-extrabold leading-[1.22] tracking-[-.01em] text-[#f7f9ff]">
+            <h1 className="uf-enter uf-enter-delay-1 mt-5 text-[clamp(2.15rem,5vw,3.7rem)] font-extrabold leading-[1.22] tracking-[-.01em] text-[#f7f9ff]">
               وسّع أُفُق معرفتك
               <br />
-              <span className="bg-[linear-gradient(100deg,#8ab4ff,#5be0cf)] bg-clip-text text-transparent">
+              <span className="uf-gradient-text">
                 واتعلم من الأفضل
               </span>
             </h1>
 
-            <p className="mt-4 max-w-[540px] text-[15.5px] font-medium leading-[1.95] text-[#a9b8d0] sm:text-base">
+            <p className="uf-enter uf-enter-delay-2 mt-4 max-w-[540px] text-[15.5px] font-medium leading-[1.95] text-[#a9b8d0] sm:text-base">
               كورسات فيديو وملفات وتدريبات في كل المواد، بأسلوب مبسّط ومتابعة مستمرة. اختار كورسك وابدأ رحلتك في أي وقت ومن أي مكان.
             </p>
 
@@ -221,7 +236,7 @@ export default async function Home() {
               action="/courses"
               role="search"
               aria-label="البحث عن الكورسات"
-              className="mt-7 flex max-w-[560px] items-center gap-2 rounded-uf-lg border border-white/15 bg-white/[0.07] p-2 backdrop-blur transition-[border-color,background-color,box-shadow] duration-200 focus-within:border-uf-teal/60 focus-within:bg-white/10 focus-within:ring-4 focus-within:ring-uf-teal/15"
+              className="uf-enter uf-enter-delay-3 mt-7 flex max-w-[560px] items-center gap-2 rounded-uf-lg border border-white/15 bg-white/[0.07] p-2 backdrop-blur transition-[border-color,background-color,box-shadow] duration-200 focus-within:border-[#5eddd2]/60 focus-within:bg-white/10 focus-within:ring-4 focus-within:ring-[#5eddd2]/15"
             >
               <label htmlFor="home-search" className="sr-only">
                 ابحث عن كورس أو مادة أو مدرس
@@ -244,10 +259,10 @@ export default async function Home() {
               </button>
             </form>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="uf-enter uf-enter-delay-4 mt-6 flex flex-wrap items-center gap-3">
               <Link
                 href="/courses"
-                className="inline-flex h-[50px] items-center gap-2 rounded-[14px] bg-white px-6 text-[15px] font-extrabold text-[#0f1b31] shadow-[0_14px_30px_-12px_rgba(0,0,0,.55)] transition-[transform,background-color] duration-200 hover:-translate-y-px hover:bg-[#edf2ff]"
+                className="inline-flex h-[50px] items-center gap-2 rounded-[14px] bg-white px-6 text-[15px] font-extrabold text-[#0f1b31] shadow-[0_14px_30px_-12px_rgba(0,0,0,.55)] transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-px hover:bg-[#edf2ff] hover:shadow-[0_16px_34px_-12px_rgba(94,221,210,.35)]"
               >
                 تصفّح الكورسات
                 <ArrowIcon className="h-4 w-4" />
@@ -275,7 +290,7 @@ export default async function Home() {
           </div>
 
           {/* Hero visual: live featured courses card */}
-          <div className="relative mx-auto hidden w-full max-w-[430px] md:block">
+          <div className="uf-enter uf-enter-delay-2 relative mx-auto hidden w-full max-w-[430px] md:block">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute left-1/2 top-1/2 h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(36,107,253,.55),transparent_65%)] blur-lg"
@@ -360,8 +375,8 @@ export default async function Home() {
         </div>
 
         {/* Stats */}
-        <div className="relative border-t border-white/10 bg-[#081224]/55">
-          <div className="mx-auto grid max-w-6xl grid-cols-3 gap-3 px-4 py-6 sm:gap-4 sm:px-6">
+        <div className="relative border-t border-white/10 bg-[#081325]/60 backdrop-blur-sm">
+          <div className="uf-stagger mx-auto grid max-w-6xl grid-cols-3 gap-3 px-4 py-6 sm:gap-4 sm:px-6">
             {[
               { value: courses.length, label: "كورس منشور" },
               { value: teachers.length, label: "مدرس معتمد" },
@@ -385,7 +400,7 @@ export default async function Home() {
 
       {/* ============ Categories ============ */}
       <section className="bg-uf-canvas py-14 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <Reveal className="mx-auto max-w-6xl px-4 sm:px-6">
           <SectionHeading
             eyebrow="تصفّح حسب المادة"
             title="اختار المادة اللي عايز تتقنها"
@@ -398,14 +413,14 @@ export default async function Home() {
               التصنيفات هتظهر هنا أول ما تتم إضافتها.
             </p>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 lg:gap-4">
+            <div className="uf-stagger grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 lg:gap-4">
               {categories.map((cat, i) => {
                 const count = courses.filter((c) => c.category_id === cat.id).length;
                 return (
                   <Link
                     key={cat.id}
                     href={`/courses?category=${cat.slug}`}
-                    className="group relative flex min-h-[136px] flex-col items-center justify-center gap-2.5 overflow-hidden rounded-uf-xl border border-uf-border bg-uf-surface px-3 py-5 text-center shadow-uf-xs transition-[transform,box-shadow,border-color] duration-200 ease-uf hover:-translate-y-1 hover:border-uf-brand/35 hover:shadow-uf-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uf-brand"
+                    className="uf-card-glow group relative flex min-h-[136px] flex-col items-center justify-center gap-2.5 overflow-hidden rounded-uf-xl border border-uf-border bg-uf-surface px-3 py-5 text-center shadow-uf-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uf-brand"
                   >
                     <span
                       aria-hidden="true"
@@ -427,12 +442,12 @@ export default async function Home() {
               })}
             </div>
           )}
-        </div>
+        </Reveal>
       </section>
 
       {/* ============ Featured courses ============ */}
       <section className="border-y border-uf-border bg-uf-surface py-14 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <Reveal className="mx-auto max-w-6xl px-4 sm:px-6">
           <SectionHeading
             eyebrow="أحدث الكورسات"
             title="اكتشف أحدث ما تم نشره على أُفُق"
@@ -449,18 +464,18 @@ export default async function Home() {
               <p className="mt-1 text-sm font-medium text-uf-ink-2">المدرسون هيضيفوا كورساتهم قريبًا.</p>
             </div>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="uf-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {featured.map((course) => (
                 <CourseCard key={course.id} course={course} />
               ))}
             </div>
           )}
-        </div>
+        </Reveal>
       </section>
 
       {/* ============ How it works ============ */}
       <section id="how-it-works" className="scroll-mt-24 bg-uf-canvas py-14 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <Reveal className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid gap-8 lg:grid-cols-[.82fr_1.18fr] lg:items-center lg:gap-12">
             <div>
               <span className="inline-flex items-center gap-2 text-xs font-extrabold text-uf-brand-ink">
@@ -490,14 +505,14 @@ export default async function Home() {
               </div>
             </div>
 
-            <ol className="relative space-y-3.5">
+            <ol className="uf-stagger relative space-y-3.5">
               {steps.map((step) => (
                 <li
                   key={step.n}
-                  className="group relative flex items-start gap-4 rounded-uf-xl border border-uf-border bg-uf-surface p-5 shadow-uf-xs transition-[transform,box-shadow,border-color] duration-200 ease-uf hover:-translate-y-0.5 hover:border-uf-brand/30 hover:shadow-uf-md"
+                  className="uf-card-glow group relative flex items-start gap-4 rounded-uf-xl border border-uf-border bg-uf-surface p-5 shadow-uf-xs"
                 >
                   <span
-                    className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-[15px] ${
+                    className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-[15px] transition-transform duration-200 ease-uf group-hover:scale-105 ${
                       STEP_TONES[(step.n - 1) % STEP_TONES.length]
                     }`}
                   >
@@ -514,12 +529,12 @@ export default async function Home() {
               ))}
             </ol>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* ============ Teachers ============ */}
       <section id="teachers" className="scroll-mt-24 border-y border-uf-border bg-uf-surface py-14 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <Reveal className="mx-auto max-w-6xl px-4 sm:px-6">
           <SectionHeading
             eyebrow="نخبة المدرسين"
             title="اتعلم من مدرسين شاطرين"
@@ -538,7 +553,7 @@ export default async function Home() {
               </Link>
             </div>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="uf-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {teachers.slice(0, 4).map((t) => {
                 const name = formatInstructorName(t.full_name);
                 const photo =
@@ -549,9 +564,9 @@ export default async function Home() {
                   <Link
                     key={t.id}
                     href={`/teachers/${t.id}`}
-                    className="group flex flex-col items-center rounded-uf-xl border border-uf-border bg-uf-canvas p-6 text-center shadow-uf-xs transition-[transform,box-shadow,border-color] duration-200 ease-uf hover:-translate-y-1 hover:border-uf-brand/35 hover:bg-uf-surface hover:shadow-uf-md"
+                    className="uf-card-glow group flex flex-col items-center rounded-uf-xl border border-uf-border bg-uf-canvas p-6 text-center shadow-uf-xs hover:bg-uf-surface"
                   >
-                    <span className="rounded-[20px] bg-[linear-gradient(135deg,#246bfd,#17a99a)] p-[2px] shadow-[0_12px_24px_-14px_rgba(36,107,253,.7)]">
+                    <span className="rounded-[20px] bg-[linear-gradient(135deg,#246afd,#5eddd2)] p-[2px] shadow-[0_12px_24px_-14px_rgba(36,106,253,.7)] transition-transform duration-200 ease-uf group-hover:scale-105">
                       <TeacherAvatar
                         src={photo}
                         name={name}
@@ -587,13 +602,17 @@ export default async function Home() {
               })}
             </div>
           )}
-        </div>
+        </Reveal>
       </section>
 
       {/* ============ CTA (dark band card) ============ */}
       <section className="bg-uf-canvas pb-2 pt-14 sm:pt-16 lg:pt-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <Reveal className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="uf-band uf-grid-overlay relative overflow-hidden rounded-uf-2xl px-6 py-10 shadow-uf-lg sm:px-10 sm:py-12">
+            <span
+              aria-hidden="true"
+              className="uf-orb absolute -bottom-20 start-[10%] h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(94,221,210,0.3),transparent_70%)] blur-2xl"
+            />
             <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-xl">
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11.5px] font-bold text-[#f6c667]">
@@ -612,7 +631,7 @@ export default async function Home() {
                     80% من كل عملية بيع
                   </li>
                   <li className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.06] px-3 py-1.5">
-                    <CheckIcon className="h-3 w-3 text-[#5be0cf]" />
+                    <CheckIcon className="h-3 w-3 text-[#5eddd2]" />
                     رفع الكورسات بسهولة
                   </li>
                   <li className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.06] px-3 py-1.5">
@@ -631,14 +650,14 @@ export default async function Home() {
                 </Link>
                 <Link
                   href="/teachers"
-                  className="inline-flex h-[50px] items-center rounded-[14px] border border-white/25 bg-white/5 px-6 text-[15px] font-bold text-[#f3f6fc] transition-colors hover:border-white/45 hover:bg-white/10"
+                  className="inline-flex h-[50px] items-center rounded-[14px] border border-white/25 bg-white/5 px-6 text-[15px] font-bold text-[#f3f6fc] transition-colors hover:border-[#5eddd2]/50 hover:bg-white/10"
                 >
                   شوف المدرسين
                 </Link>
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
     </div>
   );

@@ -161,11 +161,17 @@ export default function RegisterClient({
   return (
     <div className="bg-uf-canvas">
       {/* Decorative navy band behind the top of the card */}
-      <div aria-hidden="true" className="uf-band uf-grid-overlay relative h-44 overflow-hidden" />
+      <div aria-hidden="true" className="uf-band uf-grid-overlay relative h-44 overflow-hidden">
+        <span className="uf-orb-drift absolute -top-12 start-[18%] h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(36,106,253,0.45),transparent_70%)] blur-2xl" />
+        <span
+          className="uf-orb-drift absolute -bottom-10 end-[18%] h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(94,221,210,0.32),transparent_70%)] blur-2xl"
+          style={{ animationDelay: "-3.5s" }}
+        />
+      </div>
       <div className="relative mx-auto -mt-36 max-w-lg px-4 pb-14">
-        <div className="rounded-uf-2xl border border-uf-border bg-uf-surface p-6 shadow-uf-lg sm:p-8">
+        <div className="uf-enter rounded-uf-2xl border border-uf-border bg-uf-surface p-6 shadow-uf-lg sm:p-8">
           <div className="text-center">
-            <div aria-hidden="true" className="mx-auto mb-4 h-1 w-14 rounded-full bg-[linear-gradient(90deg,#246bfd,#17a99a,#f2b84b)]" />
+            <div aria-hidden="true" className="mx-auto mb-4 h-1 w-14 rounded-full bg-[linear-gradient(90deg,#246afd,#5eddd2,#f2b84b)]" />
             <UfuqLogo size="lg" className="mx-auto" />
             <h1 className="mt-3.5 text-[26px] font-extrabold leading-[1.35] text-uf-ink">
               {role === "teacher" ? "سجّل كمدرس في أُفُق" : "اعمل حساب طالب في أُفُق"}

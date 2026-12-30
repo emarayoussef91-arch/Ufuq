@@ -9,12 +9,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --brand:#4f46e5; --brand-dark:#312e81; --accent:#f59e0b; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --soft:#f8fafc;
+    --brand:#246bfd; --brand-dark:#1d56db; --teal:#17a99a; --gold:#f2b84b;
+    --ink:#0f1b31; --muted:#647089; --line:#e3e8f0; --soft:#f5f7fc;
+    --brand-soft:#eaf1ff; --teal-soft:#e6f7f5; --gold-soft:#fdf4e3; --navy:#0b172c; --navy-950:#081224;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
-  body{font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:#eef2f7;line-height:1.9;font-size:15px}
-  .page{max-width:900px;margin:0 auto;background:#fff;padding:52px 60px;box-shadow:0 10px 40px rgba(15,23,42,.08)}
+  body{font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:#eef2f8;line-height:1.9;font-size:15px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{max-width:900px;margin:0 auto;background:#fff;padding:52px 60px;box-shadow:0 10px 40px rgba(15,27,49,.08)}
   @media (max-width:720px){.page{padding:26px 20px}}
   @media print{
     body{background:#fff}
@@ -26,73 +28,83 @@
   }
   .cover{
     min-height:calc(100vh - 104px);display:flex;flex-direction:column;justify-content:space-between;
-    background:radial-gradient(60% 80% at 85% 10%, rgba(245,158,11,.28), transparent 60%),
-               radial-gradient(55% 75% at 10% 90%, rgba(129,140,248,.35), transparent 60%),
-               linear-gradient(135deg,#1e1b4b 0%,#312e81 45%,#4338ca 100%);
-    color:#fff;border-radius:24px;padding:56px 52px;margin-bottom:36px;position:relative;overflow:hidden;
+    background:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0/44px 44px,
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0/44px 44px,
+      radial-gradient(60% 80% at 88% 8%, rgba(242,184,75,.22), transparent 60%),
+      radial-gradient(55% 75% at 8% 92%, rgba(36,107,253,.38), transparent 60%),
+      radial-gradient(40% 50% at 50% 105%, rgba(23,169,154,.28), transparent 65%),
+      linear-gradient(135deg,#081224 0%,#0b172c 48%,#101f3a 100%);
+    color:#fff;border-radius:28px;padding:56px 52px;margin-bottom:36px;position:relative;overflow:hidden;
   }
   @media print{.cover{min-height:245mm;border-radius:0;margin-bottom:0;break-after:page}}
   .logo{display:flex;align-items:center;gap:12px}
-  .logo-mark{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#818cf8,#4f46e5);display:grid;place-items:center;font-size:24px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .logo-mark{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#246bfd,#17a99a);display:grid;place-items:center;font-size:24px;font-weight:900;box-shadow:0 12px 30px rgba(36,107,253,.45)}
   .logo-name{font-size:26px;font-weight:900;line-height:1}
-  .logo-sub{font-size:11px;color:#c7d2fe;font-weight:600;letter-spacing:.5px}
-  .cover .tag{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 16px;font-size:12px;font-weight:700;color:#e0e7ff}
-  .cover h1{font-size:44px;line-height:1.35;margin:22px 0 12px;font-weight:900}
-  .cover h1 span{color:#fcd34d}
-  .cover p.lead{font-size:17px;color:#c7d2fe;max-width:560px;line-height:2}
-  .cover-meta{display:flex;flex-wrap:wrap;gap:28px;border-top:1px solid rgba(255,255,255,.15);padding-top:22px;font-size:13px}
+  .logo-sub{font-size:11px;color:#a9b8d0;font-weight:600;letter-spacing:.5px}
+  .cover .tag{display:inline-block;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 16px;font-size:12px;font-weight:700;color:#dbe6fa;backdrop-filter:blur(6px)}
+  .cover h1{font-size:44px;line-height:1.38;margin:22px 0 12px;font-weight:900}
+  .cover h1 span{color:var(--gold)}
+  .cover p.lead{font-size:17px;color:#b6c5db;max-width:560px;line-height:2}
+  .cover-meta{display:flex;flex-wrap:wrap;gap:28px;border-top:1px solid rgba(255,255,255,.12);padding-top:22px;font-size:13px}
   .cover-meta b{display:block;color:#fff;font-size:14px}
-  .cover-meta span{color:#a5b4fc}
-  .cover .bigword{position:absolute;left:-10px;bottom:-70px;font-size:230px;font-weight:900;color:rgba(255,255,255,.05);line-height:1;pointer-events:none}
-  h2.sec{font-size:24px;font-weight:900;margin:44px 0 6px;padding-right:16px;border-right:6px solid var(--brand);line-height:1.5}
+  .cover-meta span{color:#8fa3c0}
+  .cover .bigword{position:absolute;left:-10px;bottom:-70px;font-size:230px;font-weight:900;color:rgba(255,255,255,.04);line-height:1;pointer-events:none}
+  h2.sec{font-size:24px;font-weight:900;margin:44px 0 6px;padding-right:16px;border-right:6px solid var(--brand);line-height:1.5;color:var(--ink)}
   h2.sec small{display:block;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.3px;direction:ltr;text-align:right}
-  h3{font-size:17px;font-weight:800;margin:24px 0 8px;color:#1e1b4b}
+  h3{font-size:17px;font-weight:800;margin:24px 0 8px;color:var(--ink)}
   p{margin:8px 0}
   .muted{color:var(--muted)}
-  .lead-p{font-size:16px;color:#334155}
+  .lead-p{font-size:16px;color:#33415a}
   ul,ol{margin:8px 0;padding-right:22px}
   li{margin:5px 0}
   .grid{display:grid;gap:14px}
   .g2{grid-template-columns:repeat(2,1fr)}
   .g3{grid-template-columns:repeat(3,1fr)}
   @media (max-width:720px){.g2,.g3{grid-template-columns:1fr}}
-  .card{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:#fff}
+  .card{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:#fff;box-shadow:0 1px 2px rgba(15,27,49,.04)}
   .card.soft{background:var(--soft)}
   .card h4{margin:0 0 6px;font-size:15px;font-weight:800}
   .card p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.9}
   .card .ico{font-size:24px;margin-bottom:6px;display:block}
   table{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:13.5px}
-  th{background:#eef2ff;color:#312e81;font-weight:800;padding:10px 12px;text-align:right;border:1px solid #dbe2f0}
+  th{background:var(--brand-soft);color:var(--brand-dark);font-weight:800;padding:10px 12px;text-align:right;border:1px solid #d9e4fb}
   td{padding:9px 12px;border:1px solid var(--line);vertical-align:top}
-  tr:nth-child(even) td{background:#fafbff}
-  .highlight{background:linear-gradient(135deg,#eef2ff,#faf5ff);border:1px solid #ddd6fe;border-radius:18px;padding:22px 24px}
+  tr:nth-child(even) td{background:#f8faff}
+  .highlight{background:linear-gradient(135deg,#0b172c,#101f3a);color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:22px 24px}
+  .highlight .muted{color:#a9b8d0}
   .steps{counter-reset:step}
   .step{position:relative;padding:12px 54px 12px 0;border-bottom:1px dashed var(--line)}
   .step:last-child{border-bottom:none}
-  .step::before{counter-increment:step;content:counter(step);position:absolute;right:0;top:12px;width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff;font-weight:900;display:grid;place-items:center;font-size:15px}
+  .step::before{counter-increment:step;content:counter(step);position:absolute;right:0;top:12px;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#246bfd,#17a99a);color:#fff;font-weight:900;display:grid;place-items:center;font-size:15px}
   .step b{display:block;font-size:15px;font-weight:800}
   .step span{font-size:13.5px;color:var(--muted)}
-  .pill{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;margin:2px}
-  .footer-note{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:#94a3b8;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-  .toc{border:1px solid var(--line);border-radius:18px;padding:22px 26px;background:var(--soft)}
+  .pill{display:inline-block;background:var(--brand-soft);color:var(--brand-dark);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;margin:2px}
+  .footer-note{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:#8a98ac;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .toc{border:1px solid var(--line);border-radius:20px;padding:22px 26px;background:var(--soft)}
   .toc ol{columns:2;column-gap:36px;padding-right:20px;margin:8px 0 0}
   @media (max-width:720px){.toc ol{columns:1}}
-  .toc a{color:#334155;text-decoration:none;font-weight:600}
+  .toc a{color:#33415a;text-decoration:none;font-weight:600}
   .toc a:hover{color:var(--brand)}
-  .print-btn{position:fixed;left:18px;bottom:18px;background:var(--brand);color:#fff;border:none;border-radius:14px;padding:12px 20px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 12px 30px rgba(79,70,229,.35)}
+  .print-btn{position:fixed;left:18px;bottom:18px;background:var(--brand);color:#fff;border:none;border-radius:14px;padding:12px 20px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 12px 30px rgba(36,107,253,.35)}
   .print-btn:hover{background:var(--brand-dark)}
   .split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
   @media (max-width:720px){.split{grid-template-columns:1fr}}
-  .split .half{border-radius:18px;padding:22px 24px;text-align:center;border:1px solid #ddd6fe;background:linear-gradient(135deg,#eef2ff,#f5f3ff)}
-  .split .half.amber{border-color:#fde68a;background:linear-gradient(135deg,#fffbeb,#fef3c7)}
-  .split .half b{display:block;font-size:46px;font-weight:900;line-height:1.2;color:var(--brand)}
-  .split .half.amber b{color:#b45309}
-  .split .half span{display:block;font-size:14px;font-weight:800;color:#334155;margin-top:4px}
+  .split .half{border-radius:20px;padding:22px 24px;text-align:center;border:1px solid #cfe0ff;background:linear-gradient(135deg,#eaf1ff,#f5f9ff)}
+  .split .half.amber{border-color:#f5dfb2;background:linear-gradient(135deg,#fdf4e3,#fffaf0)}
+  .split .half b{display:block;font-size:46px;font-weight:900;line-height:1.2;color:var(--brand-dark)}
+  .split .half.amber b{color:#a06a08}
+  .split .half span{display:block;font-size:14px;font-weight:800;color:#33415a;margin-top:4px}
   .split .half small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
   .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:14px 0}
-  .flow .node{flex:1 1 170px;border:1px solid #ddd6fe;background:#faf5ff;border-radius:14px;padding:14px 16px}
-  .flow .node b{display:block;font-size:14px;color:var(--brand-dark)}
+  .flow .node{flex:1 1 170px;border:1px solid #cfe0ff;background:#f5f9ff;border-radius:16px;padding:14px 16px}
+  .flow .node b{display:block;font-size:14px;color:var(--ink)}
   .flow .node span{font-size:12.5px;color:var(--muted);line-height:1.8}
+  .swatches{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+  .sw{flex:1 1 120px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+  .sw i{display:block;height:34px;border-radius:9px;margin-bottom:8px}
+  .sw b{display:block;font-size:12.5px;font-weight:800}
+  .sw small{display:block;font-size:11px;color:var(--muted);letter-spacing:.3px;direction:ltr;text-align:right}
 </style>
 </head>
 <body>
@@ -256,37 +268,50 @@
       <tr><td><b>بوابة الطالب</b></td><td>الرئيسية · البحث والتصنيفات · صفحة الكورس (وصف + محتوى + تقييمات) · الدفع ورفع الإيصال · كورساتي · مشاهدة الدروس (فيديو/ملف/نص)</td></tr>
       <tr><td><b>لوحة المدرس</b></td><td>إدارة الكورسات والأقسام والدروس · السعر · حالة المراجعة وسبب الرفض · المبيعات · الأرباح والرصيد · بيانات التحويل</td></tr>
       <tr><td><b>لوحة الإدارة</b></td><td>اعتماد المدرسين · مراجعة ونشر الكورسات · تأكيد/رفض الإيصالات · تسوية المستحقات · الكوبونات والتصنيفات · التقارير</td></tr>
-      <tr><td><b>الأمان</b></td><td>روابط الفيديو والملفات مش بتظهر غير للطالب المشترك فقط · صلاحيات صارمة لكل دور · الأسعار والعمولة بتتحسب على السيرفر</td></tr>
+      <tr><td><b>الامتحانات والواجبات</b></td><td>امتحانات (اختيار من متعدد / صح وخطأ / مقالي) بمؤقّت ومحاولات · تصحيح آلي ومراجعة يدوية · واجبات بمرفقات ومواعيد تسليم ودرجات</td></tr>
+      <tr><td><b>البث المباشر والشهادات</b></td><td>جلسات Zoom بمواعيدها · شهادات إتمام بالعربي والإنجليزي برقم فريد و QR ورابط تحقق عام · قابلة للطباعة و PDF</td></tr>
+      <tr><td><b>الإشعارات</b></td><td>مركز إشعارات فوري لكل جديد: درس، امتحان، نتيجة، واجب، شهادة، وإعلانات الإدارة</td></tr>
+      <tr><td><b>الأمان</b></td><td>روابط الفيديو والملفات مش بتظهر غير للطالب المشترك فقط · صلاحيات RLS لكل دور وعزل كامل للمستأجرين · الأسعار والعمولة بتتحسب على السيرفر</td></tr>
     </tbody>
   </table>
 
   <!-- ================= 6. DONE ================= -->
   <h2 class="sec" id="s6">6) ما تم تنفيذه <small>Current Status</small></h2>
   <ul>
-    <li><b>قاعدة البيانات:</b> 10 جداول كاملة على Supabase (المستخدمين، المدرسين، التصنيفات، الكورسات، الأقسام، الدروس، الكوبونات، الطلبات، التسجيلات، التحويلات) مع الصلاحيات (RLS) و Triggers حساب النسبة تلقائيًا.</li>
+    <li><b>قاعدة البيانات:</b> 10 جداول كاملة على Supabase (المستخدمين، المدرسين، التصنيفات، الكورسات، الأقسام، الدروس، الكوبونات، الطلبات، التسجيلات، التحويلات) مع الصلاحيات (RLS) وعزل المستأجرين و Triggers حساب النسبة تلقائيًا.</li>
     <li><b>تسجيل تلقائي في الكورس:</b> أول ما الأدمن يؤكد الدفع، الطالب يتسجل في الكورس أوتوماتيك.</li>
     <li><b>حماية الدروس:</b> روابط الفيديو والملفات متاحة للطالب المشترك فقط، مع View منفصل لعناوين الدروس للزوار.</li>
-    <li><b>واجهة الموقع (Next.js + Tailwind):</b> الصفحة الرئيسية، الكورسات مع البحث والفلترة، صفحة الكورس، المدرسين، تسجيل الدخول/الحساب، صفحة إتمام الشراء، لوحة "كورساتي".</li>
-    <li><b>الواجهة عربية بالكامل (RTL)</b> ومتجاوبة مع الموبايل والكمبيوتر.</li>
+    <li><b>واجهة الموقع (Next.js + Tailwind):</b> الرئيسية، الكورسات مع البحث والفلترة، صفحة الكورس، المدرسون، تفعيل الحساب بكود OTP، الاستعادة، إتمام الشراء، لوحة «كورساتي»، الاختبارات، الواجبات، التقدم، الشهادات، الإشعارات، ولوحات كاملة للطالب والمدرس والإدارة.</li>
+    <li><b>الهوية البصرية الجديدة (Hybrid Premium):</b> نظام تصميم موحّد ببانرات كحلية عميقة (Navy) وبطاقات فاتحة، لمسات أزرق العلامة (Brand Blue) وتيل (Teal) وذهبي (Gold)، خط Cairo، وضع ليلي/نهاري، ودعم كامل لـ RTL/LTR مع مكوّنات UI موحّدة (أزرار، كروت، حقول، شارات، نوافذ).</li>
+    <li><b>الجودة والاختبارات:</b> فحص TypeScript وبناء إنتاجي ناجح، و86 اختبارًا آليًا ناجحًا يشمل عزل المستأجرين و RLS وسلامة الترحيل.</li>
   </ul>
+
+  <h3>لوحة الهوية البصرية الجديدة</h3>
+  <div class="swatches">
+    <div class="sw"><i style="background:#0b172c"></i><b>كحلي عميق</b><small>Navy · #0B172C</small></div>
+    <div class="sw"><i style="background:#246bfd"></i><b>أزرق العلامة</b><small>Brand · #246BFD</small></div>
+    <div class="sw"><i style="background:#17a99a"></i><b>تيل</b><small>Teal · #17A99A</small></div>
+    <div class="sw"><i style="background:#f2b84b"></i><b>ذهبي</b><small>Gold · #F2B84B</small></div>
+    <div class="sw"><i style="background:#f5f7fc;border:1px solid #e3e8f0"></i><b>خلفية فاتحة</b><small>Canvas · #F5F7FC</small></div>
+  </div>
 
   <!-- ================= 7. FUTURE ================= -->
   <h2 class="sec" id="s7">7) التوسع المستقبلي <small>Future Plans</small></h2>
   <table>
     <thead><tr><th>الإضافة</th><th>القيمة</th></tr></thead>
     <tbody>
-      <tr><td>بوابات دفع إلكتروني (Paymob / Fawry)</td><td>تأكيد فوري بدون مراجعة يدوية</td></tr>
-      <tr><td>امتحانات وكويزات وتصحيح تلقائي</td><td>تفاعل أعلى للطالب ومتابعة مستواه</td></tr>
-      <tr><td>بث مباشر وجلسات أسئلة</td><td>تواصل مباشر بين المدرس والطلبة</td></tr>
-      <tr><td>تطبيق موبايل + إشعارات + شهادات إتمام</td><td>تجربة أفضل ووصول لشريحة أوسع</td></tr>
-      <tr><td>باقات اشتراك شهرية</td><td>إيرادات متكررة للمنصة</td></tr>
+      <tr><td>تفعيل بوابات الدفع الإلكتروني (Paymob / Fawry) بشكل كامل</td><td>تأكيد فوري بدون مراجعة يدوية للإيصالات</td></tr>
+      <tr><td>تطبيق موبايل (iOS / Android) + إشعارات Push</td><td>تجربة أفضل ووصول لشريحة أوسع</td></tr>
+      <tr><td>باقات اشتراك شهرية وتقسيط الكورسات</td><td>إيرادات متكررة للمنصة</td></tr>
+      <tr><td>تقارير متقدمة لأولياء الأمور + مساعد ذكاء اصطناعي</td><td>متابعة أدق وتجربة تعلم شخصية</td></tr>
+      <tr><td>توسّع متعدد المستأجرين (مراكز تعليمية ومدارس)</td><td>فتح قنوات إيراد جديدة بنفس المنصة</td></tr>
     </tbody>
   </table>
 
   <!-- ================= 8. CONCLUSION ================= -->
   <h2 class="sec" id="s8">8) الخاتمة والتواصل <small>Conclusion &amp; Contact</small></h2>
   <p class="lead-p">
-    أُفُق منصة وسيطة بسيطة وواضحة: المدرس يرفع كورسه، الطالب يشتري ويتعلم، والمنصة تدير العملية وتاخد 20% من كل عملية بيع. جزء كبير من المنصة تم تنفيذه بالفعل، والباقي هو ربط حسابات المستخدمين ولوحات المدرس والإدارة.
+    أُفُق منصة وسيطة بسيطة وواضحة: المدرس يرفع كورسه، الطالب يشتري ويتعلم، والمنصة تدير العملية وتاخد 20% من كل عملية بيع. المنصة اكتملت بهوية بصرية جديدة ونظام تصميم موحّد، وكل الأدوار (طالب / مدرس / إدارة) عندها لوحة كاملة، والخطوة الجاية هي التوسع التسويقي وتفعيل بوابات الدفع الإلكتروني.
   </p>
   <div class="highlight">
     <b>أُفُق — وسّع أُفُق معرفتك.</b><br/>

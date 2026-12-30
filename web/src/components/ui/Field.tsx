@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /** كلاسات الحقول الموحدة (Input / Textarea / Select). */
 export const controlBase =
-  "w-full rounded-xl border border-uf-border-strong bg-uf-surface px-3.5 text-sm font-medium text-uf-ink shadow-[inset_0_1px_2px_rgba(15,27,49,0.03)] transition-[border-color,box-shadow] duration-200 placeholder:text-uf-ink-3/80 hover:border-uf-ink-3 focus:border-uf-brand focus:outline-none focus:ring-4 focus:ring-uf-brand/15 disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-xl border border-uf-border-strong bg-uf-surface px-3.5 text-sm font-medium text-uf-ink shadow-[inset_0_1px_2px_rgba(15,27,49,0.03)] transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-uf-ink-3/80 hover:border-uf-ink-3 focus:border-uf-brand focus:outline-none focus:ring-4 focus:ring-uf-brand/15 focus:shadow-[0_0_0_1px_rgba(94,221,210,0.2)] disabled:cursor-not-allowed disabled:opacity-60";
 
 export const invalidControl =
   "border-uf-danger focus:border-uf-danger focus:ring-uf-danger/15";

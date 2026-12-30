@@ -7,6 +7,7 @@ import { demoSignInAction, signInAction } from "@/app/actions/auth";
 import { roleHome, type DemoRole } from "@/lib/demo-auth";
 import { buildAuthUrl, resolvePostAuthDestination } from "@/lib/safe-redirect";
 import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
+import UfuqLogo from "@/components/UfuqLogo";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 
@@ -79,8 +80,24 @@ export default function LoginClient({ initialNext }: { initialNext: string | nul
     <div className="bg-uf-canvas">
       <div className="mx-auto grid max-w-6xl items-stretch gap-8 px-4 py-10 sm:px-6 md:grid-cols-2 md:py-16 lg:gap-10">
         {/* Welcome navy panel */}
-        <div className="uf-band uf-grid-overlay relative hidden flex-col justify-between overflow-hidden rounded-uf-2xl p-8 text-white shadow-uf-lg md:flex lg:p-10">
+        <div className="uf-enter uf-band uf-grid-overlay relative hidden flex-col justify-between overflow-hidden rounded-uf-2xl p-8 text-white shadow-uf-lg md:flex lg:p-10">
+          <span
+            aria-hidden="true"
+            className="uf-orb-drift absolute -top-16 end-0 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(36,106,253,0.42),transparent_70%)] blur-2xl"
+          />
+          <span
+            aria-hidden="true"
+            className="uf-orb-drift absolute -bottom-20 start-0 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(94,221,210,0.28),transparent_70%)] blur-2xl"
+            style={{ animationDelay: "-4s" }}
+          />
           <div className="relative">
+            <div className="mb-6 flex items-center gap-2.5">
+              <UfuqLogo size="md" />
+              <span className="flex flex-col leading-none">
+                <span className="text-xl font-extrabold text-white">أُفُق</span>
+                <span className="mt-0.5 text-[11px] font-semibold text-[#a9b8d0]">Ufuq Education</span>
+              </span>
+            </div>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pe-4 ps-1.5 text-xs font-bold text-[#cbd8ef]">
               <span aria-hidden="true" className="grid h-6 w-6 place-items-center rounded-full bg-uf-gold/20 text-uf-gold">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
@@ -93,7 +110,7 @@ export default function LoginClient({ initialNext }: { initialNext: string | nul
               كمّل رحلتك
               <br />
               في{" "}
-              <span className="bg-[linear-gradient(100deg,#8ab4ff,#5be0cf)] bg-clip-text text-transparent">أُفُق</span>
+              <span className="uf-gradient-text">أُفُق</span>
             </h1>
             <p className="mt-4 max-w-md text-[15px] font-medium leading-[1.95] text-[#a9b8d0]">
               {isCheckoutIntent
@@ -116,8 +133,12 @@ export default function LoginClient({ initialNext }: { initialNext: string | nul
         </div>
 
         {/* Form card */}
-        <div className="rounded-uf-2xl border border-uf-border bg-uf-surface p-6 shadow-uf-lg sm:p-8">
-          <div aria-hidden="true" className="mb-5 h-1 w-14 rounded-full bg-[linear-gradient(90deg,#246bfd,#17a99a,#f2b84b)]" />
+        <div className="uf-enter uf-enter-delay-1 rounded-uf-2xl border border-uf-border bg-uf-surface p-6 shadow-uf-lg sm:p-8">
+          <div aria-hidden="true" className="mb-5 h-1 w-14 rounded-full bg-[linear-gradient(90deg,#246afd,#5eddd2,#f2b84b)]" />
+          <div className="mb-4 flex items-center gap-2.5 md:hidden">
+            <UfuqLogo size="sm" />
+            <span className="text-lg font-extrabold text-uf-ink">أُفُق</span>
+          </div>
           <h2 className="text-[26px] font-extrabold leading-tight text-uf-ink">تسجيل الدخول</h2>
           <p className="mt-1.5 text-sm font-medium text-uf-ink-2">
             {isCheckoutIntent ? "سجّل دخولك وهنكمل معاك صفحة الشراء مباشرة." : "ادخل على حسابك في أُفُق"}

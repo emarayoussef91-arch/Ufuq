@@ -257,19 +257,19 @@ body {
   --accent-dark: #21b8a6;
 
   /* Design System dark theme — solid brand stays #246bfd for AA white text */
-  --uf-canvas: #07101f;
-  --uf-surface: #0e1a30;
+  --uf-canvas: #081325;
+  --uf-surface: #0d192f;
   --uf-surface-muted: #13223e;
   --uf-ink: #f3f6fc;
   --uf-ink-2: #b9c5d9;
   --uf-ink-3: #8e9db6;
-  --uf-border: #223657;
+  --uf-border: #203454;
   --uf-border-strong: #2e456b;
   --uf-brand-ink: #8ab4ff;
-  --uf-brand-soft: rgba(36, 107, 253, 0.18);
-  --uf-teal: #3dd5c3;
-  --uf-teal-ink: #5be0cf;
-  --uf-teal-soft: rgba(23, 169, 154, 0.16);
+  --uf-brand-soft: rgba(36, 106, 253, 0.18);
+  --uf-teal: #5eddd2;
+  --uf-teal-ink: #6ee7dc;
+  --uf-teal-soft: rgba(94, 221, 210, 0.15);
   --uf-gold-ink: #f6c667;
   --uf-gold-soft: rgba(242, 184, 75, 0.14);
   --uf-success: #4ed3ae;
@@ -509,9 +509,9 @@ table {
    ============================================================ */
 .uf-band {
   background:
-    radial-gradient(58% 88% at 86% 0%, rgba(36, 107, 253, 0.34), transparent 62%),
-    radial-gradient(46% 72% at 6% 100%, rgba(23, 169, 154, 0.26), transparent 62%),
-    linear-gradient(155deg, #081224 0%, #0b172c 46%, #12284d 100%);
+    radial-gradient(58% 88% at 86% 0%, rgba(36, 106, 253, 0.36), transparent 62%),
+    radial-gradient(46% 72% at 6% 100%, rgba(94, 221, 210, 0.24), transparent 62%),
+    linear-gradient(155deg, #081325 0%, #0d192f 48%, #12284d 100%);
   color: var(--uf-inverse);
 }
 .uf-grid-overlay::before {
@@ -536,4 +536,263 @@ table {
 }
 .uf-float-delayed {
   animation: uf-float 6s ease-in-out -2.4s infinite;
+}
+
+/* ============================================================
+   Premium Motion System (lightweight GPU-composited CSS)
+   All animations are neutralized automatically by the global
+   prefers-reduced-motion rule above.
+   ============================================================ */
+@keyframes uf-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.uf-enter {
+  animation: uf-rise 560ms var(--uf-ease) both;
+}
+.uf-enter-delay-1 {
+  animation-delay: 70ms;
+}
+.uf-enter-delay-2 {
+  animation-delay: 140ms;
+}
+.uf-enter-delay-3 {
+  animation-delay: 210ms;
+}
+.uf-enter-delay-4 {
+  animation-delay: 280ms;
+}
+
+/* Stagger direct children inside grids/lists */
+.uf-stagger > * {
+  animation: uf-rise 520ms var(--uf-ease) both;
+}
+.uf-stagger > *:nth-child(1) { animation-delay: 40ms; }
+.uf-stagger > *:nth-child(2) { animation-delay: 95ms; }
+.uf-stagger > *:nth-child(3) { animation-delay: 150ms; }
+.uf-stagger > *:nth-child(4) { animation-delay: 205ms; }
+.uf-stagger > *:nth-child(5) { animation-delay: 260ms; }
+.uf-stagger > *:nth-child(6) { animation-delay: 315ms; }
+.uf-stagger > *:nth-child(n + 7) { animation-delay: 360ms; }
+
+/* Scroll-triggered reveal state (driven by Reveal.tsx) */
+.uf-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 580ms var(--uf-ease),
+    transform 580ms var(--uf-ease);
+  will-change: opacity, transform;
+}
+.uf-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* RTL-aware drawer slide-in */
+@keyframes uf-drawer-in-rtl {
+  from {
+    opacity: 0.4;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes uf-drawer-in-ltr {
+  from {
+    opacity: 0.4;
+    transform: translate3d(-28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.uf-drawer-panel {
+  animation: uf-drawer-in-ltr 260ms var(--uf-ease) both;
+}
+[dir="rtl"] .uf-drawer-panel {
+  animation-name: uf-drawer-in-rtl;
+}
+
+/* Animated gradient text accent */
+@keyframes uf-gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+.uf-gradient-text {
+  background-image: linear-gradient(105deg, #7aa8ff 0%, #5eddd2 45%, #8ab4ff 80%, #5eddd2 100%);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: uf-gradient-shift 9s ease-in-out infinite;
+}
+
+/* Subtle breathing ambient glow orb */
+@keyframes uf-glow-pulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.06);
+  }
+}
+.uf-orb {
+  animation: uf-glow-pulse 7.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Shimmer loading skeleton */
+@keyframes uf-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.uf-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--uf-surface-muted) 20%,
+    rgba(36, 106, 253, 0.08) 50%,
+    var(--uf-surface-muted) 80%
+  );
+  background-size: 200% 100%;
+  animation: uf-shimmer 1.6s ease-in-out infinite;
+}
+.dark .uf-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(19, 34, 62, 0.9) 20%,
+    rgba(94, 221, 210, 0.12) 50%,
+    rgba(19, 34, 62, 0.9) 80%
+  );
+  background-size: 200% 100%;
+}
+
+/* Animated progress bar fill */
+@keyframes uf-progress-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.uf-progress-bar {
+  transform-origin: left center;
+  animation: uf-progress-in 680ms var(--uf-ease) both;
+}
+[dir="rtl"] .uf-progress-bar {
+  transform-origin: right center;
+}
+
+/* Subtle premium card glow on hover */
+.uf-card-glow {
+  transition:
+    transform var(--uf-duration) var(--uf-ease),
+    box-shadow var(--uf-duration) var(--uf-ease),
+    border-color var(--uf-duration) var(--uf-ease);
+}
+.uf-card-glow:hover {
+  transform: translateY(-3px);
+  border-color: rgba(36, 106, 253, 0.42);
+  box-shadow:
+    0 20px 44px -22px rgba(15, 27, 49, 0.25),
+    0 0 0 1px rgba(94, 221, 210, 0.18);
+}
+.dark .uf-card-glow:hover {
+  border-color: rgba(94, 221, 210, 0.36);
+  box-shadow:
+    0 24px 52px -24px rgba(0, 0, 0, 0.72),
+    0 0 28px -12px rgba(94, 221, 210, 0.28);
+}
+
+/* ============================================================
+   Phase 2 — Page transitions, 3D tilt spotlight & chart motion
+   (all neutralized automatically by prefers-reduced-motion)
+   ============================================================ */
+@keyframes uf-page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.uf-page-enter {
+  animation: uf-page-in 300ms var(--uf-ease) both;
+}
+
+.uf-tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 280ms var(--uf-ease);
+  will-change: transform;
+}
+.uf-tilt-card[data-tilting="true"] {
+  transition: transform 70ms linear;
+}
+.uf-tilt-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--uf-radius-xl);
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(36, 106, 253, 0.14),
+    rgba(94, 221, 210, 0.06) 42%,
+    transparent 70%
+  );
+  transition: opacity 260ms var(--uf-ease);
+}
+.uf-tilt-card[data-tilting="true"] .uf-tilt-glow {
+  opacity: 1;
+}
+
+@keyframes uf-bar-grow {
+  from {
+    transform: scaleY(0);
+    opacity: 0.3;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+.uf-bar-grow {
+  transform-origin: bottom center;
+  animation: uf-bar-grow 620ms var(--uf-ease) both;
+}
+
+@keyframes uf-orb-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(12px, -10px, 0) scale(1.06);
+  }
+}
+.uf-orb-drift {
+  animation: uf-orb-drift 11s ease-in-out infinite;
+  pointer-events: none;
 }

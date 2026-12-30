@@ -161,13 +161,13 @@ export default function MobileNav({
             id="mobile-nav-drawer"
           >
             <div
-              className="fixed inset-0 bg-uf-navy-950/60 backdrop-blur-sm"
+              className="uf-modal-backdrop fixed inset-0 bg-uf-navy-950/65 backdrop-blur-sm"
               onClick={closeDrawer}
               aria-hidden="true"
             />
             <div
               ref={drawerRef}
-              className="fixed inset-y-0 start-0 flex w-[min(88vw,340px)] flex-col overflow-hidden border-e border-uf-border bg-uf-surface text-uf-ink shadow-uf-lg sm:w-[380px]"
+              className="uf-drawer-panel fixed inset-y-0 start-0 flex w-[min(88vw,340px)] flex-col overflow-hidden border-e border-uf-border bg-uf-surface text-uf-ink shadow-uf-lg sm:w-[380px]"
               style={{
                 paddingTop: "max(1rem, env(safe-area-inset-top))",
                 paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",

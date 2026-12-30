@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getTeacherOverview } from "@/lib/dashboard-queries";
 import { courseStatusLabels, formatDate, formatPrice } from "@/lib/format";
+import AnimatedCounter from "@/components/AnimatedCounter";
 
 type Search = Promise<{ msg?: string; err?: string }>;
 
@@ -30,11 +31,13 @@ export default async function TeacherOverviewPage({ searchParams }: { searchPara
       {msg && <p className="rounded-xl bg-uf-teal-soft px-4 py-3 text-sm font-semibold text-uf-teal-ink">{msg}</p>}
       {err && <p className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">{err}</p>}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="uf-stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((c) => (
-          <div key={c.label} className="rounded-uf-xl border border-uf-border bg-uf-surface p-5">
+          <div key={c.label} className="uf-card-glow rounded-uf-xl border border-uf-border bg-uf-surface p-5 shadow-uf-xs">
             <div className="text-2xl">{c.icon}</div>
-            <div className={`mt-2 text-2xl font-black ${c.cls}`}>{c.value}</div>
+            <div className={`mt-2 text-2xl font-black ${c.cls}`}>
+              <AnimatedCounter value={c.value} />
+            </div>
             <div className="mt-0.5 text-xs font-bold text-uf-ink-3">{c.label}</div>
           </div>
         ))}
@@ -73,11 +76,11 @@ export default async function TeacherOverviewPage({ searchParams }: { searchPara
             </Link>
           </div>
         ) : (
-          <ul className="space-y-3">
+          <ul className="uf-stagger space-y-3">
             {courses.map((c) => {
               const st = courseStatusLabels[c.status] ?? courseStatusLabels.draft;
               return (
-                <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-uf-xl border border-uf-border bg-uf-surface p-4">
+                <li key={c.id} className="uf-card-glow flex flex-wrap items-center justify-between gap-3 rounded-uf-xl border border-uf-border bg-uf-surface p-4 shadow-uf-xs">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-extrabold text-uf-ink">{c.title}</span>
