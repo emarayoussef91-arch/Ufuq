@@ -1,0 +1,18 @@
+{
+  "name": "ufuq",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ufuq — multi-tenant educational marketplace (Next.js 16 + Supabase)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "start": "npm --prefix web run start",
+    "lint": "npm --prefix web run lint",
+    "typecheck": "npm --prefix web run typecheck",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run build"
+  }
+}
