@@ -1,8 +1,8 @@
 import { connection } from "next/server";
-import { getAdminPayouts } from "@/lib/dashboard-queries";
-import { formatCairoDateTime, formatPrice, paymentMethodLabels } from "@/lib/format";
+import { getAdminPayouts } from "@/lib/services/dashboard-queries";
+import { formatCairoDateTime, formatPrice, paymentMethodLabels } from "@/lib/utils/format";
 import { approvePayoutAction, recordPayoutAction, rejectPayoutAction } from "@/app/admin/actions";
-import ConfirmButton from "@/components/ConfirmButton";
+import ConfirmButton from "@/components/shared/ConfirmButton";
 
 type Search = Promise<{ msg?: string; err?: string }>;
 

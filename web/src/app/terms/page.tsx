@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_NAME } from "@/lib/site-url";
+import { SITE_NAME } from "@/lib/utils/site-url";
 
 export const metadata: Metadata = {
   title: `الشروط والأحكام | ${SITE_NAME}`,

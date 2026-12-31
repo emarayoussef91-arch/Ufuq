@@ -2,10 +2,10 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getSession } from "@/lib/auth";
+import { getSession } from "@/lib/services/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { getSiteOrigin } from "@/lib/email";
-import { createPaymobCheckout, isPaymobConfigured } from "@/lib/paymob";
+import { getSiteOrigin } from "@/lib/services/email";
+import { createPaymobCheckout, isPaymobConfigured } from "@/lib/services/paymob";
 
 export type StartPaymentResult = { ok: boolean; url?: string; error?: string };
 

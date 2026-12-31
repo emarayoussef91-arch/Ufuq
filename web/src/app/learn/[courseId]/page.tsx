@@ -1,8 +1,8 @@
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getLearnData } from "@/lib/queries";
-import CoursePlayer from "@/components/CoursePlayer";
+import { getSession } from "@/lib/services/auth";
+import { getLearnData } from "@/lib/services/queries";
+import CoursePlayer from "@/components/courses/CoursePlayer";
 
 type Params = Promise<{ courseId: string }>;
 type Search = Promise<{ lesson?: string }>;

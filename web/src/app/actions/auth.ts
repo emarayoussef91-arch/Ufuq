@@ -6,14 +6,14 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { resolvePublicSignupTenantId } from "@/lib/tenant";
-import { DEMO_COOKIE, DEMO_USERS, isDemoRole, type DemoRole } from "@/lib/demo-auth";
-import { normalizeEgyptPhone, toE164 } from "@/lib/phone";
-import { isWhatsAppConfigured, sendWhatsAppCode } from "@/lib/whatsapp";
-import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
-import { resolvePostAuthDestination } from "@/lib/safe-redirect";
-import { getSiteUrl } from "@/lib/site-url";
-import { hashCode } from "@/lib/otp";
+import { resolvePublicSignupTenantId } from "@/lib/utils/tenant";
+import { DEMO_COOKIE, DEMO_USERS, isDemoRole, type DemoRole } from "@/lib/demo/demo-auth";
+import { normalizeEgyptPhone, toE164 } from "@/lib/utils/phone";
+import { isWhatsAppConfigured, sendWhatsAppCode } from "@/lib/services/whatsapp";
+import { WHATSAPP_OTP_ENABLED } from "@/lib/utils/whatsapp-config";
+import { resolvePostAuthDestination } from "@/lib/utils/safe-redirect";
+import { getSiteUrl } from "@/lib/utils/site-url";
+import { hashCode } from "@/lib/utils/otp";
 
 export type AuthResult = {
   ok: boolean;
@@ -447,7 +447,7 @@ export async function verifyCustomCodeAction(target: string, code: string): Prom
       return { ok: false, error: "تعذر التحقق من الكود، حاول تاني" };
     }
 
-    // Fallback for databases where supabase/patch_security_audit.sql has not been applied yet.
+    // Fallback for databases where supabase/migrations/patch_security_audit.sql has not been applied yet.
     // Still accepts both hashed rows (new app code) and legacy plaintext rows.
     const { data: row } = await admin
       .from("verification_codes")

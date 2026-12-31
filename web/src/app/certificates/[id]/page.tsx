@@ -2,12 +2,12 @@ import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getCertificateDetail, makeQrDataUrl } from "@/lib/certificates";
-import { buildVerifyPath, formatCertificateDate } from "@/lib/certificate-utils";
-import { absoluteUrl } from "@/lib/site-url";
+import { getSession } from "@/lib/services/auth";
+import { getCertificateDetail, makeQrDataUrl } from "@/lib/services/certificates";
+import { buildVerifyPath, formatCertificateDate } from "@/lib/utils/certificate-utils";
+import { absoluteUrl } from "@/lib/utils/site-url";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import PrintButton from "@/components/PrintButton";
+import PrintButton from "@/components/shared/PrintButton";
 
 type Params = Promise<{ id: string }>;
 type Search = Promise<{ lang?: string }>;

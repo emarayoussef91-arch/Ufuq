@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import CheckoutForm from "@/components/CheckoutForm";
-import { getCourseBySlug } from "@/lib/queries";
-import { getSession } from "@/lib/auth";
+import CheckoutForm from "@/components/courses/CheckoutForm";
+import { getCourseBySlug } from "@/lib/services/queries";
+import { getSession } from "@/lib/services/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { formatPrice, getCoursePurchaseEligibility } from "@/lib/format";
-import { isPaymobConfigured } from "@/lib/paymob";
-import { getPaymentSettings } from "@/lib/settings";
+import { formatPrice, getCoursePurchaseEligibility } from "@/lib/utils/format";
+import { isPaymobConfigured } from "@/lib/services/paymob";
+import { getPaymentSettings } from "@/lib/services/settings";
 import { buttonClasses } from "@/components/ui/Button";
-import { SITE_NAME } from "@/lib/site-url";
+import { SITE_NAME } from "@/lib/utils/site-url";
 
 type Params = Promise<{ slug: string }>;
 

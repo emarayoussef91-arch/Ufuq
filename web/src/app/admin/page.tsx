@@ -1,9 +1,9 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getAdminOverview } from "@/lib/dashboard-queries";
-import AnimatedCounter from "@/components/AnimatedCounter";
+import { getSession } from "@/lib/services/auth";
+import { getAdminOverview } from "@/lib/services/dashboard-queries";
+import AnimatedCounter from "@/components/shared/AnimatedCounter";
 
 export default async function AdminOverviewPage() {
   await connection();

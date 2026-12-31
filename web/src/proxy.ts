@@ -1,8 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { DEMO_COOKIE, isDemoRole, roleHome } from "@/lib/demo-auth";
-import { resolvePostAuthDestination, sanitizeNextPath } from "@/lib/safe-redirect";
+import { DEMO_COOKIE, isDemoRole, roleHome } from "@/lib/demo/demo-auth";
+import { resolvePostAuthDestination, sanitizeNextPath } from "@/lib/utils/safe-redirect";
 
 const protectedRoutes: Array<{ prefix: string; roles: string[] }> = [
   { prefix: "/dashboard", roles: ["student", "teacher", "admin"] },

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { requestPasswordResetAction } from "@/app/actions/auth";
-import { buildAuthUrl } from "@/lib/safe-redirect";
+import { buildAuthUrl } from "@/lib/utils/safe-redirect";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 

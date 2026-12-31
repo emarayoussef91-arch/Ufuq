@@ -6,10 +6,10 @@
 
 | الملف | الغرض | لازم يتشغّل فين؟ |
 |-------|-------|------------------|
-| `supabase/patch_multitenant.sql` | إضافة `tenant_id` + RLS للجداول الأساسية + تأمين الـ RPCs الأساسية | بعد كل الـ patches القديمة |
-| `supabase/patch_tenant_enforcement.sql` | تأمين باقي جداول ودوال `SECURITY DEFINER` (امتحانات، شهادات، إشعارات، واجبات، لايف، زيارات، Paymob، `verification_codes`) | **آخر ملف** بعد كل حاجة |
-| `supabase/verify_pre_multitenant.sql` | فحص Read-only قبل الترقية على قاعدة شغالة | قبل `patch_multitenant.sql` |
-| `supabase/verify_post_multitenant.sql` | فحص Read-only بعد الترحيل (142 فحص) | بعد `patch_tenant_enforcement.sql` |
+| `supabase/migrations/patch_multitenant.sql` | إضافة `tenant_id` + RLS للجداول الأساسية + تأمين الـ RPCs الأساسية | بعد كل الـ patches القديمة |
+| `supabase/migrations/patch_tenant_enforcement.sql` | تأمين باقي جداول ودوال `SECURITY DEFINER` (امتحانات، شهادات، إشعارات، واجبات، لايف، زيارات، Paymob، `verification_codes`) | **آخر ملف** بعد كل حاجة |
+| `supabase/verification/verify_pre_multitenant.sql` | فحص Read-only قبل الترقية على قاعدة شغالة | قبل `patch_multitenant.sql` |
+| `supabase/verification/verify_post_multitenant.sql` | فحص Read-only بعد الترحيل (142 فحص) | بعد `patch_tenant_enforcement.sql` |
 | `scripts/staging-migrate.ps1` | سكريبت تنفيذ Staging (Backup + Preflight + تطبيق + Postflight) | على Staging فقط |
 | `docs/STAGING_DEPLOY_RUNBOOK.md` | خطوات التنفيذ والـ Smoke Test والنشر للإنتاج | مرجع التشغيل |
 
@@ -23,17 +23,17 @@
 
 1. `supabase/schema.sql`
 2. `supabase/storage.sql` (Buckets + Storage policies)
-3. `supabase/patch_exams_payments.sql`
-4. `supabase/patch_quiz_review.sql`
-5. `supabase/patch_platform_updates.sql`
-6. `supabase/patch_settings.sql`
-7. `supabase/patch_visits.sql`
-8. `supabase/patch_assignments.sql`
-9. `supabase/patch_live_sessions.sql`
-10. `supabase/patch_audit_fixes.sql`
-11. `supabase/patch_full_platform.sql`
-12. `supabase/patch_multitenant.sql`
-13. `supabase/patch_tenant_enforcement.sql` ← **آخر ملف لازمًا**
+3. `supabase/migrations/patch_exams_payments.sql`
+4. `supabase/migrations/patch_quiz_review.sql`
+5. `supabase/migrations/patch_platform_updates.sql`
+6. `supabase/migrations/patch_settings.sql`
+7. `supabase/migrations/patch_visits.sql`
+8. `supabase/migrations/patch_assignments.sql`
+9. `supabase/migrations/patch_live_sessions.sql`
+10. `supabase/migrations/patch_audit_fixes.sql`
+11. `supabase/migrations/patch_full_platform.sql`
+12. `supabase/migrations/patch_multitenant.sql`
+13. `supabase/migrations/patch_tenant_enforcement.sql` ← **آخر ملف لازمًا**
 
 ### ليه الترتيب ده مهم؟
 

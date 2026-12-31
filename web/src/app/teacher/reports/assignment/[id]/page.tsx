@@ -1,8 +1,8 @@
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { roleHome } from "@/lib/demo-auth";
-import { getAssignmentReportPayload } from "@/lib/reports";
+import { getSession } from "@/lib/services/auth";
+import { roleHome } from "@/lib/demo/demo-auth";
+import { getAssignmentReportPayload } from "@/lib/services/reports";
 import AssignmentReportView from "@/components/reports/AssignmentReportView";
 
 type Params = Promise<{ id: string }>;

@@ -1,9 +1,9 @@
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { getSession } from "@/lib/auth";
-import { getTeacherEarningsData } from "@/lib/dashboard-queries";
-import { formatCairoDateTime, formatPrice, paymentMethodLabels } from "@/lib/format";
+import { getSession } from "@/lib/services/auth";
+import { getTeacherEarningsData } from "@/lib/services/dashboard-queries";
+import { formatCairoDateTime, formatPrice, paymentMethodLabels } from "@/lib/utils/format";
 import { requestPayoutAction } from "@/app/teacher/actions";
 
 type Search = Promise<{ msg?: string; err?: string; from?: string; to?: string; course?: string }>;

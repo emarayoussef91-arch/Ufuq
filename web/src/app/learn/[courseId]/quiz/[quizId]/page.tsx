@@ -1,10 +1,10 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import { getSession } from "@/lib/services/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import QuizRunner, { type InitialAttempt } from "@/components/QuizRunner";
+import QuizRunner, { type InitialAttempt } from "@/components/learning/QuizRunner";
 import type {
   ActiveQuizAttempt,
   MyQuizAttempt,

@@ -9,9 +9,9 @@ import {
   verifyCustomCodeAction,
   verifyEmailCodeAction,
 } from "@/app/actions/auth";
-import { roleHome } from "@/lib/demo-auth";
-import { buildAuthUrl, resolvePostAuthDestination } from "@/lib/safe-redirect";
-import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
+import { roleHome } from "@/lib/demo/demo-auth";
+import { buildAuthUrl, resolvePostAuthDestination } from "@/lib/utils/safe-redirect";
+import { WHATSAPP_OTP_ENABLED } from "@/lib/utils/whatsapp-config";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 

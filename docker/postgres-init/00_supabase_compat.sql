@@ -1,5 +1,5 @@
 -- Minimal Supabase compatibility layer for local PostgreSQL Docker testing ONLY.
--- Allows running supabase/schema.sql and supabase/patch_multitenant.sql directly.
+-- Allows running supabase/schema.sql and supabase/migrations/patch_multitenant.sql directly.
 
 create schema if not exists auth;
 

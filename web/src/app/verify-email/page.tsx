@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import VerifyEmailClient from "./VerifyEmailClient";
-import { sanitizeNextPath } from "@/lib/safe-redirect";
-import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
+import { sanitizeNextPath } from "@/lib/utils/safe-redirect";
+import { WHATSAPP_OTP_ENABLED } from "@/lib/utils/whatsapp-config";
 
 type SearchParams = Promise<{ target?: string; email?: string; channel?: string; next?: string }>;
 

@@ -1,9 +1,9 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { roleHome } from "@/lib/demo-auth";
-import SidebarNav, { type SidebarNavItem } from "@/components/SidebarNav";
+import { getSession } from "@/lib/services/auth";
+import { roleHome } from "@/lib/demo/demo-auth";
+import SidebarNav, { type SidebarNavItem } from "@/components/layout/SidebarNav";
 
 const nav: SidebarNavItem[] = [
   { href: "/teacher", label: "نظرة عامة", icon: "layout", exact: true },

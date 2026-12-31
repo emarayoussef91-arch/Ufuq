@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import Link from "next/link";
-import { getAdminCourses } from "@/lib/dashboard-queries";
+import { getAdminCourses } from "@/lib/services/dashboard-queries";
 import {
   courseStatusLabels,
   formatDate,
@@ -8,9 +8,9 @@ import {
   formatPrice,
   formatSectionsCount,
   looksLikeEmailHandle,
-} from "@/lib/format";
+} from "@/lib/utils/format";
 import { deleteCourseAction, publishCourseAction, rejectCourseAction } from "@/app/admin/actions";
-import ConfirmButton from "@/components/ConfirmButton";
+import ConfirmButton from "@/components/shared/ConfirmButton";
 
 type Search = Promise<{ msg?: string; err?: string }>;
 

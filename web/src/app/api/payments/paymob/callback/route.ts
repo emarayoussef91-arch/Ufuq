@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
-import { getSiteUrl } from "@/lib/site-url";
+import { getSiteUrl } from "@/lib/utils/site-url";
 import {
   confirmPaymobOrder,
   flattenPaymobParams,
   isPaymobConfigured,
   markPaymobOrderRefunded,
   paymobHmacValid,
-} from "@/lib/paymob";
-import { parsePaymobAmountCents } from "@/lib/paymob-amount";
-import { classifyPaymobTransaction } from "@/lib/paymob-event";
+} from "@/lib/services/paymob";
+import { parsePaymobAmountCents } from "@/lib/utils/paymob-amount";
+import { classifyPaymobTransaction } from "@/lib/utils/paymob-event";
 
 /**
  * صفحة الرجوع من Paymob بعد الدفع (GET).

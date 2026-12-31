@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import CourseCard from "@/components/CourseCard";
-import JsonLd from "@/components/JsonLd";
-import TeacherAvatar from "@/components/TeacherAvatar";
-import { getTeacherById } from "@/lib/queries";
-import { formatCoursesCount, formatInstructorName, formatNumber, formatYearsCount } from "@/lib/format";
-import { SITE_NAME, absoluteUrl } from "@/lib/site-url";
+import CourseCard from "@/components/courses/CourseCard";
+import JsonLd from "@/components/shared/JsonLd";
+import TeacherAvatar from "@/components/shared/TeacherAvatar";
+import { getTeacherById } from "@/lib/services/queries";
+import { formatCoursesCount, formatInstructorName, formatNumber, formatYearsCount } from "@/lib/utils/format";
+import { SITE_NAME, absoluteUrl } from "@/lib/utils/site-url";
 
 type Params = Promise<{ id: string }>;
 

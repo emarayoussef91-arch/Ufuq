@@ -1,5 +1,5 @@
-import { formatNumber } from "@/lib/format";
-import type { DistributionBucket } from "@/lib/report-utils";
+import { formatNumber } from "@/lib/utils/format";
+import type { DistributionBucket } from "@/lib/utils/report-utils";
 
 // ============================================================
 //  مكوّنات مشتركة بين تقارير الامتحان / الواجب / الكورس

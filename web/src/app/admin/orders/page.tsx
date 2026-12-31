@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import Link from "next/link";
-import { getAdminOrders } from "@/lib/dashboard-queries";
-import { formatDateTime, formatPrice, orderStatusLabels, paymentMethodLabels } from "@/lib/format";
+import { getAdminOrders } from "@/lib/services/dashboard-queries";
+import { formatDateTime, formatPrice, orderStatusLabels, paymentMethodLabels } from "@/lib/utils/format";
 import { reviewOrderAction } from "@/app/admin/actions";
 
 type Search = Promise<{ msg?: string; err?: string }>;

@@ -1,5 +1,5 @@
-import { getSession } from "@/lib/auth";
-import { buildReportExportResponse } from "@/lib/reports";
+import { getSession } from "@/lib/services/auth";
+import { buildReportExportResponse } from "@/lib/services/reports";
 
 export const dynamic = "force-dynamic";
 

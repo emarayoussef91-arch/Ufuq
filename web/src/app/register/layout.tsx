@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_NAME } from "@/lib/site-url";
+import { SITE_NAME } from "@/lib/utils/site-url";
 
 export const metadata: Metadata = {
   title: `إنشاء حساب جديد | ${SITE_NAME}`,

@@ -1,14 +1,14 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getNotifications } from "@/lib/notifications";
+import { getSession } from "@/lib/services/auth";
+import { getNotifications } from "@/lib/services/notifications";
 import {
   formatNotificationTime,
   isSafeInternalLink,
   notificationIcon,
-} from "@/lib/notification-utils";
-import { formatCairoDateTime } from "@/lib/format";
+} from "@/lib/utils/notification-utils";
+import { formatCairoDateTime } from "@/lib/utils/format";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import {
   markAllNotificationsReadAction,

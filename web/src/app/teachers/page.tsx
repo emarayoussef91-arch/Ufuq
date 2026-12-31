@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import CourseCard from "@/components/CourseCard";
-import TeacherAvatar from "@/components/TeacherAvatar";
-import { getPublicPublishedCourses, getPublicTeachers } from "@/lib/public-queries";
-import { formatCoursesCount, formatInstructorName, formatYearsCount } from "@/lib/format";
-import { SITE_NAME } from "@/lib/site-url";
+import CourseCard from "@/components/courses/CourseCard";
+import TeacherAvatar from "@/components/shared/TeacherAvatar";
+import { getPublicPublishedCourses, getPublicTeachers } from "@/lib/services/public-queries";
+import { formatCoursesCount, formatInstructorName, formatYearsCount } from "@/lib/utils/format";
+import { SITE_NAME } from "@/lib/utils/site-url";
 
 export const revalidate = 60;
 

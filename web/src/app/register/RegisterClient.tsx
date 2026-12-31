@@ -4,17 +4,17 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signUpAction } from "@/app/actions/auth";
-import { roleHome } from "@/lib/demo-auth";
-import { normalizeEgyptPhone } from "@/lib/phone";
-import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
-import UfuqLogo from "@/components/UfuqLogo";
+import { roleHome } from "@/lib/demo/demo-auth";
+import { normalizeEgyptPhone } from "@/lib/utils/phone";
+import { WHATSAPP_OTP_ENABLED } from "@/lib/utils/whatsapp-config";
+import UfuqLogo from "@/components/layout/UfuqLogo";
 import Button, { buttonClasses } from "@/components/ui/Button";
 import { controlBase } from "@/components/ui/Field";
 import {
   buildAuthUrl,
   resolvePostAuthDestination,
   type AuthRoleOption,
-} from "@/lib/safe-redirect";
+} from "@/lib/utils/safe-redirect";
 
 type Identifier = "email" | "phone";
 type Channel = "email" | "whatsapp";

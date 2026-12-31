@@ -1,5 +1,5 @@
 import Link from "next/link";
-import PrintButton from "@/components/PrintButton";
+import PrintButton from "@/components/shared/PrintButton";
 import { buildReportCss } from "./report-css";
 
 type Props = {

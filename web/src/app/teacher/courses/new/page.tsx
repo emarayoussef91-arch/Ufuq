@@ -1,6 +1,6 @@
 import { connection } from "next/server";
-import { getSession } from "@/lib/auth";
-import { getCategories } from "@/lib/queries";
+import { getSession } from "@/lib/services/auth";
+import { getCategories } from "@/lib/services/queries";
 import CourseForm from "./CourseForm";
 
 export default async function NewCoursePage() {

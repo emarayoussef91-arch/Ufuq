@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getTeacherProfileData } from "@/lib/dashboard-queries";
+import { getSession } from "@/lib/services/auth";
+import { getTeacherProfileData } from "@/lib/services/dashboard-queries";
 import TeacherProfileForm from "./TeacherProfileForm";
 
 export default async function TeacherProfilePage() {

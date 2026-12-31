@@ -4,10 +4,10 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { demoSignInAction, signInAction } from "@/app/actions/auth";
-import { roleHome, type DemoRole } from "@/lib/demo-auth";
-import { buildAuthUrl, resolvePostAuthDestination } from "@/lib/safe-redirect";
-import { WHATSAPP_OTP_ENABLED } from "@/lib/whatsapp-config";
-import UfuqLogo from "@/components/UfuqLogo";
+import { roleHome, type DemoRole } from "@/lib/demo/demo-auth";
+import { buildAuthUrl, resolvePostAuthDestination } from "@/lib/utils/safe-redirect";
+import { WHATSAPP_OTP_ENABLED } from "@/lib/utils/whatsapp-config";
+import UfuqLogo from "@/components/layout/UfuqLogo";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 

@@ -1,6 +1,6 @@
-import { formatCairoDateTime, formatNumber } from "@/lib/format";
-import { roundTo } from "@/lib/report-utils";
-import type { AssignmentStudentReportRow, QuizStudentReportRow } from "@/lib/report-utils";
+import { formatCairoDateTime, formatNumber } from "@/lib/utils/format";
+import { roundTo } from "@/lib/utils/report-utils";
+import type { AssignmentStudentReportRow, QuizStudentReportRow } from "@/lib/utils/report-utils";
 
 // دوال تنسيق مشتركة بين مكوّنات التقارير (أرقام/نسب/تواريخ عربية + ألوان الحالات)
 

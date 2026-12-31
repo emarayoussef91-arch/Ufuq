@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import CourseCard from "@/components/CourseCard";
-import CategoryIcon from "@/components/CategoryIcon";
+import CourseCard from "@/components/courses/CourseCard";
+import CategoryIcon from "@/components/shared/CategoryIcon";
 import Icon from "@/components/ui/Icon";
-import { getPublicCategories, getPublicPublishedCourses } from "@/lib/public-queries";
-import { filterPublicCourses } from "@/lib/public-filter";
-import { formatCoursesCount } from "@/lib/format";
-import { SITE_NAME } from "@/lib/site-url";
+import { getPublicCategories, getPublicPublishedCourses } from "@/lib/services/public-queries";
+import { filterPublicCourses } from "@/lib/utils/public-filter";
+import { formatCoursesCount } from "@/lib/utils/format";
+import { SITE_NAME } from "@/lib/utils/site-url";
 import type { CourseCardData } from "@/lib/types";
 
 export const revalidate = 60;

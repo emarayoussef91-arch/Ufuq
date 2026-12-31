@@ -1,12 +1,12 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getTeacherCourseForEdit, getTeacherQuizDetail } from "@/lib/dashboard-queries";
-import { formatDateTime } from "@/lib/format";
-import QuizQuestionForm from "@/components/QuizQuestionForm";
-import QuizImportForm from "@/components/QuizImportForm";
-import ConfirmButton from "@/components/ConfirmButton";
+import { getSession } from "@/lib/services/auth";
+import { getTeacherCourseForEdit, getTeacherQuizDetail } from "@/lib/services/dashboard-queries";
+import { formatDateTime } from "@/lib/utils/format";
+import QuizQuestionForm from "@/components/learning/QuizQuestionForm";
+import QuizImportForm from "@/components/learning/QuizImportForm";
+import ConfirmButton from "@/components/shared/ConfirmButton";
 import {
   deleteQuestionAction,
   deleteQuizAction,

@@ -1,14 +1,14 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getCategories } from "@/lib/queries";
+import { getSession } from "@/lib/services/auth";
+import { getCategories } from "@/lib/services/queries";
 import {
   getTeacherAssignments,
   getTeacherCourseForEdit,
   getTeacherLiveSessions,
   getTeacherQuizzes,
-} from "@/lib/dashboard-queries";
+} from "@/lib/services/dashboard-queries";
 import {
   courseStatusLabels,
   formatCairoDateTime,
@@ -19,10 +19,10 @@ import {
   formatSectionsCount,
   getCourseQualityIssues,
   lessonTypeLabels,
-} from "@/lib/format";
+} from "@/lib/utils/format";
 import CourseForm from "../new/CourseForm";
-import LiveSessionsManager from "@/components/LiveSessionsManager";
-import ConfirmButton from "@/components/ConfirmButton";
+import LiveSessionsManager from "@/components/courses/LiveSessionsManager";
+import ConfirmButton from "@/components/shared/ConfirmButton";
 import {
   addLessonAction,
   addSectionAction,

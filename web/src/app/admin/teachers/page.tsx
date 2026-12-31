@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { getAdminTeachers } from "@/lib/dashboard-queries";
+import { getAdminTeachers } from "@/lib/services/dashboard-queries";
 import { approveTeacherAction, updateCommissionAction } from "@/app/admin/actions";
 
 type Search = Promise<{ msg?: string; err?: string }>;

@@ -1,10 +1,10 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getTeacherCourseStudents, type TeacherStudentQuizRow } from "@/lib/progress";
-import { formatDate, formatDateTime } from "@/lib/format";
-import { normalizeEgyptPhone, toE164 } from "@/lib/phone";
+import { getSession } from "@/lib/services/auth";
+import { getTeacherCourseStudents, type TeacherStudentQuizRow } from "@/lib/services/progress";
+import { formatDate, formatDateTime } from "@/lib/utils/format";
+import { normalizeEgyptPhone, toE164 } from "@/lib/utils/phone";
 
 type Params = Promise<{ id: string }>;
 

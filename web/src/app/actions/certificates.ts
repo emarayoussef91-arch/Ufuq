@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/auth";
+import { getSession } from "@/lib/services/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { eligibilityReasonLabel } from "@/lib/certificate-utils";
+import { eligibilityReasonLabel } from "@/lib/utils/certificate-utils";
 
 export type ClaimCertificateResult =
   | { ok: true; certificateId: string; alreadyIssued?: boolean }

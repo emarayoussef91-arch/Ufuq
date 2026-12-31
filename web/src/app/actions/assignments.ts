@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/auth";
+import { getSession } from "@/lib/services/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export type SubmitAssignmentResult = { ok: true } | { ok: false; error: string };

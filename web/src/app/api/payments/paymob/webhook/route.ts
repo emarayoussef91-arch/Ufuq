@@ -4,9 +4,9 @@ import {
   isPaymobConfigured,
   markPaymobOrderRefunded,
   paymobHmacValid,
-} from "@/lib/paymob";
-import { parsePaymobAmountCents } from "@/lib/paymob-amount";
-import { classifyPaymobTransaction } from "@/lib/paymob-event";
+} from "@/lib/services/paymob";
+import { parsePaymobAmountCents } from "@/lib/utils/paymob-amount";
+import { classifyPaymobTransaction } from "@/lib/utils/paymob-event";
 
 /**
  * Webhook من Paymob (POST) — بيتنادى مباشرة من Paymob بعد كل عملية.

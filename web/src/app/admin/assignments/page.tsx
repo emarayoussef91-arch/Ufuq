@@ -1,10 +1,10 @@
 import { connection } from "next/server";
 import Link from "next/link";
-import { getAdminAssignmentsData } from "@/lib/dashboard-queries";
-import { courseStatusLabels, formatCairoDateTime, formatNumber } from "@/lib/format";
+import { getAdminAssignmentsData } from "@/lib/services/dashboard-queries";
+import { courseStatusLabels, formatCairoDateTime, formatNumber } from "@/lib/utils/format";
 import { adminCreateAssignmentAction, adminDeleteAssignmentAction } from "@/app/admin/actions";
-import AssignmentFormFields from "@/components/AssignmentFormFields";
-import ConfirmButton from "@/components/ConfirmButton";
+import AssignmentFormFields from "@/components/learning/AssignmentFormFields";
+import ConfirmButton from "@/components/shared/ConfirmButton";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 type Search = Promise<{ msg?: string; err?: string; course?: string }>;

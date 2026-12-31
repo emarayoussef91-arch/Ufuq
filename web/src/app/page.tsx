@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import CourseCard from "@/components/CourseCard";
-import CategoryIcon from "@/components/CategoryIcon";
-import JsonLd from "@/components/JsonLd";
-import Reveal from "@/components/Reveal";
-import TeacherAvatar from "@/components/TeacherAvatar";
+import CourseCard from "@/components/courses/CourseCard";
+import CategoryIcon from "@/components/shared/CategoryIcon";
+import JsonLd from "@/components/shared/JsonLd";
+import Reveal from "@/components/shared/Reveal";
+import TeacherAvatar from "@/components/shared/TeacherAvatar";
 import Icon, { type IconName } from "@/components/ui/Icon";
 import {
   getPublicCategories,
   getPublicPublishedCourses,
   getPublicTeachers,
-} from "@/lib/public-queries";
+} from "@/lib/services/public-queries";
 import {
   formatCoursesCount,
   formatInstructorName,
   formatLessonsCount,
   formatNumber,
   formatYearsCount,
-} from "@/lib/format";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, absoluteUrl, getSiteUrl } from "@/lib/site-url";
+} from "@/lib/utils/format";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, absoluteUrl, getSiteUrl } from "@/lib/utils/site-url";
 
 export const revalidate = 60;
 

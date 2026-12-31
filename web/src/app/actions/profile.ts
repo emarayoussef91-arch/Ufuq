@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/auth";
-import { normalizeEgyptPhone } from "@/lib/phone";
+import { getSession } from "@/lib/services/auth";
+import { normalizeEgyptPhone } from "@/lib/utils/phone";
 
 export type ActionResult = { ok: boolean; error?: string };
 

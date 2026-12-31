@@ -1,5 +1,5 @@
-import { getSession } from "@/lib/auth";
-import { IMPORT_TEMPLATE_ROWS } from "@/lib/quiz-import";
+import { getSession } from "@/lib/services/auth";
+import { IMPORT_TEMPLATE_ROWS } from "@/lib/utils/quiz-import";
 
 export const runtime = "nodejs";
 

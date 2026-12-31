@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import RegisterClient from "./RegisterClient";
-import { normalizeRegisterRole, sanitizeNextPath } from "@/lib/safe-redirect";
+import { normalizeRegisterRole, sanitizeNextPath } from "@/lib/utils/safe-redirect";
 
 type SearchParams = Promise<{ role?: string; next?: string }>;
 

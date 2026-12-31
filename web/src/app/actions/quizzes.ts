@@ -1,9 +1,9 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/auth";
+import { getSession } from "@/lib/services/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { translateQuizError } from "@/lib/exams";
+import { translateQuizError } from "@/lib/utils/exams";
 import type { ActiveQuizAttempt } from "@/lib/types";
 
 export type SubmitQuizResult =

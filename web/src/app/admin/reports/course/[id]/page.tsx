@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getCourseReportPayload } from "@/lib/reports";
+import { getSession } from "@/lib/services/auth";
+import { getCourseReportPayload } from "@/lib/services/reports";
 import CourseReportView from "@/components/reports/CourseReportView";
 
 type Params = Promise<{ id: string }>;

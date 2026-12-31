@@ -1,22 +1,22 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getStudentDashboard } from "@/lib/dashboard-queries";
-import { formatCairoDateTime, formatPendingOrdersCount, formatPrice, gradientFor } from "@/lib/format";
-import { partitionExams } from "@/lib/exams";
+import { getSession } from "@/lib/services/auth";
+import { getStudentDashboard } from "@/lib/services/dashboard-queries";
+import { formatCairoDateTime, formatPendingOrdersCount, formatPrice, gradientFor } from "@/lib/utils/format";
+import { partitionExams } from "@/lib/utils/exams";
 import {
   certificateStatus,
   eligibilityProgressText,
   eligibilityReasonLabel,
-} from "@/lib/certificate-utils";
+} from "@/lib/utils/certificate-utils";
 import {
   formatNotificationTime,
   isSafeInternalLink,
   notificationIcon,
-} from "@/lib/notification-utils";
-import type { StudentExamRow } from "@/lib/exams";
-import AnimatedCounter from "@/components/AnimatedCounter";
+} from "@/lib/utils/notification-utils";
+import type { StudentExamRow } from "@/lib/utils/exams";
+import AnimatedCounter from "@/components/shared/AnimatedCounter";
 import { buttonClasses } from "@/components/ui/Button";
 
 function StatCard({

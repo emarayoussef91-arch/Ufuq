@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getPaymentSettings } from "@/lib/settings";
+import { getSession } from "@/lib/services/auth";
+import { getPaymentSettings } from "@/lib/services/settings";
 import { updatePaymentSettingsAction } from "@/app/admin/actions";
 
 type Search = Promise<{ msg?: string; err?: string }>;

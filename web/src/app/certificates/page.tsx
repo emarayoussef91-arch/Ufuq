@@ -1,17 +1,17 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getMyCertificates } from "@/lib/certificates";
+import { getSession } from "@/lib/services/auth";
+import { getMyCertificates } from "@/lib/services/certificates";
 import {
   certificateStatus,
   certificateStatusLabel,
   eligibilityProgressText,
   eligibilityReasonLabel,
   formatCertificateDate,
-} from "@/lib/certificate-utils";
+} from "@/lib/utils/certificate-utils";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import ClaimCertificateButton from "@/components/ClaimCertificateButton";
+import ClaimCertificateButton from "@/components/learning/ClaimCertificateButton";
 
 export default async function CertificatesPage() {
   await connection();

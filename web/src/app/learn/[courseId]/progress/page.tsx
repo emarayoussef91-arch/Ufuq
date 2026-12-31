@@ -1,10 +1,10 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getLearnData } from "@/lib/queries";
-import { getMyCourseProgress, type CourseResultRow } from "@/lib/progress";
-import { formatDate, formatDateTime, lessonTypeLabels } from "@/lib/format";
+import { getSession } from "@/lib/services/auth";
+import { getLearnData } from "@/lib/services/queries";
+import { getMyCourseProgress, type CourseResultRow } from "@/lib/services/progress";
+import { formatDate, formatDateTime, lessonTypeLabels } from "@/lib/utils/format";
 
 type Params = Promise<{ courseId: string }>;
 

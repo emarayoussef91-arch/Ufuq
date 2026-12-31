@@ -1,6 +1,6 @@
-import type { AssignmentReportPayload } from "@/lib/report-types";
-import type { AssignmentStudentReportRow } from "@/lib/report-utils";
-import { FOLLOW_UP_PERCENT } from "@/lib/report-utils";
+import type { AssignmentReportPayload } from "@/lib/types/report-types";
+import type { AssignmentStudentReportRow } from "@/lib/utils/report-utils";
+import { FOLLOW_UP_PERCENT } from "@/lib/utils/report-utils";
 import ReportShell from "./ReportShell";
 import {
   DistributionBars,

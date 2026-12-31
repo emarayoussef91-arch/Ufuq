@@ -1,10 +1,10 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import ProfileForm from "@/components/ProfileForm";
-import ChangePasswordForm from "@/components/ChangePasswordForm";
-import { roleHome } from "@/lib/demo-auth";
+import { getSession } from "@/lib/services/auth";
+import ProfileForm from "@/components/account/ProfileForm";
+import ChangePasswordForm from "@/components/account/ChangePasswordForm";
+import { roleHome } from "@/lib/demo/demo-auth";
 
 export default async function ProfilePage() {
   await connection();

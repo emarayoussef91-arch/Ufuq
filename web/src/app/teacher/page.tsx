@@ -1,11 +1,11 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getTeacherOverview } from "@/lib/dashboard-queries";
-import { courseStatusLabels, formatDate, formatPrice } from "@/lib/format";
-import AnimatedCounter from "@/components/AnimatedCounter";
-import CourseThumbnail from "@/components/CourseThumbnail";
+import { getSession } from "@/lib/services/auth";
+import { getTeacherOverview } from "@/lib/services/dashboard-queries";
+import { courseStatusLabels, formatDate, formatPrice } from "@/lib/utils/format";
+import AnimatedCounter from "@/components/shared/AnimatedCounter";
+import CourseThumbnail from "@/components/courses/CourseThumbnail";
 import Icon from "@/components/ui/Icon";
 import { buttonClasses } from "@/components/ui/Button";
 

@@ -1,9 +1,9 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getStudentOrders } from "@/lib/dashboard-queries";
-import OrdersList from "@/components/OrdersList";
+import { getSession } from "@/lib/services/auth";
+import { getStudentOrders } from "@/lib/services/dashboard-queries";
+import OrdersList from "@/components/courses/OrdersList";
 
 export default async function OrdersPage() {
   await connection();

@@ -3,9 +3,9 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/auth";
-import { emailHtml, escapeHtml, getSiteOrigin, sendEmail } from "@/lib/email";
-import { resolvePublicTenantId } from "@/lib/tenant";
+import { getSession } from "@/lib/services/auth";
+import { emailHtml, escapeHtml, getSiteOrigin, sendEmail } from "@/lib/services/email";
+import { resolvePublicTenantId } from "@/lib/utils/tenant";
 import {
   ASSIGN_PATCH_MSG,
   BOTH_ATTACH_MSG,
@@ -15,13 +15,13 @@ import {
   parseAssignmentFields,
   parseAttachmentLink,
   validateAssignmentGrade,
-} from "@/lib/assignment-rules";
+} from "@/lib/utils/assignment-rules";
 import {
   cleanupAssignmentStorage,
   removeStorageObjects,
   uploadAssignmentAttachment,
-} from "@/lib/assignment-storage";
-import { deleteCourseWithCleanup } from "@/lib/course-delete";
+} from "@/lib/services/assignment-storage";
+import { deleteCourseWithCleanup } from "@/lib/services/course-delete";
 
 const DEMO_MSG = "ده وضع تجريبي — اربط Supabase عشان تنفّذ إجراءات الإدارة.";
 

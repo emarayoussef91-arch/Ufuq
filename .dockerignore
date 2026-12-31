@@ -12,5 +12,6 @@
 business-proposal
 docs
 *.md
-web/tests
-load.js
+!README.md
+tests
+.vscode

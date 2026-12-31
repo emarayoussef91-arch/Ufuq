@@ -91,27 +91,27 @@ try {
   $freshOrder = @(
     "schema.sql",
     "storage.sql",
-    "patch_exams_payments.sql",
-    "patch_quiz_review.sql",
-    "patch_platform_updates.sql",
-    "patch_settings.sql",
-    "patch_visits.sql",
-    "patch_assignments.sql",
-    "patch_live_sessions.sql",
-    "patch_audit_fixes.sql",
-    "patch_full_platform.sql",
-    "patch_multitenant.sql",
-    "patch_tenant_enforcement.sql",
-    "patch_security_audit.sql",
-    "patch_paymob_refund_void.sql",
-    "patch_add_science_category.sql"
+    "migrations/patch_exams_payments.sql",
+    "migrations/patch_quiz_review.sql",
+    "migrations/patch_platform_updates.sql",
+    "migrations/patch_settings.sql",
+    "migrations/patch_visits.sql",
+    "migrations/patch_assignments.sql",
+    "migrations/patch_live_sessions.sql",
+    "migrations/patch_audit_fixes.sql",
+    "migrations/patch_full_platform.sql",
+    "migrations/patch_multitenant.sql",
+    "migrations/patch_tenant_enforcement.sql",
+    "migrations/patch_security_audit.sql",
+    "migrations/patch_paymob_refund_void.sql",
+    "migrations/patch_add_science_category.sql"
   )
   $upgradeOrder = @(
-    "patch_multitenant.sql",
-    "patch_tenant_enforcement.sql",
-    "patch_security_audit.sql",
-    "patch_paymob_refund_void.sql",
-    "patch_add_science_category.sql"
+    "migrations/patch_multitenant.sql",
+    "migrations/patch_tenant_enforcement.sql",
+    "migrations/patch_security_audit.sql",
+    "migrations/patch_paymob_refund_void.sql",
+    "migrations/patch_add_science_category.sql"
   )
 
   $applyOrder = if ($Mode -eq "fresh") { $freshOrder } else { $upgradeOrder }
@@ -121,11 +121,11 @@ try {
       throw "Missing SQL file: $full"
     }
   }
-  if ($Mode -eq "upgrade" -and -not (Test-Path -LiteralPath (Join-Path $supabaseDir "verify_pre_multitenant.sql"))) {
-    throw "Missing SQL file: supabase/verify_pre_multitenant.sql"
+  if ($Mode -eq "upgrade" -and -not (Test-Path -LiteralPath (Join-Path $supabaseDir "verification/verify_pre_multitenant.sql"))) {
+    throw "Missing SQL file: supabase/verification/verify_pre_multitenant.sql"
   }
-  if (-not (Test-Path -LiteralPath (Join-Path $supabaseDir "verify_post_multitenant.sql"))) {
-    throw "Missing SQL file: supabase/verify_post_multitenant.sql"
+  if (-not (Test-Path -LiteralPath (Join-Path $supabaseDir "verification/verify_post_multitenant.sql"))) {
+    throw "Missing SQL file: supabase/verification/verify_post_multitenant.sql"
   }
 
   $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
@@ -170,7 +170,7 @@ try {
   if ($Mode -eq "upgrade") {
     Write-Host ""
     Write-Host "==> Preflight (read-only) before multi-tenant patches"
-    Invoke-SqlFile -Name "verify_pre_multitenant.sql"
+    Invoke-SqlFile -Name "verification/verify_pre_multitenant.sql"
   }
 
   # 3) Apply SQL in the exact documented order.
@@ -183,7 +183,7 @@ try {
   # 4) Postflight verification (read-only) - raises exception on any failed check.
   Write-Host ""
   Write-Host "==> Postflight verification"
-  Invoke-SqlFile -Name "verify_post_multitenant.sql"
+  Invoke-SqlFile -Name "verification/verify_post_multitenant.sql"
 
   Write-Host ""
   Write-Host "DONE: staging database migrated and verified." -ForegroundColor Green

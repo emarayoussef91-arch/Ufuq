@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import UfuqLogo from "@/components/UfuqLogo";
-import VisitTracker from "@/components/VisitTracker";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import UfuqLogo from "@/components/layout/UfuqLogo";
+import VisitTracker from "@/components/shared/VisitTracker";
 import {
   DEFAULT_OG_IMAGE,
   SITE_DESCRIPTION,
@@ -12,7 +12,7 @@ import {
   SITE_TAGLINE,
   absoluteUrl,
   getSiteUrlObject,
-} from "@/lib/site-url";
+} from "@/lib/utils/site-url";
 
 function HeaderFallback() {
   return (

@@ -3,9 +3,9 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/auth";
-import { slugify } from "@/lib/format";
-import { resolvePublicTenantId } from "@/lib/tenant";
+import { getSession } from "@/lib/services/auth";
+import { slugify } from "@/lib/utils/format";
+import { resolvePublicTenantId } from "@/lib/utils/tenant";
 import {
   ASSIGN_PATCH_MSG,
   BOTH_ATTACH_MSG,
@@ -15,13 +15,13 @@ import {
   parseAssignmentFields,
   parseAttachmentLink,
   validateAssignmentGrade,
-} from "@/lib/assignment-rules";
+} from "@/lib/utils/assignment-rules";
 import {
   cleanupAssignmentStorage,
   removeStorageObjects,
   uploadAssignmentAttachment,
-} from "@/lib/assignment-storage";
-import { deleteCourseWithCleanup } from "@/lib/course-delete";
+} from "@/lib/services/assignment-storage";
+import { deleteCourseWithCleanup } from "@/lib/services/course-delete";
 import {
   MAX_IMPORT_FILE_BYTES,
   MAX_IMPORT_QUESTIONS,
@@ -32,7 +32,7 @@ import {
   type ImportDraft,
   type ImportFileParseResult,
   type ImportQuestionsResult,
-} from "@/lib/quiz-import";
+} from "@/lib/utils/quiz-import";
 
 const DEMO_MSG = "ده وضع تجريبي — اربط Supabase عشان تعدّل البيانات وتتحفظ.";
 const LESSON_TYPES = ["video", "pdf", "text"] as const;

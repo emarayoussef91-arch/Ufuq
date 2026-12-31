@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { getPublishedCourses, getTeachers } from "@/lib/queries";
-import { getSiteUrl } from "@/lib/site-url";
+import { getPublishedCourses, getTeachers } from "@/lib/services/queries";
+import { getSiteUrl } from "@/lib/utils/site-url";
 
 export const dynamic = "force-dynamic";
 

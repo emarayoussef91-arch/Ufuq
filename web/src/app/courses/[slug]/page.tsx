@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCourseBySlug } from "@/lib/queries";
+import { getCourseBySlug } from "@/lib/services/queries";
 import {
   formatDuration,
   formatInstructorName,
@@ -14,13 +14,13 @@ import {
   formatYearsCount,
   getCourseBenefitItems,
   getCoursePurchaseEligibility,
-} from "@/lib/format";
-import CategoryIcon from "@/components/CategoryIcon";
-import CourseThumbnail from "@/components/CourseThumbnail";
-import JsonLd from "@/components/JsonLd";
-import TeacherAvatar from "@/components/TeacherAvatar";
+} from "@/lib/utils/format";
+import CategoryIcon from "@/components/shared/CategoryIcon";
+import CourseThumbnail from "@/components/courses/CourseThumbnail";
+import JsonLd from "@/components/shared/JsonLd";
+import TeacherAvatar from "@/components/shared/TeacherAvatar";
 import { buttonClasses } from "@/components/ui/Button";
-import { SITE_NAME, absoluteUrl, resolveOgImageUrl } from "@/lib/site-url";
+import { SITE_NAME, absoluteUrl, resolveOgImageUrl } from "@/lib/utils/site-url";
 
 type Params = Promise<{ slug: string }>;
 

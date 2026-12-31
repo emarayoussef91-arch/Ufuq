@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import CategoryIcon from "@/components/CategoryIcon";
-import SubjectsExplorer from "@/components/SubjectsExplorer";
-import { getPublicCategories, getPublicPublishedCourses } from "@/lib/public-queries";
+import CategoryIcon from "@/components/shared/CategoryIcon";
+import SubjectsExplorer from "@/components/subjects/SubjectsExplorer";
+import { getPublicCategories, getPublicPublishedCourses } from "@/lib/services/public-queries";
 import {
   buildSubjectEntries,
   getSubjectAccent,
   isSubjectGroupFilter,
-} from "@/lib/subjects";
-import { formatNumber } from "@/lib/format";
-import { SITE_NAME } from "@/lib/site-url";
+} from "@/lib/utils/subjects";
+import { formatNumber } from "@/lib/utils/format";
+import { SITE_NAME } from "@/lib/utils/site-url";
 
 export const revalidate = 60;
 

@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { getSession } from "@/lib/auth";
+import { getSession } from "@/lib/services/auth";
 
 export type ProgressActionResult = { ok: boolean; error?: string };
 

@@ -1,8 +1,8 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { verifyCertificate } from "@/lib/certificates";
-import { formatCertificateDate } from "@/lib/certificate-utils";
+import { verifyCertificate } from "@/lib/services/certificates";
+import { formatCertificateDate } from "@/lib/utils/certificate-utils";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 type Params = Promise<{ code: string }>;

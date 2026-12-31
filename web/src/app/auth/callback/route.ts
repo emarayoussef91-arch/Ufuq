@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { resolvePostAuthDestination, sanitizeNextPath } from "@/lib/safe-redirect";
-import { roleHome } from "@/lib/demo-auth";
-import { getSiteUrl } from "@/lib/site-url";
+import { resolvePostAuthDestination, sanitizeNextPath } from "@/lib/utils/safe-redirect";
+import { roleHome } from "@/lib/demo/demo-auth";
+import { getSiteUrl } from "@/lib/utils/site-url";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);

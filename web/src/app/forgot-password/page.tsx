@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import ForgotPasswordClient from "./ForgotPasswordClient";
-import { sanitizeNextPath } from "@/lib/safe-redirect";
+import { sanitizeNextPath } from "@/lib/utils/safe-redirect";
 
 type SearchParams = Promise<{ next?: string }>;
 

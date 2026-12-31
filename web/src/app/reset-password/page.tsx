@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import Link from "next/link";
-import { getSession } from "@/lib/auth";
+import { getSession } from "@/lib/services/auth";
 import ResetPasswordForm from "./ResetPasswordForm";
 import { buttonClasses } from "@/components/ui/Button";
 

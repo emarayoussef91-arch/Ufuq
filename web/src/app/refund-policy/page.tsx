@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_NAME, SUPPORT_EMAIL } from "@/lib/site-url";
+import { SITE_NAME, SUPPORT_EMAIL } from "@/lib/utils/site-url";
 
 export const metadata: Metadata = {
   title: `سياسة الاسترجاع | ${SITE_NAME}`,

@@ -1,9 +1,9 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getStudentOrderDetail } from "@/lib/dashboard-queries";
-import { formatDateTime, formatPrice, gradientFor, orderStatusLabels, paymentMethodLabels } from "@/lib/format";
+import { getSession } from "@/lib/services/auth";
+import { getStudentOrderDetail } from "@/lib/services/dashboard-queries";
+import { formatDateTime, formatPrice, gradientFor, orderStatusLabels, paymentMethodLabels } from "@/lib/utils/format";
 
 type Params = Promise<{ id: string }>;
 

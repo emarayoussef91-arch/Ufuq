@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getReportCoursesForAdmin } from "@/lib/reports";
+import { getSession } from "@/lib/services/auth";
+import { getReportCoursesForAdmin } from "@/lib/services/reports";
 import ReportIndex from "@/components/reports/ReportIndex";
 
 export const metadata = { title: "تقارير الدرجات | لوحة الإدارة" };

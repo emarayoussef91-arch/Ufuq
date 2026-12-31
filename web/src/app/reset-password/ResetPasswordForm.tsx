@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { updatePasswordAction } from "@/app/actions/auth";
-import { roleHome } from "@/lib/demo-auth";
+import { roleHome } from "@/lib/demo/demo-auth";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 

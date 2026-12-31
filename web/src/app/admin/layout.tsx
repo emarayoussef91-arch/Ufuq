@@ -1,9 +1,9 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getAdminOverview } from "@/lib/dashboard-queries";
-import SidebarNav, { type SidebarNavItem } from "@/components/SidebarNav";
+import { getSession } from "@/lib/services/auth";
+import { getAdminOverview } from "@/lib/services/dashboard-queries";
+import SidebarNav, { type SidebarNavItem } from "@/components/layout/SidebarNav";
 
 type AdminBadgeKey = "pendingOrders" | "pendingCourses" | "pendingTeachers";
 

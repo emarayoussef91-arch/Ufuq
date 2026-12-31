@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/auth";
-import { isSafeInternalLink } from "@/lib/notification-utils";
+import { getSession } from "@/lib/services/auth";
+import { isSafeInternalLink } from "@/lib/utils/notification-utils";
 
 const DEMO_MSG = "ده وضع تجريبي — الإشعارات بتتفعّل بعد ربط Supabase.";
 const PATH = "/notifications";

@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { getSession } from "@/lib/auth";
-import { adminEmails, emailHtml, escapeHtml, getSiteOrigin, sendEmail } from "@/lib/email";
+import { getSession } from "@/lib/services/auth";
+import { adminEmails, emailHtml, escapeHtml, getSiteOrigin, sendEmail } from "@/lib/services/email";
 
 export type SubmitOrderResult = { ok: boolean; error?: string; orderId?: string };
 

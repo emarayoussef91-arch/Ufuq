@@ -1,10 +1,10 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
-import { getStudentAssignmentDetail } from "@/lib/queries";
-import { formatCairoDateTime, formatNumber } from "@/lib/format";
-import AssignmentSubmitForm from "@/components/AssignmentSubmitForm";
+import { getSession } from "@/lib/services/auth";
+import { getStudentAssignmentDetail } from "@/lib/services/queries";
+import { formatCairoDateTime, formatNumber } from "@/lib/utils/format";
+import AssignmentSubmitForm from "@/components/learning/AssignmentSubmitForm";
 
 type Params = Promise<{ courseId: string; assignmentId: string }>;
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { courseStatusLabels, formatNumber } from "@/lib/format";
-import type { ReportCourseList } from "@/lib/report-types";
+import { courseStatusLabels, formatNumber } from "@/lib/utils/format";
+import type { ReportCourseList } from "@/lib/types/report-types";
 
 /**
  * صفحة فهرس التقارير (للمدرس أو الأدمن): كل كورس وليه لينك للتقرير الشامل

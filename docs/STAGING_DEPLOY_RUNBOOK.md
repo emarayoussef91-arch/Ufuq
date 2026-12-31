@@ -6,11 +6,11 @@
 
 | الملف | الغرض |
 |-------|-------|
-| `supabase/verify_pre_multitenant.sql` | فحص Read-only قبل الترقية: يتأكد إن الجداول/الأعمدة/الدوال القديمة موجودة، ويفشل بوضوح لو ناقصة. |
-| `supabase/verify_post_multitenant.sql` | فحص Read-only بعد الترحيل: `tenant_id` + RLS + سياسات restrictive + Triggers + الدوال + فهارس + `daily_visits` PK + `site_settings`. |
+| `supabase/verification/verify_pre_multitenant.sql` | فحص Read-only قبل الترقية: يتأكد إن الجداول/الأعمدة/الدوال القديمة موجودة، ويفشل بوضوح لو ناقصة. |
+| `supabase/verification/verify_post_multitenant.sql` | فحص Read-only بعد الترحيل: `tenant_id` + RLS + سياسات restrictive + Triggers + الدوال + فهارس + `daily_visits` PK + `site_settings`. |
 | `scripts/staging-migrate.ps1` | سكريبت PowerShell آمن: Backup إلزامي ← Preflight (في Upgrade) ← تطبيق الملفات بالترتيب ← Postflight. |
 | `docs/MULTITENANT_MIGRATION.md` | المرجع الكامل لترتيب الـ patches والـ Rollback والتوافق أثناء النشر. |
-| `load.js` | k6 لصفحات العامة + Login Gate + Logged-in (وضع الديمو فقط). |
+| `tests/load/load.js` | k6 لصفحات العامة + Login Gate + Logged-in (وضع الديمو فقط). |
 
 ---
 
@@ -115,7 +115,7 @@ npm.cmd run build
 | 14 | إعدادات الدفع من الأدمن | تتحدث وتظهر في صفحة الشراء |
 | 15 | عزل Tenant: مستخدم/كورس في Tenant تاني | مايشوفش ولا يعدّل بيانات Tenant الأول |
 
-> اختبار k6 (`load.js`) شغال في **Demo Mode** فقط حاليًا (كوكي `ufuq_demo_role`). متشغّلوش على نسخة Staging متصلة بـ Supabase وتتوقع منه Login حقيقي.
+> اختبار k6 (`tests/load/load.js`) شغال في **Demo Mode** فقط حاليًا (كوكي `ufuq_demo_role`). متشغّلوش على نسخة Staging متصلة بـ Supabase وتتوقع منه Login حقيقي.
 
 ### تشغيل k6 في Demo Mode محليًا
 
@@ -129,7 +129,7 @@ npm.cmd run build
 npm.cmd run start -- -p 3100
 
 # في تيرمينال تاني من جذر المشروع:
-k6 run -e BASE_URL=http://127.0.0.1:3100 load.js
+k6 run -e BASE_URL=http://127.0.0.1:3100 tests/load/load.js
 ```
 
 ---

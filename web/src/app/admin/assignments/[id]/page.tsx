@@ -1,15 +1,15 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAdminAssignmentDetail } from "@/lib/dashboard-queries";
-import { formatCairoDateTime, formatNumber } from "@/lib/format";
+import { getAdminAssignmentDetail } from "@/lib/services/dashboard-queries";
+import { formatCairoDateTime, formatNumber } from "@/lib/utils/format";
 import {
   adminDeleteAssignmentAction,
   adminGradeAssignmentSubmissionAction,
   adminUpdateAssignmentAction,
 } from "@/app/admin/actions";
-import AssignmentFormFields from "@/components/AssignmentFormFields";
-import ConfirmButton from "@/components/ConfirmButton";
+import AssignmentFormFields from "@/components/learning/AssignmentFormFields";
+import ConfirmButton from "@/components/shared/ConfirmButton";
 
 type Params = Promise<{ id: string }>;
 type Search = Promise<{ msg?: string; err?: string }>;

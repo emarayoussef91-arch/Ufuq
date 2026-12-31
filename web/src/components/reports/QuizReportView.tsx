@@ -1,5 +1,5 @@
-import type { QuizReportPayload } from "@/lib/report-types";
-import type { QuestionAnalysisRow, QuizStudentReportRow } from "@/lib/report-utils";
+import type { QuizReportPayload } from "@/lib/types/report-types";
+import type { QuestionAnalysisRow, QuizStudentReportRow } from "@/lib/utils/report-utils";
 import ReportShell from "./ReportShell";
 import {
   DistributionBars,

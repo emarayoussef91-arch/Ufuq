@@ -1,6 +1,6 @@
-import type { CourseReportPayload, CourseReportQuizRef, CourseReportAssignmentRef } from "@/lib/report-types";
-import type { CourseMatrixCell, CourseMatrixRow } from "@/lib/report-utils";
-import { FOLLOW_UP_PERCENT } from "@/lib/report-utils";
+import type { CourseReportPayload, CourseReportQuizRef, CourseReportAssignmentRef } from "@/lib/types/report-types";
+import type { CourseMatrixCell, CourseMatrixRow } from "@/lib/utils/report-utils";
+import { FOLLOW_UP_PERCENT } from "@/lib/utils/report-utils";
 import ReportShell from "./ReportShell";
 import {
   EmptyBox,
