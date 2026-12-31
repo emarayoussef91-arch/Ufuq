@@ -82,7 +82,8 @@ export default function AssignmentSubmitForm({
           className="block w-full cursor-pointer rounded-xl border border-uf-border bg-uf-surface text-xs font-semibold text-uf-ink-3 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-uf-brand-soft file:px-4 file:py-2.5 file:text-xs file:font-extrabold file:text-uf-brand-ink hover:file:bg-uf-brand-soft"
         />
         <p className="mt-1 text-[11px] font-semibold text-uf-ink-3">
-          صوّر الحل وحوّله PDF أو ارفع الصورة مباشرة — أقصى حجم 10 ميجا. لو فيه ملف مسلّم قبل كده، رفع ملف جديد بيستبدله.
+          صوّر الحل وحوّله PDF أو ارفع الصورة مباشرة — أقصى حجم 10 ميجا. لو فيه ملف مسلّم قبل كده، رفع
+          ملف جديد بيستبدله.
         </p>
         {existingFileUrl && (
           <a
@@ -97,10 +98,14 @@ export default function AssignmentSubmitForm({
       </div>
 
       {error && (
-        <p className="rounded-xl bg-uf-danger-soft px-3 py-2 text-xs font-semibold leading-6 text-uf-danger">{error}</p>
+        <p className="rounded-xl bg-uf-danger-soft px-3 py-2 text-xs font-semibold leading-6 text-uf-danger">
+          {error}
+        </p>
       )}
       {okMsg && (
-        <p className="rounded-xl bg-uf-teal-soft px-3 py-2 text-xs font-semibold leading-6 text-uf-teal-ink">{okMsg}</p>
+        <p className="rounded-xl bg-uf-teal-soft px-3 py-2 text-xs font-semibold leading-6 text-uf-teal-ink">
+          {okMsg}
+        </p>
       )}
 
       <button

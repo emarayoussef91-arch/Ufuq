@@ -134,13 +134,18 @@ export default function LiveSessionsBanner({ sessions, serverNow, canJoinAnytime
             {link?.passcode && (
               <p className="mt-2 text-[11px] font-bold text-uf-ink-2">
                 كلمة سر الزوم:{" "}
-                <span dir="ltr" className="rounded-md bg-uf-surface-muted px-2 py-0.5 font-mono text-uf-ink">
+                <span
+                  dir="ltr"
+                  className="rounded-md bg-uf-surface-muted px-2 py-0.5 font-mono text-uf-ink"
+                >
                   {link.passcode}
                 </span>
               </p>
             )}
             {error && !link && (
-              <p className="mt-2 rounded-xl bg-uf-danger-soft px-3 py-2 text-[11px] font-semibold text-uf-danger">{error}</p>
+              <p className="mt-2 rounded-xl bg-uf-danger-soft px-3 py-2 text-[11px] font-semibold text-uf-danger">
+                {error}
+              </p>
             )}
           </div>
         );
@@ -163,7 +168,8 @@ export default function LiveSessionsBanner({ sessions, serverNow, canJoinAnytime
                   <div className="min-w-0">
                     <p className="truncate text-sm font-extrabold text-uf-ink">{s.title}</p>
                     <p className="mt-0.5 text-[11px] font-semibold text-uf-ink-3">
-                      {formatCairoDateTime(s.start_at)} • يبدأ بعد {formatCountdown(startMs - nowMs)}
+                      {formatCairoDateTime(s.start_at)} • يبدأ بعد{" "}
+                      {formatCountdown(startMs - nowMs)}
                     </p>
                     {error && !link && (
                       <p className="mt-1 text-[11px] font-semibold text-uf-danger">{error}</p>

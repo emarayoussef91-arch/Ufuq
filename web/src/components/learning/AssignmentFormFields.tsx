@@ -74,11 +74,15 @@ export default function AssignmentFormFields({
           dir="ltr"
           className={inputCls}
         />
-        <p className="mt-1 text-[11px] font-semibold text-uf-ink-3">سيبه فاضي = من غير موعد تسليم.</p>
+        <p className="mt-1 text-[11px] font-semibold text-uf-ink-3">
+          سيبه فاضي = من غير موعد تسليم.
+        </p>
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-bold text-uf-ink-2">الدرجة العظمى (من كام) *</label>
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+          الدرجة العظمى (من كام) *
+        </label>
         <input
           name="maxGrade"
           type="number"
@@ -142,8 +146,8 @@ export default function AssignmentFormFields({
           className={`mt-2 ${inputCls}`}
         />
         <p className="mt-1 text-[11px] font-semibold text-uf-ink-3">
-          ارفع ملف أو حط رابط — مش الاتنين مع بعض. أي ملف/رابط جديد بيستبدل المرفق الحالي (لو موجود)، والطلبة المشتركين بس
-          هيعرفوا يفتحوه.
+          ارفع ملف أو حط رابط — مش الاتنين مع بعض. أي ملف/رابط جديد بيستبدل المرفق الحالي (لو
+          موجود)، والطلبة المشتركين بس هيعرفوا يفتحوه.
         </p>
       </div>
 

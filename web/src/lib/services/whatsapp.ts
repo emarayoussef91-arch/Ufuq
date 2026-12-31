@@ -54,11 +54,14 @@ async function sendViaUltraMsg(toDigits: string, code: string): Promise<boolean>
       to: `+${toDigits}`,
       body: codeMessage(code),
     });
-    const res = await fetch(`https://api.ultramsg.com/${encodeURIComponent(instanceId)}/messages/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: payload.toString(),
-    });
+    const res = await fetch(
+      `https://api.ultramsg.com/${encodeURIComponent(instanceId)}/messages/chat`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: payload.toString(),
+      },
+    );
     const text = await res.text();
     let json: { sent?: boolean | string; error?: unknown } | null = null;
     try {

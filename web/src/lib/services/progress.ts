@@ -140,12 +140,25 @@ export async function getTeacherCourseStudents(
   teacherId: string,
 ): Promise<TeacherCourseStudentsData | null> {
   if (!isSupabaseConfigured()) {
-    const demo = demoCourseDetails.find((c) => c.id === courseId && c.teacher_id === DEMO_USERS.teacher.userId);
+    const demo = demoCourseDetails.find(
+      (c) => c.id === courseId && c.teacher_id === DEMO_USERS.teacher.userId,
+    );
     if (!demo) return null;
     const lessons: TeacherCourseLesson[] = demo.sections.flatMap((s) =>
-      s.lessons.map((l) => ({ id: l.id, title: l.title, type: l.type, section_id: s.id, section_title: s.title })),
+      s.lessons.map((l) => ({
+        id: l.id,
+        title: l.title,
+        type: l.type,
+        section_id: s.id,
+        section_title: s.title,
+      })),
     );
-    return { course: { id: demo.id, title: demo.title }, lessons, students: [], schemaWarning: false };
+    return {
+      course: { id: demo.id, title: demo.title },
+      lessons,
+      students: [],
+      schemaWarning: false,
+    };
   }
 
   const supabase = await createClient();
@@ -159,8 +172,16 @@ export async function getTeacherCourseStudents(
   if (!courseRow) return null;
 
   const [sectionRes, lessonRes, quizRes, enrollRes, progRes] = await Promise.all([
-    supabase.from("sections").select("id, title, position").eq("course_id", courseId).order("position"),
-    supabase.from("lessons").select("id, title, type, section_id, position").eq("course_id", courseId).order("position"),
+    supabase
+      .from("sections")
+      .select("id, title, position")
+      .eq("course_id", courseId)
+      .order("position"),
+    supabase
+      .from("lessons")
+      .select("id, title, type, section_id, position")
+      .eq("course_id", courseId)
+      .order("position"),
     supabase
       .from("quizzes")
       .select("id, title, pass_percent, position, created_at")
@@ -180,8 +201,20 @@ export async function getTeacherCourseStudents(
   ]);
 
   type RawSection = { id: string; title: string; position: number };
-  type RawLesson = { id: string; title: string; type: LessonType; section_id: string; position: number };
-  type RawQuiz = { id: string; title: string; pass_percent: number; position: number; created_at: string };
+  type RawLesson = {
+    id: string;
+    title: string;
+    type: LessonType;
+    section_id: string;
+    position: number;
+  };
+  type RawQuiz = {
+    id: string;
+    title: string;
+    pass_percent: number;
+    position: number;
+    created_at: string;
+  };
 
   const sections = (sectionRes.data as RawSection[] | null) ?? [];
   const sectionTitle = new Map(sections.map((s) => [s.id, s.title]));
@@ -201,7 +234,9 @@ export async function getTeacherCourseStudents(
   const attemptRes = quizIds.length
     ? await supabase
         .from("quiz_attempts")
-        .select("quiz_id, student_id, score, max_score, percent, passed, results_released, created_at")
+        .select(
+          "quiz_id, student_id, score, max_score, percent, passed, results_released, created_at",
+        )
         .in("quiz_id", quizIds)
     : { data: [], error: null };
   if (attemptRes.error) schemaWarning = true;
@@ -220,12 +255,13 @@ export async function getTeacherCourseStudents(
   const attemptByKey = new Map<string, RawAttempt>();
   for (const a of attempts) attemptByKey.set(`${a.student_id}:${a.quiz_id}`, a);
 
-  const progressRows = (progRes.data as Array<{
-    student_id: string;
-    lesson_id: string;
-    last_viewed_at: string | null;
-    completed_at: string | null;
-  }> | null) ?? [];
+  const progressRows =
+    (progRes.data as Array<{
+      student_id: string;
+      lesson_id: string;
+      last_viewed_at: string | null;
+      completed_at: string | null;
+    }> | null) ?? [];
 
   type RawEnrollment = {
     id: string;
@@ -330,7 +366,11 @@ export async function getStudentProgressSummary(
   const supabase = await createClient();
   const [{ data: lessonRows }, { data: progressRows }] = await Promise.all([
     supabase.from("lessons").select("id, course_id").in("course_id", courseIds),
-    supabase.from("lesson_progress").select("lesson_id, course_id, completed_at").eq("student_id", studentId).in("course_id", courseIds),
+    supabase
+      .from("lesson_progress")
+      .select("lesson_id, course_id, completed_at")
+      .eq("student_id", studentId)
+      .in("course_id", courseIds),
   ]);
 
   const totalByCourse = new Map<string, number>();
@@ -341,7 +381,11 @@ export async function getStudentProgressSummary(
   }
 
   const completedByCourse = new Map<string, number>();
-  for (const p of (progressRows as Array<{ lesson_id: string; course_id: string | null; completed_at: string | null }> | null) ?? []) {
+  for (const p of (progressRows as Array<{
+    lesson_id: string;
+    course_id: string | null;
+    completed_at: string | null;
+  }> | null) ?? []) {
     if (!p.completed_at) continue;
     const cid = p.course_id ?? courseByLesson.get(p.lesson_id);
     if (!cid) continue;

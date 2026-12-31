@@ -4,8 +4,7 @@ import { removeStorageObjects, removeStoragePrefix } from "./assignment-storage.
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 export type DeleteCourseResult =
-  | { ok: true; deleted_orders: number; course_title: string }
-  | { ok: false; error: string };
+  { ok: true; deleted_orders: number; course_title: string } | { ok: false; error: string };
 
 /**
  * حذف كورس بأي حالة (للأدمن أو المدرس صاحب الكورس) عبر RPC delete_course:
@@ -50,7 +49,11 @@ export async function deleteCourseWithCleanup(
   const { data, error } = await supabase.rpc("delete_course", { p_course_id: courseId });
   if (error) {
     const msg = (error.message ?? "").toLowerCase();
-    if (msg.includes("could not find") || msg.includes("schema cache") || msg.includes("does not exist")) {
+    if (
+      msg.includes("could not find") ||
+      msg.includes("schema cache") ||
+      msg.includes("does not exist")
+    ) {
       return {
         ok: false,
         error:
@@ -58,7 +61,8 @@ export async function deleteCourseWithCleanup(
       };
     }
     if (msg.includes("not allowed")) return { ok: false, error: "مش مسموح لك تحذف الكورس ده" };
-    if (msg.includes("course not found")) return { ok: false, error: "الكورس غير موجود أو اتحذف بالفعل" };
+    if (msg.includes("course not found"))
+      return { ok: false, error: "الكورس غير موجود أو اتحذف بالفعل" };
     if (msg.includes("logged in")) return { ok: false, error: "لازم تسجّل الدخول الأول" };
     return { ok: false, error: "تعذر حذف الكورس، حاول تاني" };
   }

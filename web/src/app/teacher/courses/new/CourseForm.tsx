@@ -33,7 +33,9 @@ export default function CourseForm({ categories, course }: Props) {
   const [title, setTitle] = useState(course?.title ?? "");
   const [description, setDescription] = useState(course?.description ?? "");
   const [price, setPrice] = useState(String(course?.price ?? ""));
-  const [categoryId, setCategoryId] = useState(course?.category_id ? String(course.category_id) : "");
+  const [categoryId, setCategoryId] = useState(
+    course?.category_id ? String(course.category_id) : "",
+  );
   const [thumbnailUrl, setThumbnailUrl] = useState(course?.thumbnail_url ?? "");
   const [thumbFile, setThumbFile] = useState<File | null>(null);
   const [teacherAvatarUrl, setTeacherAvatarUrl] = useState(course?.teacher_avatar_url ?? "");
@@ -123,7 +125,9 @@ export default function CourseForm({ categories, course }: Props) {
 
   return (
     <form onSubmit={submit} className="rounded-uf-xl border border-uf-border bg-uf-surface p-6">
-      <h2 className="text-lg font-black text-uf-ink">{editing ? "بيانات الكورس" : "بيانات الكورس الجديد"}</h2>
+      <h2 className="text-lg font-black text-uf-ink">
+        {editing ? "بيانات الكورس" : "بيانات الكورس الجديد"}
+      </h2>
       <p className="mt-1 text-xs font-semibold text-uf-ink-3">
         {editing
           ? "أي تعديل في بيانات الكورس هنا بيظهر للطلبة المشتركين على طول — حتى لو الكورس منشور."
@@ -184,11 +188,17 @@ export default function CourseForm({ categories, course }: Props) {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-uf-ink-2">صورة الكورس (اختياري)</label>
+          <label className="mb-1.5 block text-sm font-bold text-uf-ink-2">
+            صورة الكورس (اختياري)
+          </label>
           <div className="flex flex-wrap items-start gap-4 rounded-uf-xl border border-dashed border-uf-border bg-uf-surface-muted p-4">
             {thumbnailUrl && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={thumbnailUrl} alt="صورة الكورس" className="h-24 w-40 shrink-0 rounded-xl border border-uf-border bg-uf-surface object-cover" />
+              <img
+                src={thumbnailUrl}
+                alt="صورة الكورس"
+                className="h-24 w-40 shrink-0 rounded-xl border border-uf-border bg-uf-surface object-cover"
+              />
             )}
             <div className="min-w-[220px] flex-1 space-y-2.5">
               <input
@@ -212,7 +222,9 @@ export default function CourseForm({ categories, course }: Props) {
                 }}
                 className="block w-full cursor-pointer rounded-xl border border-uf-border bg-uf-surface text-xs font-semibold text-uf-ink-3 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-uf-brand-soft file:px-4 file:py-3 file:text-xs file:font-extrabold file:text-uf-brand-ink hover:file:bg-uf-brand-soft"
               />
-              <p className="text-[11px] font-semibold text-uf-ink-3">JPG / PNG / WebP — أقصى حجم 3 ميجا. الصورة هتترفع لما تضغط حفظ.</p>
+              <p className="text-[11px] font-semibold text-uf-ink-3">
+                JPG / PNG / WebP — أقصى حجم 3 ميجا. الصورة هتترفع لما تضغط حفظ.
+              </p>
               <input
                 value={thumbnailUrl.startsWith("blob:") ? "" : thumbnailUrl}
                 onChange={(e) => {
@@ -228,7 +240,9 @@ export default function CourseForm({ categories, course }: Props) {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-sm font-bold text-uf-ink-2">صورة المدرس على الكورس (اختياري)</label>
+          <label className="mb-1.5 block text-sm font-bold text-uf-ink-2">
+            صورة المدرس على الكورس (اختياري)
+          </label>
           <div className="flex flex-wrap items-start gap-4 rounded-uf-xl border border-dashed border-uf-border bg-uf-surface-muted p-4">
             {teacherAvatarUrl && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -261,7 +275,8 @@ export default function CourseForm({ categories, course }: Props) {
                 className="block w-full cursor-pointer rounded-xl border border-uf-border bg-uf-surface text-xs font-semibold text-uf-ink-3 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-uf-brand-soft file:px-4 file:py-3 file:text-xs file:font-extrabold file:text-uf-brand-ink hover:file:bg-uf-brand-soft"
               />
               <p className="text-[11px] font-semibold text-uf-ink-3">
-                JPG / PNG / WebP — أقصى حجم 3 ميجا (صور فقط). بتظهر على كارت الكورس وصفحة الكورس ودليل المدرسين.
+                JPG / PNG / WebP — أقصى حجم 3 ميجا (صور فقط). بتظهر على كارت الكورس وصفحة الكورس
+                ودليل المدرسين.
               </p>
               <input
                 value={teacherAvatarUrl.startsWith("blob:") ? "" : teacherAvatarUrl}
@@ -278,15 +293,29 @@ export default function CourseForm({ categories, course }: Props) {
         </div>
       </div>
 
-      {error && <p className="mt-4 rounded-xl bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger">{error}</p>}
-      {saved && <p className="mt-4 rounded-xl bg-uf-teal-soft px-4 py-2.5 text-sm font-semibold text-uf-teal-ink">تم حفظ التعديلات ✅</p>}
+      {error && (
+        <p className="mt-4 rounded-xl bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger">
+          {error}
+        </p>
+      )}
+      {saved && (
+        <p className="mt-4 rounded-xl bg-uf-teal-soft px-4 py-2.5 text-sm font-semibold text-uf-teal-ink">
+          تم حفظ التعديلات ✅
+        </p>
+      )}
 
       <button
         type="submit"
         disabled={pending || uploading}
         className="btn-primary mt-5 rounded-xl px-6 py-3 text-sm font-extrabold disabled:opacity-60"
       >
-        {uploading ? "جاري رفع الصورة..." : pending ? "جاري الحفظ..." : editing ? "حفظ التعديلات" : "إنشاء الكورس والمتابعة"}
+        {uploading
+          ? "جاري رفع الصورة..."
+          : pending
+            ? "جاري الحفظ..."
+            : editing
+              ? "حفظ التعديلات"
+              : "إنشاء الكورس والمتابعة"}
       </button>
     </form>
   );

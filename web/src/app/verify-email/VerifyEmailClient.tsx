@@ -44,7 +44,11 @@ export default function VerifyEmailClient({
     setError("");
     setSuccess("");
     if (!target.trim()) {
-      setError(channel === "whatsapp" ? "اكتب رقم الموبايل اللي سجّلت بيه" : "اكتب البريد الإلكتروني اللي سجّلت بيه");
+      setError(
+        channel === "whatsapp"
+          ? "اكتب رقم الموبايل اللي سجّلت بيه"
+          : "اكتب البريد الإلكتروني اللي سجّلت بيه",
+      );
       return;
     }
     if (!/^\d{6}$/.test(code.replace(/\s+/g, ""))) {
@@ -52,7 +56,10 @@ export default function VerifyEmailClient({
       return;
     }
     startTransition(async () => {
-      const res = channel === "whatsapp" ? await verifyCustomCodeAction(target, code) : await verifyEmailCodeAction(target, code);
+      const res =
+        channel === "whatsapp"
+          ? await verifyCustomCodeAction(target, code)
+          : await verifyEmailCodeAction(target, code);
       if (!res.ok) {
         setError(res.error ?? "تعذر تفعيل الحساب");
         return;
@@ -80,7 +87,10 @@ export default function VerifyEmailClient({
       return;
     }
     startTransition(async () => {
-      const res = channel === "whatsapp" ? await resendCustomCodeAction(target) : await resendVerificationCodeAction(target);
+      const res =
+        channel === "whatsapp"
+          ? await resendCustomCodeAction(target)
+          : await resendVerificationCodeAction(target);
       if (!res.ok) {
         setError(res.error ?? "تعذر إرسال كود جديد");
         return;
@@ -104,11 +114,27 @@ export default function VerifyEmailClient({
               className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink"
             >
               {channel === "whatsapp" ? (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-7 w-7"
+                >
                   <path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z" />
                 </svg>
               ) : (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-7 w-7"
+                >
                   <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
                   <path d="m4 7.5 8 5.5 8-5.5" />
                 </svg>
@@ -118,25 +144,33 @@ export default function VerifyEmailClient({
               {channel === "whatsapp" ? "تفعيل الحساب بكود واتساب" : "تفعيل الحساب بكود الإيميل"}
             </h1>
             <p className="mt-2 text-sm font-medium leading-[1.9] text-uf-ink-2">
-              بعتنالك كود من <strong className="font-extrabold text-uf-ink">6 أرقام</strong> {channel === "whatsapp" ? "على واتساب" : "على بريدك الإلكتروني"}. اكتبه هنا
-              عشان نفعّل حسابك.
+              بعتنالك كود من <strong className="font-extrabold text-uf-ink">6 أرقام</strong>{" "}
+              {channel === "whatsapp" ? "على واتساب" : "على بريدك الإلكتروني"}. اكتبه هنا عشان نفعّل
+              حسابك.
               {channel === "email" && (
                 <>
                   <br />
-                  لو مش لاقي الإيميل، شوف مجلد <strong className="font-extrabold text-uf-ink">Spam / Junk</strong>.
+                  لو مش لاقي الإيميل، شوف مجلد{" "}
+                  <strong className="font-extrabold text-uf-ink">Spam / Junk</strong>.
                 </>
               )}
             </p>
           </div>
 
           {whatsappEnabled && (
-            <div role="group" aria-label="قناة استلام الكود" className="mt-5 grid grid-cols-2 gap-1.5 rounded-uf-lg border border-uf-border bg-uf-surface-muted p-1.5">
+            <div
+              role="group"
+              aria-label="قناة استلام الكود"
+              className="mt-5 grid grid-cols-2 gap-1.5 rounded-uf-lg border border-uf-border bg-uf-surface-muted p-1.5"
+            >
               <button
                 type="button"
                 aria-pressed={channel === "email"}
                 onClick={() => setChannel("email")}
                 className={`min-h-[42px] rounded-[11px] px-3 py-2 text-xs font-extrabold transition-[background-color,color,box-shadow] duration-200 sm:text-sm ${
-                  channel === "email" ? "bg-uf-surface text-uf-brand-ink shadow-uf-xs" : "text-uf-ink-2 hover:text-uf-ink"
+                  channel === "email"
+                    ? "bg-uf-surface text-uf-brand-ink shadow-uf-xs"
+                    : "text-uf-ink-2 hover:text-uf-ink"
                 }`}
               >
                 <span aria-hidden="true">📧 </span>الكود على الإيميل
@@ -146,7 +180,9 @@ export default function VerifyEmailClient({
                 aria-pressed={channel === "whatsapp"}
                 onClick={() => setChannel("whatsapp")}
                 className={`min-h-[42px] rounded-[11px] px-3 py-2 text-xs font-extrabold transition-[background-color,color,box-shadow] duration-200 sm:text-sm ${
-                  channel === "whatsapp" ? "bg-uf-surface text-uf-brand-ink shadow-uf-xs" : "text-uf-ink-2 hover:text-uf-ink"
+                  channel === "whatsapp"
+                    ? "bg-uf-surface text-uf-brand-ink shadow-uf-xs"
+                    : "text-uf-ink-2 hover:text-uf-ink"
                 }`}
               >
                 <span aria-hidden="true">💬 </span>الكود على واتساب
@@ -156,8 +192,13 @@ export default function VerifyEmailClient({
 
           <form onSubmit={handleVerify} className="mt-5 space-y-4" noValidate>
             <div>
-              <label htmlFor="verify-target" className="mb-1.5 block text-[13px] font-bold text-uf-ink">
-                {channel === "whatsapp" ? "رقم الموبايل (أو الإيميل لو الكود اتبعت على واتساب)" : "البريد الإلكتروني"}
+              <label
+                htmlFor="verify-target"
+                className="mb-1.5 block text-[13px] font-bold text-uf-ink"
+              >
+                {channel === "whatsapp"
+                  ? "رقم الموبايل (أو الإيميل لو الكود اتبعت على واتساب)"
+                  : "البريد الإلكتروني"}
               </label>
               <Input
                 id="verify-target"
@@ -170,7 +211,10 @@ export default function VerifyEmailClient({
             </div>
 
             <div>
-              <label htmlFor="verify-code" className="mb-1.5 block text-[13px] font-bold text-uf-ink">
+              <label
+                htmlFor="verify-code"
+                className="mb-1.5 block text-[13px] font-bold text-uf-ink"
+              >
                 كود التفعيل (6 أرقام)
               </label>
               <Input
@@ -186,17 +230,32 @@ export default function VerifyEmailClient({
             </div>
 
             {error && (
-              <p role="alert" aria-live="polite" className="rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger">
+              <p
+                role="alert"
+                aria-live="polite"
+                className="rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger"
+              >
                 {error}
               </p>
             )}
             {success && (
-              <p role="status" aria-live="polite" className="rounded-uf-lg border border-uf-success/25 bg-uf-success-soft px-4 py-2.5 text-sm font-semibold text-uf-success">
+              <p
+                role="status"
+                aria-live="polite"
+                className="rounded-uf-lg border border-uf-success/25 bg-uf-success-soft px-4 py-2.5 text-sm font-semibold text-uf-success"
+              >
                 {success}
               </p>
             )}
 
-            <Button type="submit" size="lg" fullWidth loading={pending} disabled={pending} className="min-h-[48px]">
+            <Button
+              type="submit"
+              size="lg"
+              fullWidth
+              loading={pending}
+              disabled={pending}
+              className="min-h-[48px]"
+            >
               {pending ? "جاري التفعيل..." : "تفعيل الحساب"}
             </Button>
 

@@ -18,7 +18,13 @@ import {
   formatNumber,
   formatYearsCount,
 } from "@/lib/utils/format";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, absoluteUrl, getSiteUrl } from "@/lib/utils/site-url";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TAGLINE,
+  absoluteUrl,
+  getSiteUrl,
+} from "@/lib/utils/site-url";
 
 export const revalidate = 60;
 
@@ -49,13 +55,15 @@ const PLATFORM_BENEFITS: Array<{
   {
     icon: "bookOpen",
     title: "محتوى منظّم خطوة بخطوة",
-    description: "فيديوهات وملفات PDF ودروس نصية مرتبة في أقسام واضحة، تقدر تتتبعها من أول درس لآخره.",
+    description:
+      "فيديوهات وملفات PDF ودروس نصية مرتبة في أقسام واضحة، تقدر تتتبعها من أول درس لآخره.",
     tone: "bg-uf-brand-soft text-uf-brand-ink",
   },
   {
     icon: "clipboard",
     title: "امتحانات وواجبات تفاعلية",
-    description: "تدريبات واختبارات دورية بتصحيح ومتابعة لمستواك، وتقدر تراجع إجاباتك بعد الاعتماد.",
+    description:
+      "تدريبات واختبارات دورية بتصحيح ومتابعة لمستواك، وتقدر تراجع إجاباتك بعد الاعتماد.",
     tone: "bg-uf-teal-soft text-uf-teal-ink",
   },
   {
@@ -103,7 +111,16 @@ function ArrowIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 function SparkIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
       <path d="M12 3l1.9 5.4L19 10.3l-5.1 1.9L12 17.6l-1.9-5.4L5 10.3l5.1-1.9L12 3Z" />
     </svg>
   );
@@ -111,7 +128,16 @@ function SparkIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
 
 function CheckIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
       <path d="m5 12.5 4.5 4.5L19 7.5" />
     </svg>
   );
@@ -119,7 +145,15 @@ function CheckIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
 
 function SearchIcon() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" className="h-[18px] w-[18px]">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.9}
+      strokeLinecap="round"
+      className="h-[18px] w-[18px]"
+    >
       <circle cx="11" cy="11" r="6.5" />
       <path d="m16 16 4.5 4.5" />
     </svg>
@@ -275,7 +309,14 @@ export default async function Home() {
                 <stop offset="0.55" stopColor="#FF8A3D" stopOpacity="0.16" />
                 <stop offset="1" stopColor="#FF8A3D" stopOpacity="0" />
               </radialGradient>
-              <linearGradient id="uf-horizon-gradient" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+              <linearGradient
+                id="uf-horizon-gradient"
+                x1="0"
+                y1="0"
+                x2="1440"
+                y2="0"
+                gradientUnits="userSpaceOnUse"
+              >
                 <stop offset="0" stopColor="#5eddd2" stopOpacity="0" />
                 <stop offset="0.18" stopColor="#5eddd2" stopOpacity="0.85" />
                 <stop offset="0.5" stopColor="#8df2e3" />
@@ -312,166 +353,181 @@ export default async function Home() {
           </svg>
 
           <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-4 pb-12 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-10 lg:pb-16 lg:pt-20">
-          <div className="min-w-0">
-            <span className="uf-enter inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pe-4 ps-1.5 text-xs font-semibold text-[#cbd8ef] backdrop-blur sm:text-[12.5px]">
-              <span aria-hidden="true" className="grid h-6 w-6 place-items-center rounded-full bg-uf-gold/20 text-uf-gold">
-                <SparkIcon />
-              </span>
-              منصة تعليمية — اتعلم من أفضل المدرسين
-            </span>
-
-            <h1 className="uf-enter uf-enter-delay-1 mt-5 text-[clamp(2.15rem,5vw,3.7rem)] font-extrabold leading-[1.22] tracking-[-.01em] text-[#f7f9ff]">
-              وسّع أُفُق معرفتك
-              <br />
-              <span className="uf-gradient-text">
-                واتعلم من الأفضل
-              </span>
-            </h1>
-
-            <p className="uf-enter uf-enter-delay-2 mt-4 max-w-[540px] text-[15.5px] font-medium leading-[1.95] text-[#a9b8d0] sm:text-base">
-              كورسات فيديو وملفات وتدريبات في كل المواد، بأسلوب مبسّط ومتابعة مستمرة. اختار كورسك وابدأ رحلتك في أي وقت ومن أي مكان.
-            </p>
-
-            <form
-              action="/courses"
-              role="search"
-              aria-label="البحث عن الكورسات"
-              className="uf-enter uf-enter-delay-3 mt-7 flex max-w-[560px] items-center gap-2 rounded-uf-lg border border-white/15 bg-white/[0.07] p-2 backdrop-blur transition-[border-color,background-color,box-shadow] duration-200 focus-within:border-[#5eddd2]/60 focus-within:bg-white/10 focus-within:ring-4 focus-within:ring-[#5eddd2]/15"
-            >
-              <label htmlFor="home-search" className="sr-only">
-                ابحث عن كورس أو مادة أو مدرس
-              </label>
-              <span aria-hidden="true" className="ps-2 text-[#8fa4c4]">
-                <SearchIcon />
-              </span>
-              <input
-                id="home-search"
-                name="q"
-                type="search"
-                placeholder="ابحث عن كورس أو مادة أو مدرس..."
-                className="min-w-0 w-full bg-transparent px-1.5 py-2.5 text-sm font-medium text-white outline-none placeholder:text-[#9db0cc]"
-              />
-              <button
-                type="submit"
-                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[12px] bg-uf-brand px-5 text-sm font-bold text-white shadow-[0_10px_24px_-12px_rgba(36,107,253,.8)] transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-px hover:bg-uf-brand-hover"
-              >
-                ابحث
-              </button>
-            </form>
-
-            <div className="uf-enter uf-enter-delay-4 mt-6 flex flex-wrap items-center gap-3">
-              <Link
-                href="/courses"
-                className="inline-flex h-[50px] items-center gap-2 rounded-[14px] bg-white px-6 text-[15px] font-extrabold text-[#0f1b31] shadow-[0_14px_30px_-12px_rgba(0,0,0,.55)] transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-px hover:bg-[#edf2ff] hover:shadow-[0_16px_34px_-12px_rgba(94,221,210,.35)]"
-              >
-                تصفّح الكورسات
-                <ArrowIcon className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/register?role=teacher"
-                className="inline-flex h-[50px] items-center rounded-[14px] border border-white/25 bg-white/5 px-6 text-[15px] font-bold text-[#f3f6fc] transition-[border-color,background-color] duration-200 hover:border-white/45 hover:bg-white/10"
-              >
-                سجّل كمدرس
-              </Link>
-            </div>
-
-            <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[#b6c5db]">
-              {[
-                { color: "bg-[#8ab4ff]", label: "فيديوهات وملفات وتدريبات" },
-                { color: "bg-[#5be0cf]", label: "متابعة مستمرة" },
-                { color: "bg-[#f6c667]", label: "ابدأ في أي وقت" },
-              ].map((chip) => (
-                <li key={chip.label} className="inline-flex items-center gap-2">
-                  <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${chip.color}`} />
-                  {chip.label}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Hero visual: live featured courses card */}
-          <div className="uf-enter uf-enter-delay-2 relative mx-auto hidden w-full max-w-[430px] md:block">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(36,107,253,.55),transparent_65%)] blur-lg"
-            />
-            <div className="uf-float-soft relative rounded-uf-2xl border border-white/15 bg-white/[0.07] p-6 text-[#f3f6fc] shadow-[0_40px_90px_-30px_rgba(0,0,0,.7)] backdrop-blur-xl">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-[11.5px] font-bold text-[#8ab4ff]">مختارات أُفُق</p>
-                  <h2 className="mt-0.5 text-lg font-extrabold text-white">أحدث الكورسات</h2>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5be0cf]/30 bg-uf-teal/15 px-3 py-1 text-[11px] font-bold text-[#8df2e3]">
-                  <span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#5be0cf]" />
-                  جديد
+            <div className="min-w-0">
+              <span className="uf-enter inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pe-4 ps-1.5 text-xs font-semibold text-[#cbd8ef] backdrop-blur sm:text-[12.5px]">
+                <span
+                  aria-hidden="true"
+                  className="grid h-6 w-6 place-items-center rounded-full bg-uf-gold/20 text-uf-gold"
+                >
+                  <SparkIcon />
                 </span>
-              </div>
+                منصة تعليمية — اتعلم من أفضل المدرسين
+              </span>
 
-              <div className="mt-5 space-y-2.5">
-                {featured.slice(0, 3).map((c, i) => (
-                  <Link
-                    key={c.id}
-                    href={`/courses/${c.slug}`}
-                    className="group flex items-center gap-3 rounded-uf-lg border border-white/10 bg-white/[0.06] p-3 transition-[border-color,background-color] duration-200 hover:border-white/25 hover:bg-white/[0.11]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] bg-[linear-gradient(135deg,#246bfd,#17a99a)] text-base font-extrabold text-white shadow-[0_10px_20px_-10px_rgba(36,107,253,.8)]"
-                    >
-                      {formatNumber(i + 1)}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13.5px] font-bold text-white">
-                        <bdi>{c.title}</bdi>
-                      </span>
-                      <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] font-semibold text-[#a9b8d0]">
-                        <span>{c.lessons_count > 0 ? formatLessonsCount(c.lessons_count) : "قريبًا"}</span>
-                        <span aria-hidden="true">•</span>
-                        <bdi className="truncate">{formatInstructorName(c.teacher?.full_name)}</bdi>
-                      </span>
-                    </span>
-                    <ArrowIcon className="h-4 w-4 text-[#8ab4ff] opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
-                  </Link>
-                ))}
-                {featured.length === 0 && (
-                  <p className="rounded-uf-lg border border-white/10 bg-white/[0.06] p-4 text-sm font-medium leading-relaxed text-[#c5d2e8]">
-                    لسه مفيش كورسات منشورة — أول ما تنشر كورس هيظهر هنا.
-                  </p>
-                )}
-              </div>
+              <h1 className="uf-enter uf-enter-delay-1 mt-5 text-[clamp(2.15rem,5vw,3.7rem)] font-extrabold leading-[1.22] tracking-[-.01em] text-[#f7f9ff]">
+                وسّع أُفُق معرفتك
+                <br />
+                <span className="uf-gradient-text">واتعلم من الأفضل</span>
+              </h1>
 
-              <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
-                <span className="inline-flex items-center gap-2 text-[11.5px] font-semibold text-[#a9b8d0]">
-                  <span aria-hidden="true" className="grid h-5 w-5 place-items-center rounded-full bg-uf-teal/20 text-[#8df2e3]">
-                    <CheckIcon className="h-3 w-3" />
-                  </span>
-                  محتوى محدث باستمرار
+              <p className="uf-enter uf-enter-delay-2 mt-4 max-w-[540px] text-[15.5px] font-medium leading-[1.95] text-[#a9b8d0] sm:text-base">
+                كورسات فيديو وملفات وتدريبات في كل المواد، بأسلوب مبسّط ومتابعة مستمرة. اختار كورسك
+                وابدأ رحلتك في أي وقت ومن أي مكان.
+              </p>
+
+              <form
+                action="/courses"
+                role="search"
+                aria-label="البحث عن الكورسات"
+                className="uf-enter uf-enter-delay-3 mt-7 flex max-w-[560px] items-center gap-2 rounded-uf-lg border border-white/15 bg-white/[0.07] p-2 backdrop-blur transition-[border-color,background-color,box-shadow] duration-200 focus-within:border-[#5eddd2]/60 focus-within:bg-white/10 focus-within:ring-4 focus-within:ring-[#5eddd2]/15"
+              >
+                <label htmlFor="home-search" className="sr-only">
+                  ابحث عن كورس أو مادة أو مدرس
+                </label>
+                <span aria-hidden="true" className="ps-2 text-[#8fa4c4]">
+                  <SearchIcon />
                 </span>
+                <input
+                  id="home-search"
+                  name="q"
+                  type="search"
+                  placeholder="ابحث عن كورس أو مادة أو مدرس..."
+                  className="min-w-0 w-full bg-transparent px-1.5 py-2.5 text-sm font-medium text-white outline-none placeholder:text-[#9db0cc]"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[12px] bg-uf-brand px-5 text-sm font-bold text-white shadow-[0_10px_24px_-12px_rgba(36,107,253,.8)] transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-px hover:bg-uf-brand-hover"
+                >
+                  ابحث
+                </button>
+              </form>
+
+              <div className="uf-enter uf-enter-delay-4 mt-6 flex flex-wrap items-center gap-3">
                 <Link
                   href="/courses"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8ab4ff] transition-colors hover:text-white"
+                  className="inline-flex h-[50px] items-center gap-2 rounded-[14px] bg-white px-6 text-[15px] font-extrabold text-[#0f1b31] shadow-[0_14px_30px_-12px_rgba(0,0,0,.55)] transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-px hover:bg-[#edf2ff] hover:shadow-[0_16px_34px_-12px_rgba(94,221,210,.35)]"
                 >
-                  عرض الكل
-                  <ArrowIcon className="h-3.5 w-3.5" />
+                  تصفّح الكورسات
+                  <ArrowIcon className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/register?role=teacher"
+                  className="inline-flex h-[50px] items-center rounded-[14px] border border-white/25 bg-white/5 px-6 text-[15px] font-bold text-[#f3f6fc] transition-[border-color,background-color] duration-200 hover:border-white/45 hover:bg-white/10"
+                >
+                  سجّل كمدرس
                 </Link>
               </div>
+
+              <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[#b6c5db]">
+                {[
+                  { color: "bg-[#8ab4ff]", label: "فيديوهات وملفات وتدريبات" },
+                  { color: "bg-[#5be0cf]", label: "متابعة مستمرة" },
+                  { color: "bg-[#f6c667]", label: "ابدأ في أي وقت" },
+                ].map((chip) => (
+                  <li key={chip.label} className="inline-flex items-center gap-2">
+                    <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${chip.color}`} />
+                    {chip.label}
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            <div className="uf-float absolute -top-4 start-0 inline-flex items-center gap-2 rounded-[14px] bg-white px-3 py-2 text-[11.5px] font-bold text-[#0f1b31] shadow-[0_20px_40px_-18px_rgba(0,0,0,.55)]">
-              <span aria-hidden="true" className="grid h-5 w-5 place-items-center rounded-[7px] bg-uf-teal-soft text-uf-teal-ink">
-                <CheckIcon className="h-3 w-3" />
-              </span>
-              شهادة إتمام معتمدة
+            {/* Hero visual: live featured courses card */}
+            <div className="uf-enter uf-enter-delay-2 relative mx-auto hidden w-full max-w-[430px] md:block">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(36,107,253,.55),transparent_65%)] blur-lg"
+              />
+              <div className="uf-float-soft relative rounded-uf-2xl border border-white/15 bg-white/[0.07] p-6 text-[#f3f6fc] shadow-[0_40px_90px_-30px_rgba(0,0,0,.7)] backdrop-blur-xl">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[11.5px] font-bold text-[#8ab4ff]">مختارات أُفُق</p>
+                    <h2 className="mt-0.5 text-lg font-extrabold text-white">أحدث الكورسات</h2>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#5be0cf]/30 bg-uf-teal/15 px-3 py-1 text-[11px] font-bold text-[#8df2e3]">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#5be0cf]"
+                    />
+                    جديد
+                  </span>
+                </div>
+
+                <div className="mt-5 space-y-2.5">
+                  {featured.slice(0, 3).map((c, i) => (
+                    <Link
+                      key={c.id}
+                      href={`/courses/${c.slug}`}
+                      className="group flex items-center gap-3 rounded-uf-lg border border-white/10 bg-white/[0.06] p-3 transition-[border-color,background-color] duration-200 hover:border-white/25 hover:bg-white/[0.11]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] bg-[linear-gradient(135deg,#246bfd,#17a99a)] text-base font-extrabold text-white shadow-[0_10px_20px_-10px_rgba(36,107,253,.8)]"
+                      >
+                        {formatNumber(i + 1)}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[13.5px] font-bold text-white">
+                          <bdi>{c.title}</bdi>
+                        </span>
+                        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] font-semibold text-[#a9b8d0]">
+                          <span>
+                            {c.lessons_count > 0 ? formatLessonsCount(c.lessons_count) : "قريبًا"}
+                          </span>
+                          <span aria-hidden="true">•</span>
+                          <bdi className="truncate">
+                            {formatInstructorName(c.teacher?.full_name)}
+                          </bdi>
+                        </span>
+                      </span>
+                      <ArrowIcon className="h-4 w-4 text-[#8ab4ff] opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+                    </Link>
+                  ))}
+                  {featured.length === 0 && (
+                    <p className="rounded-uf-lg border border-white/10 bg-white/[0.06] p-4 text-sm font-medium leading-relaxed text-[#c5d2e8]">
+                      لسه مفيش كورسات منشورة — أول ما تنشر كورس هيظهر هنا.
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
+                  <span className="inline-flex items-center gap-2 text-[11.5px] font-semibold text-[#a9b8d0]">
+                    <span
+                      aria-hidden="true"
+                      className="grid h-5 w-5 place-items-center rounded-full bg-uf-teal/20 text-[#8df2e3]"
+                    >
+                      <CheckIcon className="h-3 w-3" />
+                    </span>
+                    محتوى محدث باستمرار
+                  </span>
+                  <Link
+                    href="/courses"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8ab4ff] transition-colors hover:text-white"
+                  >
+                    عرض الكل
+                    <ArrowIcon className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="uf-float absolute -top-4 start-0 inline-flex items-center gap-2 rounded-[14px] bg-white px-3 py-2 text-[11.5px] font-bold text-[#0f1b31] shadow-[0_20px_40px_-18px_rgba(0,0,0,.55)]">
+                <span
+                  aria-hidden="true"
+                  className="grid h-5 w-5 place-items-center rounded-[7px] bg-uf-teal-soft text-uf-teal-ink"
+                >
+                  <CheckIcon className="h-3 w-3" />
+                </span>
+                شهادة إتمام معتمدة
+              </div>
+              <div className="uf-float-delayed absolute -bottom-5 end-0 inline-flex items-center gap-2 rounded-[14px] bg-white px-3 py-2 text-[11.5px] font-bold text-[#0f1b31] shadow-[0_20px_40px_-18px_rgba(0,0,0,.55)]">
+                <span aria-hidden="true" className="inline-flex gap-1">
+                  <span className="h-2 w-2 rounded-full bg-uf-brand" />
+                  <span className="h-2 w-2 rounded-full bg-uf-teal" />
+                  <span className="h-2 w-2 rounded-full bg-uf-gold" />
+                </span>
+                80% أرباح للمدرس
+              </div>
             </div>
-            <div className="uf-float-delayed absolute -bottom-5 end-0 inline-flex items-center gap-2 rounded-[14px] bg-white px-3 py-2 text-[11.5px] font-bold text-[#0f1b31] shadow-[0_20px_40px_-18px_rgba(0,0,0,.55)]">
-              <span aria-hidden="true" className="inline-flex gap-1">
-                <span className="h-2 w-2 rounded-full bg-uf-brand" />
-                <span className="h-2 w-2 rounded-full bg-uf-teal" />
-                <span className="h-2 w-2 rounded-full bg-uf-gold" />
-              </span>
-              80% أرباح للمدرس
-            </div>
-          </div>
           </div>
         </div>
 
@@ -492,7 +548,9 @@ export default async function Home() {
                 <span className="text-[22px] font-extrabold leading-none text-white sm:text-[28px]">
                   {formatNumber(stat.value)}
                 </span>
-                <span className="text-[11.5px] font-semibold text-[#a9b8d0] sm:text-[12.5px]">{stat.label}</span>
+                <span className="text-[11.5px] font-semibold text-[#a9b8d0] sm:text-[12.5px]">
+                  {stat.label}
+                </span>
               </div>
             ))}
           </div>
@@ -534,7 +592,9 @@ export default async function Home() {
                     >
                       <CategoryIcon icon={cat.icon} slug={cat.slug} className="h-6 w-6" />
                     </span>
-                    <span className="relative text-sm font-extrabold leading-snug text-uf-ink">{cat.name}</span>
+                    <span className="relative text-sm font-extrabold leading-snug text-uf-ink">
+                      {cat.name}
+                    </span>
                     <span className="relative text-[11px] font-semibold text-uf-ink-3">
                       {count > 0 ? formatCoursesCount(count) : "قريبًا"}
                     </span>
@@ -566,8 +626,12 @@ export default async function Home() {
                 >
                   <Icon name={benefit.icon} className="h-[22px] w-[22px]" />
                 </span>
-                <h3 className="mt-4 text-[16px] font-extrabold leading-snug text-uf-ink">{benefit.title}</h3>
-                <p className="mt-2 text-[13.5px] font-medium leading-[1.85] text-uf-ink-2">{benefit.description}</p>
+                <h3 className="mt-4 text-[16px] font-extrabold leading-snug text-uf-ink">
+                  {benefit.title}
+                </h3>
+                <p className="mt-2 text-[13.5px] font-medium leading-[1.85] text-uf-ink-2">
+                  {benefit.description}
+                </p>
               </article>
             ))}
           </div>
@@ -586,11 +650,16 @@ export default async function Home() {
           />
           {featured.length === 0 ? (
             <div className="rounded-uf-xl border border-dashed border-uf-border-strong bg-uf-canvas p-12 text-center">
-              <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink">
+              <div
+                aria-hidden="true"
+                className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink"
+              >
                 <SparkIcon className="h-6 w-6" />
               </div>
               <h3 className="mt-4 text-lg font-extrabold text-uf-ink">لسه مفيش كورسات منشورة</h3>
-              <p className="mt-1 text-sm font-medium text-uf-ink-2">المدرسون هيضيفوا كورساتهم قريبًا.</p>
+              <p className="mt-1 text-sm font-medium text-uf-ink-2">
+                المدرسون هيضيفوا كورساتهم قريبًا.
+              </p>
             </div>
           ) : (
             <div className="uf-home-courses uf-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -651,8 +720,12 @@ export default async function Home() {
                     </span>
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-[16.5px] font-extrabold leading-snug text-uf-ink">{step.title}</span>
-                    <span className="mt-1 block text-[13.5px] font-medium leading-[1.85] text-uf-ink-2">{step.desc}</span>
+                    <span className="block text-[16.5px] font-extrabold leading-snug text-uf-ink">
+                      {step.title}
+                    </span>
+                    <span className="mt-1 block text-[13.5px] font-medium leading-[1.85] text-uf-ink-2">
+                      {step.desc}
+                    </span>
                   </span>
                 </li>
               ))}
@@ -662,7 +735,10 @@ export default async function Home() {
       </section>
 
       {/* ============ Teachers ============ */}
-      <section id="teachers" className="scroll-mt-24 border-y border-uf-border bg-uf-surface py-14 sm:py-16 lg:py-20">
+      <section
+        id="teachers"
+        className="scroll-mt-24 border-y border-uf-border bg-uf-surface py-14 sm:py-16 lg:py-20"
+      >
         <Reveal className="mx-auto max-w-6xl px-4 sm:px-6">
           <SectionHeading
             eyebrow="نخبة المدرسين"
@@ -673,7 +749,9 @@ export default async function Home() {
           />
           {teachers.length === 0 ? (
             <div className="rounded-uf-xl border border-dashed border-uf-border-strong bg-uf-canvas p-10 text-center">
-              <p className="text-sm font-medium text-uf-ink-2">لسه مفيش مدرسين — كن أول مدرس على أُفُق.</p>
+              <p className="text-sm font-medium text-uf-ink-2">
+                لسه مفيش مدرسين — كن أول مدرس على أُفُق.
+              </p>
               <Link
                 href="/register?role=teacher"
                 className="mt-4 inline-flex h-11 items-center rounded-[14px] bg-uf-brand px-5 text-sm font-bold text-white transition-colors hover:bg-uf-brand-hover"
@@ -687,7 +765,8 @@ export default async function Home() {
                 const name = formatInstructorName(t.full_name);
                 const photo =
                   t.avatar_url ||
-                  courses.find((c) => c.teacher_id === t.id && c.teacher_avatar_url)?.teacher_avatar_url ||
+                  courses.find((c) => c.teacher_id === t.id && c.teacher_avatar_url)
+                    ?.teacher_avatar_url ||
                   null;
                 return (
                   <Link
@@ -711,7 +790,9 @@ export default async function Home() {
                       {t.subject ?? "مدرس معتمد"}
                     </span>
                     {t.bio && (
-                      <p className="mt-3 line-clamp-2 text-xs font-medium leading-[1.8] text-uf-ink-2">{t.bio}</p>
+                      <p className="mt-3 line-clamp-2 text-xs font-medium leading-[1.8] text-uf-ink-2">
+                        {t.bio}
+                      </p>
                     )}
                     <div className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11.5px] font-semibold text-uf-ink-3">
                       {t.experience_years ? (

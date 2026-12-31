@@ -40,9 +40,7 @@ export type ImportParseResult = {
   errors: string[];
 };
 
-export type ImportValidation =
-  | { ok: true; value: ImportQuestion }
-  | { ok: false; error: string };
+export type ImportValidation = { ok: true; value: ImportQuestion } | { ok: false; error: string };
 
 export type ImportQuestionsResult = { ok: true; inserted: number } | { ok: false; error: string };
 
@@ -54,8 +52,15 @@ const IMPORT_FILE_EXTENSIONS = ["xlsx", "xls", "csv", "docx", "pdf", "txt"] as c
 export type ImportFileExtension = (typeof IMPORT_FILE_EXTENSIONS)[number];
 
 export function importFileExtension(fileName: string): ImportFileExtension | null {
-  const ext = String(fileName ?? "").trim().toLowerCase().split(".").pop() ?? "";
-  return (IMPORT_FILE_EXTENSIONS as readonly string[]).includes(ext) ? (ext as ImportFileExtension) : null;
+  const ext =
+    String(fileName ?? "")
+      .trim()
+      .toLowerCase()
+      .split(".")
+      .pop() ?? "";
+  return (IMPORT_FILE_EXTENSIONS as readonly string[]).includes(ext)
+    ? (ext as ImportFileExtension)
+    : null;
 }
 
 export const MAX_IMPORT_QUESTIONS = 300;
@@ -71,7 +76,16 @@ export const DEFAULT_POINTS: Record<ImportQuestionType, number> = {
 };
 
 export const IMPORT_TEMPLATE_ROWS: string[][] = [
-  ["نوع السؤال", "نص السؤال", "اختيار أ", "اختيار ب", "اختيار ج", "اختيار د", "الإجابة الصحيحة", "الدرجة"],
+  [
+    "نوع السؤال",
+    "نص السؤال",
+    "اختيار أ",
+    "اختيار ب",
+    "اختيار ج",
+    "اختيار د",
+    "الإجابة الصحيحة",
+    "الدرجة",
+  ],
   ["اختيار من متعدد", "ما هي عاصمة مصر؟", "القاهرة", "الإسكندرية", "الجيزة", "أسوان", "أ", "2"],
   ["اختيار من متعدد", "ناتج 7 × 8 يساوي:", "54", "56", "64", "48", "ب", "1"],
   ["صح/خطأ", "الماء يغلي عند 100 درجة مئوية", "", "", "", "", "صح", "1"],
@@ -215,8 +229,7 @@ const Q_EXPLICIT_RE = /^\s*(?:س|سؤال|question|q)\s*(\d*)\s*[.:：\-–)]\s*
 const Q_NUMBER_RE = /^\s*(\d{1,3})\s*[.)：:]\s+(.*)$/;
 const Q_NUMBER_DASH_RE = /^\s*(\d{1,3})\s*-\s+(.*)$/;
 
-const INLINE_POINTS_RE =
-  /[([{]\s*([0-9]+(?:\.[0-9]+)?)\s*(?:درجة|درجات|نقطة|نقاط)\s*[)\]}]?\s*$/;
+const INLINE_POINTS_RE = /[([{]\s*([0-9]+(?:\.[0-9]+)?)\s*(?:درجة|درجات|نقطة|نقاط)\s*[)\]}]?\s*$/;
 
 /* ------------------------------ تحليل الاختيارات والإجابات ------------------------------ */
 
@@ -231,7 +244,11 @@ function letterToIndex(token: string): number | null {
   return null;
 }
 
-export function resolveCorrectIndex(raw: string, options: string[], type: ImportQuestionType): number {
+export function resolveCorrectIndex(
+  raw: string,
+  options: string[],
+  type: ImportQuestionType,
+): number {
   const n = normKey(raw);
   if (!n) return -1;
 
@@ -286,7 +303,9 @@ function makeOption(raw: string, marked: boolean): ParsedOption {
     text = lead[1].trim();
     isCorrect = true;
   }
-  const trail = text.match(/^(.+?)\s*(?:[*✓✔✅]|\((?:الإجابة الصحيحة|الاجابة الصحيحة|صح|correct|answer)\))\s*$/i);
+  const trail = text.match(
+    /^(.+?)\s*(?:[*✓✔✅]|\((?:الإجابة الصحيحة|الاجابة الصحيحة|صح|correct|answer)\))\s*$/i,
+  );
   if (trail) {
     text = trail[1].trim();
     isCorrect = true;
@@ -356,10 +375,21 @@ type ColumnMap = {
 };
 
 const HEADER_QUESTION = new Set(
-  ["السؤال", "نص السؤال", "نص السؤال *", "question", "question text", "question_text", "text", "نص"].map(normKey),
+  [
+    "السؤال",
+    "نص السؤال",
+    "نص السؤال *",
+    "question",
+    "question text",
+    "question_text",
+    "text",
+    "نص",
+  ].map(normKey),
 );
 const HEADER_TYPE = new Set(
-  ["نوع السؤال", "النوع", "نوع", "type", "question type", "question_type", "questiontype"].map(normKey),
+  ["نوع السؤال", "النوع", "نوع", "type", "question type", "question_type", "questiontype"].map(
+    normKey,
+  ),
 );
 const HEADER_ANSWER = new Set(
   [
@@ -377,11 +407,15 @@ const HEADER_ANSWER = new Set(
   ].map(normKey),
 );
 const HEADER_POINTS = new Set(
-  ["الدرجة", "درجة", "درجة السؤال", "النقاط", "points", "point", "score", "mark", "marks"].map(normKey),
+  ["الدرجة", "درجة", "درجة السؤال", "النقاط", "points", "point", "score", "mark", "marks"].map(
+    normKey,
+  ),
 );
 
 function normalizeHeaderCell(cell: string): string {
-  return normKey(cell).replace(/[*:：]/g, "").trim();
+  return normKey(cell)
+    .replace(/[*:：]/g, "")
+    .trim();
 }
 
 function detectHeaderMap(cells: string[]): ColumnMap | null {
@@ -452,7 +486,8 @@ function makeDraft(
   return {
     question_type,
     question_text,
-    options: question_type === "true_false" ? ["صح", "خطأ"] : question_type === "essay" ? [] : options,
+    options:
+      question_type === "true_false" ? ["صح", "خطأ"] : question_type === "essay" ? [] : options,
     correct_option: question_type === "essay" ? 0 : correct_option,
     points,
     source,
@@ -630,8 +665,7 @@ function finalizeBlock(block: Block): { draft?: ImportDraft; error?: string } {
   if (!type) type = inferType(optTexts, block.answerRaw);
 
   const rawPoints = block.pointsRaw ? parseNumber(block.pointsRaw) : inline.points;
-  const points =
-    rawPoints !== null && rawPoints !== undefined ? rawPoints : DEFAULT_POINTS[type];
+  const points = rawPoints !== null && rawPoints !== undefined ? rawPoints : DEFAULT_POINTS[type];
 
   if (type === "true_false") {
     let correct = tfAnswer;
@@ -777,7 +811,9 @@ function parseBlocks(lines: string[]): ImportParseResult {
             current.options.length >= 2 ||
             (hadBlank && completeForBreak) ||
             (hadBlank && current.options.length === 0 && current.explicitType !== null))) ||
-        (tp !== null && Boolean(tp.rest) && (complete || current.options.length >= 2 || hadBlank)) ||
+        (tp !== null &&
+          Boolean(tp.rest) &&
+          (complete || current.options.length >= 2 || hadBlank)) ||
         (hadBlank && completeForBreak && !opt && q === null && tp === null));
 
     if (isNewQuestion) {
@@ -856,9 +892,11 @@ export function parseQuestionsFromText(text: string): ImportParseResult {
   const normalized = String(text ?? "")
     .replace(/^\uFEFF/, "")
     .replace(/\r\n?/g, "\n");
-  const lines = normalized
-    .split("\n")
-    .map((l) => stripBidi(l).replace(/\u00a0/g, " ").trimEnd());
+  const lines = normalized.split("\n").map((l) =>
+    stripBidi(l)
+      .replace(/\u00a0/g, " ")
+      .trimEnd(),
+  );
   const nonEmpty = lines.filter((l) => l.trim());
   if (nonEmpty.length === 0) return { drafts: [], errors: [] };
 
@@ -870,7 +908,12 @@ export function parseQuestionsFromText(text: string): ImportParseResult {
 
   // 2) CSV بفاصلة أو فاصلة منقوطة مع هيدر واضح
   const firstLine = nonEmpty[0] ?? "";
-  const delim = firstLine.includes(";") && !firstLine.includes(",") ? ";" : firstLine.includes(",") ? "," : null;
+  const delim =
+    firstLine.includes(";") && !firstLine.includes(",")
+      ? ";"
+      : firstLine.includes(",")
+        ? ","
+        : null;
   if (delim) {
     const firstCells = splitDelimitedLine(firstLine, delim).map(cleanCell);
     if (detectHeaderMap(firstCells)) {
@@ -922,19 +965,29 @@ export function validateImportDraft(draft: ImportDraft): ImportValidation {
     }
     return {
       ok: true,
-      value: { question_type: type, question_text: text, options: ["صح", "خطأ"], correct_option: correct, points },
+      value: {
+        question_type: type,
+        question_text: text,
+        options: ["صح", "خطأ"],
+        correct_option: correct,
+        points,
+      },
     };
   }
 
-  const rawOpts = Array.isArray(draft.options) ? draft.options.map((o) => cleanCell(o).replace(/\s+/g, " ")) : [];
+  const rawOpts = Array.isArray(draft.options)
+    ? draft.options.map((o) => cleanCell(o).replace(/\s+/g, " "))
+    : [];
   let end = rawOpts.length;
   while (end > 0 && !rawOpts[end - 1]) end -= 1;
   const opts = rawOpts.slice(0, end);
 
   if (opts.length < 2) return { ok: false, error: "لازم اختيارين على الأقل" };
   if (opts.length > 4) return { ok: false, error: "أقصى عدد اختيارات 4" };
-  if (opts.some((o) => !o)) return { ok: false, error: "املأ الاختيارات بالترتيب من غير ما تسيب اختيار فاضي في النص" };
-  if (opts.some((o) => o.length > MAX_OPTION_LENGTH)) return { ok: false, error: "نص أحد الاختيارات طويل جدًا" };
+  if (opts.some((o) => !o))
+    return { ok: false, error: "املأ الاختيارات بالترتيب من غير ما تسيب اختيار فاضي في النص" };
+  if (opts.some((o) => o.length > MAX_OPTION_LENGTH))
+    return { ok: false, error: "نص أحد الاختيارات طويل جدًا" };
 
   const correct = Number(draft.correct_option);
   if (!Number.isInteger(correct) || correct < 0 || correct >= opts.length) {
@@ -943,7 +996,13 @@ export function validateImportDraft(draft: ImportDraft): ImportValidation {
 
   return {
     ok: true,
-    value: { question_type: "mcq", question_text: text, options: opts, correct_option: correct, points },
+    value: {
+      question_type: "mcq",
+      question_text: text,
+      options: opts,
+      correct_option: correct,
+      points,
+    },
   };
 }
 

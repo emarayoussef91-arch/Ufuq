@@ -52,7 +52,10 @@ export default async function VerifyCodePage({ params }: { params: Params }) {
     <div className="bg-uf-canvas">
       <section className="uf-band uf-grid-overlay relative overflow-hidden">
         <div className="relative mx-auto max-w-2xl px-4 pb-10 pt-10 text-center sm:px-6 sm:pb-12 sm:pt-12">
-          <nav aria-label="مسار التصفح" className="mb-5 flex items-center justify-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+          <nav
+            aria-label="مسار التصفح"
+            className="mb-5 flex items-center justify-center gap-2 text-xs font-semibold text-[#a9b8d0]"
+          >
             <Link href="/" className="rounded transition-colors hover:text-white">
               الرئيسية
             </Link>
@@ -69,7 +72,8 @@ export default async function VerifyCodePage({ params }: { params: Params }) {
             التحقق من صحة شهادة
           </h1>
           <p className="mx-auto mt-3 max-w-lg text-sm font-medium leading-[1.9] text-[#b6c5db]">
-            امسح كود QR الموجود على الشهادة أو اكتب كود التحقق / رقم الشهادة للتأكد من إنها صادرة فعلًا من منصة أُفُق.
+            امسح كود QR الموجود على الشهادة أو اكتب كود التحقق / رقم الشهادة للتأكد من إنها صادرة
+            فعلًا من منصة أُفُق.
           </p>
         </div>
       </section>
@@ -98,17 +102,35 @@ export default async function VerifyCodePage({ params }: { params: Params }) {
                   }`}
                 >
                   {result.valid ? (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.4}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-5 w-5"
+                    >
                       <path d="m5 12.5 4.5 4.5L19 7.5" />
                     </svg>
                   ) : (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.4}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-5 w-5"
+                    >
                       <path d="M6 6l12 12M18 6 6 18" />
                     </svg>
                   )}
                 </span>
                 <div>
-                  <div className={`text-base font-extrabold ${result.valid ? "text-uf-teal-ink" : "text-uf-danger"}`}>
+                  <div
+                    className={`text-base font-extrabold ${result.valid ? "text-uf-teal-ink" : "text-uf-danger"}`}
+                  >
                     {result.valid ? "شهادة صحيحة وسارية" : "شهادة ملغاة — غير سارية"}
                   </div>
                   <div className="text-xs font-semibold text-uf-ink-2">
@@ -137,7 +159,9 @@ export default async function VerifyCodePage({ params }: { params: Params }) {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 py-3.5">
                 <dt className="text-xs font-bold text-uf-ink-3">المدرس</dt>
-                <dd className="text-sm font-bold text-uf-ink">{result.teacher_name ?? "مدرس معتمد"}</dd>
+                <dd className="text-sm font-bold text-uf-ink">
+                  {result.teacher_name ?? "مدرس معتمد"}
+                </dd>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 py-3.5">
                 <dt className="text-xs font-bold text-uf-ink-3">رقم الشهادة</dt>
@@ -147,20 +171,34 @@ export default async function VerifyCodePage({ params }: { params: Params }) {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 py-3.5">
                 <dt className="text-xs font-bold text-uf-ink-3">تاريخ الإصدار</dt>
-                <dd className="text-sm font-bold text-uf-ink">{formatCertificateDate(result.issued_at, "ar")}</dd>
+                <dd className="text-sm font-bold text-uf-ink">
+                  {formatCertificateDate(result.issued_at, "ar")}
+                </dd>
               </div>
               {result.revoked_at && (
                 <div className="flex flex-wrap items-center justify-between gap-2 py-3.5">
                   <dt className="text-xs font-bold text-uf-danger">تاريخ الإلغاء</dt>
-                  <dd className="text-sm font-bold text-uf-danger">{formatCertificateDate(result.revoked_at, "ar")}</dd>
+                  <dd className="text-sm font-bold text-uf-danger">
+                    {formatCertificateDate(result.revoked_at, "ar")}
+                  </dd>
                 </div>
               )}
             </dl>
           </div>
         ) : (
           <div className="rounded-uf-2xl border border-uf-border bg-uf-surface p-7 text-center shadow-uf-sm sm:p-9">
-            <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" className="h-6 w-6">
+            <div
+              aria-hidden="true"
+              className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                className="h-6 w-6"
+              >
                 <circle cx="11" cy="11" r="6.5" />
                 <path d="m16 16 4.5 4.5" />
               </svg>
@@ -171,7 +209,10 @@ export default async function VerifyCodePage({ params }: { params: Params }) {
               {cleanCode && (
                 <>
                   {" "}
-                  الكود اللي اتكتب: <span className="font-mono font-bold text-uf-ink" dir="ltr">{cleanCode}</span>
+                  الكود اللي اتكتب:{" "}
+                  <span className="font-mono font-bold text-uf-ink" dir="ltr">
+                    {cleanCode}
+                  </span>
                 </>
               )}
             </p>

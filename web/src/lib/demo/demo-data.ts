@@ -66,7 +66,12 @@ export const demoTeachers: DemoTeacher[] = [
   },
 ];
 
-type LessonSeed = [title: string, type: "video" | "pdf" | "text", minutes: number, preview?: boolean];
+type LessonSeed = [
+  title: string,
+  type: "video" | "pdf" | "text",
+  minutes: number,
+  preview?: boolean,
+];
 
 function makeSections(courseId: string, defs: [string, LessonSeed[]][]): SectionWithLessons[] {
   let sIdx = 0;
@@ -113,22 +118,31 @@ const seeds: CourseSeed[] = [
     price: 650,
     published_at: "2026-11-20T10:00:00Z",
     sections: [
-      ["التفاضل", [
-        ["مقدمة في النهايات والاتصال", "video", 25, true],
-        ["قوانين الاشتقاق", "video", 40],
-        ["تطبيقات التفاضل — القيم العظمى والصغرى", "video", 35],
-        ["ملزمة تدريبات التفاضل", "pdf", 0],
-      ]],
-      ["التكامل", [
-        ["التكامل غير المحدود", "video", 38],
-        ["التكامل المحدود والمساحات", "video", 45],
-        ["مراجعة نهائية على التكامل", "text", 15],
-      ]],
-      ["الجبر والهندسة الفراغية", [
-        ["الأعداد المركبة", "video", 30],
-        ["المتتابعات والمتسلسلات", "video", 32],
-        ["الهندسة الفراغية — المستقيمات والمستويات", "video", 50],
-      ]],
+      [
+        "التفاضل",
+        [
+          ["مقدمة في النهايات والاتصال", "video", 25, true],
+          ["قوانين الاشتقاق", "video", 40],
+          ["تطبيقات التفاضل — القيم العظمى والصغرى", "video", 35],
+          ["ملزمة تدريبات التفاضل", "pdf", 0],
+        ],
+      ],
+      [
+        "التكامل",
+        [
+          ["التكامل غير المحدود", "video", 38],
+          ["التكامل المحدود والمساحات", "video", 45],
+          ["مراجعة نهائية على التكامل", "text", 15],
+        ],
+      ],
+      [
+        "الجبر والهندسة الفراغية",
+        [
+          ["الأعداد المركبة", "video", 30],
+          ["المتتابعات والمتسلسلات", "video", 32],
+          ["الهندسة الفراغية — المستقيمات والمستويات", "video", 50],
+        ],
+      ],
     ],
   },
   {
@@ -143,16 +157,22 @@ const seeds: CourseSeed[] = [
     price: 550,
     published_at: "2026-11-25T10:00:00Z",
     sections: [
-      ["الكهرباء الساكنة", [
-        ["الشحنة الكهربية وقانون كولوم", "video", 28, true],
-        ["المجال الكهربي", "video", 34],
-        ["المكثفات", "video", 40],
-      ]],
-      ["الكهرباء التيارية والمغناطيسية", [
-        ["قانون أوم والمقاومات", "video", 36],
-        ["المجال المغناطيسي", "video", 42],
-        ["ملزمة مسائل محلولة", "pdf", 0],
-      ]],
+      [
+        "الكهرباء الساكنة",
+        [
+          ["الشحنة الكهربية وقانون كولوم", "video", 28, true],
+          ["المجال الكهربي", "video", 34],
+          ["المكثفات", "video", 40],
+        ],
+      ],
+      [
+        "الكهرباء التيارية والمغناطيسية",
+        [
+          ["قانون أوم والمقاومات", "video", 36],
+          ["المجال المغناطيسي", "video", 42],
+          ["ملزمة مسائل محلولة", "pdf", 0],
+        ],
+      ],
     ],
   },
   {
@@ -167,20 +187,29 @@ const seeds: CourseSeed[] = [
     price: 400,
     published_at: "2026-12-01T10:00:00Z",
     sections: [
-      ["الأساسيات", [
-        ["تنصيب Python وكتابة أول برنامج", "video", 15, true],
-        ["المتغيرات والعمليات الحسابية", "video", 22],
-        ["السلاسل النصية", "video", 20],
-      ]],
-      ["التحكم في مسار البرنامج", [
-        ["جمل الشرط if و else", "video", 25],
-        ["حلقات التكرار for و while", "video", 30],
-        ["أمثلة محلولة", "text", 10],
-      ]],
-      ["الدوال والمشاريع", [
-        ["تعريف الدوال واستدعاؤها", "video", 26],
-        ["مشروع: آلة حاسبة بسيطة", "video", 35],
-      ]],
+      [
+        "الأساسيات",
+        [
+          ["تنصيب Python وكتابة أول برنامج", "video", 15, true],
+          ["المتغيرات والعمليات الحسابية", "video", 22],
+          ["السلاسل النصية", "video", 20],
+        ],
+      ],
+      [
+        "التحكم في مسار البرنامج",
+        [
+          ["جمل الشرط if و else", "video", 25],
+          ["حلقات التكرار for و while", "video", 30],
+          ["أمثلة محلولة", "text", 10],
+        ],
+      ],
+      [
+        "الدوال والمشاريع",
+        [
+          ["تعريف الدوال واستدعاؤها", "video", 26],
+          ["مشروع: آلة حاسبة بسيطة", "video", 35],
+        ],
+      ],
     ],
   },
   {
@@ -195,15 +224,21 @@ const seeds: CourseSeed[] = [
     price: 350,
     published_at: "2026-12-05T10:00:00Z",
     sections: [
-      ["الأزمنة", [
-        ["Present Simple & Continuous", "video", 20, true],
-        ["Past Simple & Continuous", "video", 25],
-        ["Present Perfect", "video", 28],
-      ]],
-      ["الجمل والتراكيب", [
-        ["Conditionals — الجمل الشرطية", "video", 32],
-        ["Passive Voice", "video", 26],
-      ]],
+      [
+        "الأزمنة",
+        [
+          ["Present Simple & Continuous", "video", 20, true],
+          ["Past Simple & Continuous", "video", 25],
+          ["Present Perfect", "video", 28],
+        ],
+      ],
+      [
+        "الجمل والتراكيب",
+        [
+          ["Conditionals — الجمل الشرطية", "video", 32],
+          ["Passive Voice", "video", 26],
+        ],
+      ],
     ],
   },
   {
@@ -218,14 +253,20 @@ const seeds: CourseSeed[] = [
     price: 500,
     published_at: "2026-12-10T10:00:00Z",
     sections: [
-      ["الهيدروكربونات", [
-        ["الألكانات", "video", 24, true],
-        ["الألكينات والألكاينات", "video", 34],
-      ]],
-      ["المركبات العضوية", [
-        ["الكحولات والإيثرات", "video", 30],
-        ["الأحماض الكربوكسيلية", "video", 28],
-      ]],
+      [
+        "الهيدروكربونات",
+        [
+          ["الألكانات", "video", 24, true],
+          ["الألكينات والألكاينات", "video", 34],
+        ],
+      ],
+      [
+        "المركبات العضوية",
+        [
+          ["الكحولات والإيثرات", "video", 30],
+          ["الأحماض الكربوكسيلية", "video", 28],
+        ],
+      ],
     ],
   },
   {
@@ -240,14 +281,20 @@ const seeds: CourseSeed[] = [
     price: 300,
     published_at: "2026-12-15T10:00:00Z",
     sections: [
-      ["البلاغة", [
-        ["التشبيه والاستعارة", "video", 25, true],
-        ["الكناية والمجاز المرسل", "video", 22],
-      ]],
-      ["النصوص", [
-        ["نصوص العصر الجاهلي", "video", 30],
-        ["نصوص العصر الحديث", "video", 28],
-      ]],
+      [
+        "البلاغة",
+        [
+          ["التشبيه والاستعارة", "video", 25, true],
+          ["الكناية والمجاز المرسل", "video", 22],
+        ],
+      ],
+      [
+        "النصوص",
+        [
+          ["نصوص العصر الجاهلي", "video", 30],
+          ["نصوص العصر الحديث", "video", 28],
+        ],
+      ],
     ],
   },
 ];
@@ -271,7 +318,15 @@ export const demoCourseDetails: CourseDetail[] = seeds.map((s) => {
     commission_rate: null,
     created_at: s.published_at,
     published_at: s.published_at,
-    teacher: t ? { id: t.id, full_name: t.full_name, subject: t.subject, bio: t.bio, experience_years: t.experience_years } : null,
+    teacher: t
+      ? {
+          id: t.id,
+          full_name: t.full_name,
+          subject: t.subject,
+          bio: t.bio,
+          experience_years: t.experience_years,
+        }
+      : null,
     category: cat,
     sections,
     lessons_count: lessons.length,
@@ -279,4 +334,6 @@ export const demoCourseDetails: CourseDetail[] = seeds.map((s) => {
   };
 });
 
-export const demoCourses: CourseCardData[] = demoCourseDetails.map(({ sections: _sections, ...rest }) => rest);
+export const demoCourses: CourseCardData[] = demoCourseDetails.map(
+  ({ sections: _sections, ...rest }) => rest,
+);

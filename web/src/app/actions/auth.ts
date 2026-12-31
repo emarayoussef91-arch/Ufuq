@@ -28,7 +28,8 @@ export type AuthResult = {
   verifyKind?: "email" | "phone";
 };
 
-const WHATSAPP_OTP_OFF_ERR = "كود التفعيل حاليًا بيتبعت على البريد الإلكتروني بس — سجّل ببريدك الإلكتروني وهنبعتلك الكود عليه.";
+const WHATSAPP_OTP_OFF_ERR =
+  "كود التفعيل حاليًا بيتبعت على البريد الإلكتروني بس — سجّل ببريدك الإلكتروني وهنبعتلك الكود عليه.";
 
 const DEMO_ERR = "الوضع التجريبي شغال دلوقتي — اختر حساب تجريبي من الأزرار تحت.";
 function whatsappNotReady(): string {
@@ -84,9 +85,7 @@ export async function signInAction(identifier: string, password: string): Promis
     if (msg.includes("invalid login")) {
       return {
         ok: false,
-        error: byEmail
-          ? "البريد الإلكتروني أو كلمة المرور غلط"
-          : "رقم الموبايل أو كلمة المرور غلط",
+        error: byEmail ? "البريد الإلكتروني أو كلمة المرور غلط" : "رقم الموبايل أو كلمة المرور غلط",
       };
     }
     if (msg.includes("email not confirmed") || msg.includes("not confirmed")) {
@@ -100,7 +99,11 @@ export async function signInAction(identifier: string, password: string): Promis
     return { ok: false, error: "تعذر تسجيل الدخول، حاول تاني" };
   }
 
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", data.user.id)
+    .maybeSingle();
   return { ok: true, role: (profile?.role as string | undefined) ?? "student" };
 }
 
@@ -132,7 +135,8 @@ export async function signUpAction(input: SignUpInput): Promise<AuthResult> {
   const role: "student" | "teacher" = input.role === "teacher" ? "teacher" : "student";
   const identifier: "email" | "phone" = input.identifier === "phone" ? "phone" : "email";
   // التسجيل بالتليفون الكود بيتبعت على واتساب إجباريًا
-  const codeChannel: "email" | "whatsapp" = identifier === "phone" ? "whatsapp" : input.codeChannel === "whatsapp" ? "whatsapp" : "email";
+  const codeChannel: "email" | "whatsapp" =
+    identifier === "phone" ? "whatsapp" : input.codeChannel === "whatsapp" ? "whatsapp" : "email";
   const password = input.password;
 
   if (!fullName) return { ok: false, error: "اكتب اسمك الكامل" };
@@ -154,7 +158,8 @@ export async function signUpAction(input: SignUpInput): Promise<AuthResult> {
   if (role === "student") {
     if (!input.guardianPhone?.trim()) return { ok: false, error: "اكتب رقم موبايل ولي الأمر" };
     guardianLocal = normalizeEgyptPhone(input.guardianPhone);
-    if (!guardianLocal) return { ok: false, error: "رقم ولي الأمر مش صحيح — اكتبه بصيغة 01xxxxxxxxx" };
+    if (!guardianLocal)
+      return { ok: false, error: "رقم ولي الأمر مش صحيح — اكتبه بصيغة 01xxxxxxxxx" };
   }
 
   if (codeChannel === "whatsapp" && !phoneLocal) {
@@ -185,7 +190,13 @@ export async function signUpAction(input: SignUpInput): Promise<AuthResult> {
       return { ok: false, error: mapSignupError(error.message) };
     }
     if (!data.session) {
-      return { ok: true, needsConfirm: true, verifyTarget: email, verifyChannel: "email", verifyKind: "email" };
+      return {
+        ok: true,
+        needsConfirm: true,
+        verifyTarget: email,
+        verifyChannel: "email",
+        verifyKind: "email",
+      };
     }
     return { ok: true, role };
   }
@@ -241,10 +252,14 @@ export async function signUpAction(input: SignUpInput): Promise<AuthResult> {
     if (msg.includes("already") || msg.includes("registered") || msg.includes("exists")) {
       return {
         ok: false,
-        error: identifier === "email" ? "الإيميل ده مسجّل بالفعل — جرّب تسجيل الدخول" : "رقم الموبايل ده مسجّل بالفعل — جرّب تسجيل الدخول",
+        error:
+          identifier === "email"
+            ? "الإيميل ده مسجّل بالفعل — جرّب تسجيل الدخول"
+            : "رقم الموبايل ده مسجّل بالفعل — جرّب تسجيل الدخول",
       };
     }
-    if (msg.includes("password")) return { ok: false, error: "كلمة المرور غير مقبولة — جرّب كلمة تانية" };
+    if (msg.includes("password"))
+      return { ok: false, error: "كلمة المرور غير مقبولة — جرّب كلمة تانية" };
     return { ok: false, error: "تعذر إنشاء الحساب، حاول تاني" };
   }
 
@@ -268,7 +283,10 @@ export async function signUpAction(input: SignUpInput): Promise<AuthResult> {
     } catch {
       // تجاهل
     }
-    return { ok: false, error: "قاعدة البيانات محتاجة تحديث patch_platform_updates.sql عشان أكواد واتساب تشتغل" };
+    return {
+      ok: false,
+      error: "قاعدة البيانات محتاجة تحديث patch_platform_updates.sql عشان أكواد واتساب تشتغل",
+    };
   }
 
   const sent = await sendWhatsAppCode(phoneE164 as string, code);
@@ -284,7 +302,10 @@ export async function signUpAction(input: SignUpInput): Promise<AuthResult> {
     } catch {
       // تجاهل
     }
-    return { ok: false, error: "تعذر إرسال الكود على واتساب — اتأكد من الرقم وحاول تاني أو استخدم الإيميل" };
+    return {
+      ok: false,
+      error: "تعذر إرسال الكود على واتساب — اتأكد من الرقم وحاول تاني أو استخدم الإيميل",
+    };
   }
 
   return {
@@ -313,20 +334,29 @@ export async function verifyEmailCodeAction(email: string, code: string): Promis
   if (!isSupabaseConfigured()) return { ok: false, error: DEMO_ERR };
   const cleanEmail = email.trim().toLowerCase();
   const cleanCode = code.replace(/\s+/g, "");
-  if (!cleanEmail || !cleanEmail.includes("@")) return { ok: false, error: "اكتب بريد إلكتروني صحيح" };
+  if (!cleanEmail || !cleanEmail.includes("@"))
+    return { ok: false, error: "اكتب بريد إلكتروني صحيح" };
   if (!/^\d{6}$/.test(cleanCode)) return { ok: false, error: "كود التفعيل 6 أرقام — اكتبه كامل" };
 
   const supabase = await createClient();
   let data: { user?: { id: string } | null } | null = null;
   let error: { message?: string } | null = null;
 
-  const first = await supabase.auth.verifyOtp({ email: cleanEmail, token: cleanCode, type: "signup" });
+  const first = await supabase.auth.verifyOtp({
+    email: cleanEmail,
+    token: cleanCode,
+    type: "signup",
+  });
   data = first.data;
   error = first.error;
 
   // بعض إعدادات Supabase بتبعت الكود بنوع "email" بدل "signup" — نجربها كمان
   if (error) {
-    const second = await supabase.auth.verifyOtp({ email: cleanEmail, token: cleanCode, type: "email" });
+    const second = await supabase.auth.verifyOtp({
+      email: cleanEmail,
+      token: cleanCode,
+      type: "email",
+    });
     if (!second.error && second.data?.user) {
       data = second.data;
       error = null;
@@ -335,13 +365,20 @@ export async function verifyEmailCodeAction(email: string, code: string): Promis
 
   if (error || !data?.user?.id) {
     const msg = (error?.message ?? "").toLowerCase();
-    if (msg.includes("expired")) return { ok: false, error: "الكود انتهت صلاحيته — اطلب كود جديد من تحت" };
-    if (msg.includes("rate") || msg.includes("too many")) return { ok: false, error: "حاولت كتير — استنى شوية وحاول تاني" };
-    if (msg.includes("invalid") || msg.includes("incorrect")) return { ok: false, error: "الكود غلط — اتأكد من الأرقام اللي في الإيميل" };
+    if (msg.includes("expired"))
+      return { ok: false, error: "الكود انتهت صلاحيته — اطلب كود جديد من تحت" };
+    if (msg.includes("rate") || msg.includes("too many"))
+      return { ok: false, error: "حاولت كتير — استنى شوية وحاول تاني" };
+    if (msg.includes("invalid") || msg.includes("incorrect"))
+      return { ok: false, error: "الكود غلط — اتأكد من الأرقام اللي في الإيميل" };
     return { ok: false, error: "تعذر تفعيل الحساب، حاول تاني أو اطلب كود جديد" };
   }
 
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", data.user.id)
+    .maybeSingle();
   return { ok: true, role: (profile?.role as string | undefined) ?? "student" };
 }
 
@@ -349,14 +386,17 @@ export async function verifyEmailCodeAction(email: string, code: string): Promis
 export async function resendVerificationCodeAction(email: string): Promise<AuthResult> {
   if (!isSupabaseConfigured()) return { ok: false, error: DEMO_ERR };
   const cleanEmail = email.trim().toLowerCase();
-  if (!cleanEmail || !cleanEmail.includes("@")) return { ok: false, error: "اكتب بريد إلكتروني صحيح" };
+  if (!cleanEmail || !cleanEmail.includes("@"))
+    return { ok: false, error: "اكتب بريد إلكتروني صحيح" };
 
   const supabase = await createClient();
   const origin = await siteOrigin();
   const { error } = await supabase.auth.resend({
     type: "signup",
     email: cleanEmail,
-    options: { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/dashboard")}` },
+    options: {
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/dashboard")}`,
+    },
   });
   if (error) {
     const msg = (error.message ?? "").toLowerCase();
@@ -377,7 +417,11 @@ export async function resendVerificationCodeAction(email: string): Promise<AuthR
 export async function verifyCustomCodeAction(target: string, code: string): Promise<AuthResult> {
   if (!isSupabaseConfigured()) return { ok: false, error: DEMO_ERR };
   if (!WHATSAPP_OTP_ENABLED) {
-    return { ok: false, error: "تفعيل الحساب بكود واتساب متوقف مؤقتًا — كود التفعيل حاليًا بيتبعت على البريد الإلكتروني بس." };
+    return {
+      ok: false,
+      error:
+        "تفعيل الحساب بكود واتساب متوقف مؤقتًا — كود التفعيل حاليًا بيتبعت على البريد الإلكتروني بس.",
+    };
   }
   // Verification has no session yet; tenant comes from server config only (never client input).
   const tenantId = resolvePublicSignupTenantId();
@@ -386,7 +430,7 @@ export async function verifyCustomCodeAction(target: string, code: string): Prom
   const { client: admin } = adminCtx;
 
   const raw = target.trim();
-  const cleanTarget = raw.includes("@") ? raw.toLowerCase() : normalizeEgyptPhone(raw) ?? raw;
+  const cleanTarget = raw.includes("@") ? raw.toLowerCase() : (normalizeEgyptPhone(raw) ?? raw);
   const cleanCode = code.replace(/\s+/g, "");
   if (!cleanTarget) return { ok: false, error: "اكتب الإيميل أو رقم الموبايل اللي سجّلت بيه" };
   if (!/^\d{6}$/.test(cleanCode)) return { ok: false, error: "كود التفعيل 6 أرقام — اكتبه كامل" };
@@ -441,7 +485,8 @@ export async function verifyCustomCodeAction(target: string, code: string): Prom
   } else {
     const missingFunction =
       !!verifyError &&
-      (verifyError.code === "PGRST202" || /could not find the function|schema cache/i.test(verifyError.message ?? ""));
+      (verifyError.code === "PGRST202" ||
+        /could not find the function|schema cache/i.test(verifyError.message ?? ""));
     if (!missingFunction) {
       console.error("verify_verification_code failed:", verifyError?.message ?? "unknown");
       return { ok: false, error: "تعذر التحقق من الكود، حاول تاني" };
@@ -460,7 +505,8 @@ export async function verifyCustomCodeAction(target: string, code: string): Prom
     const stored = row as CodeRow | null;
     if (!stored) return { ok: false, error: MSG_MISSING };
     if (stored.consumed_at) return { ok: false, error: MSG_CONSUMED };
-    if (new Date(stored.expires_at).getTime() < Date.now()) return { ok: false, error: MSG_EXPIRED };
+    if (new Date(stored.expires_at).getTime() < Date.now())
+      return { ok: false, error: MSG_EXPIRED };
     if (stored.attempts >= 5) return { ok: false, error: MSG_LOCKED };
     const expectedHash = hashCode(cleanCode);
     if (stored.code !== expectedHash && stored.code !== cleanCode) {
@@ -499,7 +545,10 @@ export async function verifyCustomCodeAction(target: string, code: string): Prom
     const hashedToken = linkData?.properties?.hashed_token;
     if (!linkError && hashedToken) {
       const supabase = await createClient();
-      const { error: otpError } = await supabase.auth.verifyOtp({ token_hash: hashedToken, type: "magiclink" });
+      const { error: otpError } = await supabase.auth.verifyOtp({
+        token_hash: hashedToken,
+        type: "magiclink",
+      });
       if (!otpError) return { ok: true, role };
     }
   } catch {
@@ -513,7 +562,11 @@ export async function verifyCustomCodeAction(target: string, code: string): Prom
 export async function resendCustomCodeAction(target: string): Promise<AuthResult> {
   if (!isSupabaseConfigured()) return { ok: false, error: DEMO_ERR };
   if (!WHATSAPP_OTP_ENABLED) {
-    return { ok: false, error: "إرسال الكود على واتساب متوقف مؤقتًا — كود التفعيل حاليًا بيتبعت على البريد الإلكتروني بس." };
+    return {
+      ok: false,
+      error:
+        "إرسال الكود على واتساب متوقف مؤقتًا — كود التفعيل حاليًا بيتبعت على البريد الإلكتروني بس.",
+    };
   }
   if (!isWhatsAppConfigured()) return { ok: false, error: whatsappNotReady() };
   // Resend has no session yet; tenant comes from server config only (never client input).
@@ -523,7 +576,7 @@ export async function resendCustomCodeAction(target: string): Promise<AuthResult
   const { client: admin } = adminCtx;
 
   const raw = target.trim();
-  const cleanTarget = raw.includes("@") ? raw.toLowerCase() : normalizeEgyptPhone(raw) ?? raw;
+  const cleanTarget = raw.includes("@") ? raw.toLowerCase() : (normalizeEgyptPhone(raw) ?? raw);
   if (!cleanTarget) return { ok: false, error: "اكتب الإيميل أو رقم الموبايل اللي سجّلت بيه" };
 
   const { data: row } = await admin
@@ -605,7 +658,11 @@ export async function updatePasswordAction(password: string): Promise<AuthResult
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: "لينك الاستعادة انتهت صلاحيته — اطلب لينك جديد من «نسيت كلمة المرور»" };
+  if (!user)
+    return {
+      ok: false,
+      error: "لينك الاستعادة انتهت صلاحيته — اطلب لينك جديد من «نسيت كلمة المرور»",
+    };
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
@@ -613,11 +670,16 @@ export async function updatePasswordAction(password: string): Promise<AuthResult
     if (msg.includes("different") || msg.includes("should be different")) {
       return { ok: false, error: "كلمة المرور الجديدة لازم تكون مختلفة عن القديمة" };
     }
-    if (msg.includes("weak") || msg.includes("password")) return { ok: false, error: "كلمة المرور ضعيفة — جرّب كلمة أقوى" };
+    if (msg.includes("weak") || msg.includes("password"))
+      return { ok: false, error: "كلمة المرور ضعيفة — جرّب كلمة أقوى" };
     return { ok: false, error: "تعذر تغيير كلمة المرور، حاول تاني" };
   }
 
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
   return { ok: true, role: (profile?.role as string | undefined) ?? "student" };
 }
 

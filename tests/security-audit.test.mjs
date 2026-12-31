@@ -194,9 +194,11 @@ test("Paymob wiring: reference bound server-side only, amount checked on confirm
   assert.match(paymob, /parsePaymobAmountCents\(amountCents\)/);
   assert.match(paymob, /p_amount_cents: paidAmountCents/);
   assert.match(webhook, /parsePaymobAmountCents\(flat\.amount_cents\)/);
-  assert.match(webhook, /confirmPaymobOrder\(String\(flat\.order \?\? ""\), String\(flat\.id \?\? ""\), amountCents\)/);
+  const confirmCall =
+    /confirmPaymobOrder\(\s*String\(flat\.order \?\? ""\),\s*String\(flat\.id \?\? ""\),\s*amountCents,?\s*\)/;
+  assert.match(webhook, confirmCall);
   assert.match(callback, /parsePaymobAmountCents\(flat\.amount_cents\)/);
-  assert.match(callback, /confirmPaymobOrder\(String\(flat\.order \?\? ""\), String\(flat\.id \?\? ""\), amountCents\)/);
+  assert.match(callback, confirmCall);
 
   // Refund/void callbacks are classified before confirmation and only flag the order.
   for (const route of [webhook, callback]) {

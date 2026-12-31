@@ -15,7 +15,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/teachers`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     { url: `${siteUrl}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
     { url: `${siteUrl}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${siteUrl}/refund-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
+    {
+      url: `${siteUrl}/refund-policy`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.2,
+    },
   ];
 
   const [courses, teachers] = await Promise.all([getPublishedCourses(), getTeachers()]);
@@ -24,7 +29,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((c) => c.status === "published" && Boolean(c.slug))
     .map((c) => ({
       url: `${siteUrl}/courses/${encodeURIComponent(c.slug)}`,
-      lastModified: c.updated_at ? new Date(c.updated_at) : c.published_at ? new Date(c.published_at) : now,
+      lastModified: c.updated_at
+        ? new Date(c.updated_at)
+        : c.published_at
+          ? new Date(c.published_at)
+          : now,
       changeFrequency: "weekly",
       priority: c.lessons_count > 0 ? 0.85 : 0.4,
     }));

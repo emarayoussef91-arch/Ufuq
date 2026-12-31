@@ -140,7 +140,10 @@ export default async function CertificateDetailPage({
 
       {/* شريط الأدوات (مخفي في الطباعة) */}
       <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Link href="/certificates" className="text-xs font-bold text-uf-ink-3 hover:text-uf-brand-ink">
+        <Link
+          href="/certificates"
+          className="text-xs font-bold text-uf-ink-3 hover:text-uf-brand-ink"
+        >
           {t.back}
         </Link>
         <div className="flex flex-wrap items-center gap-2">
@@ -164,12 +167,14 @@ export default async function CertificateDetailPage({
         <div className="no-print mb-5 rounded-uf-xl border border-uf-danger/25 bg-uf-danger-soft px-5 py-4 text-sm font-bold text-uf-danger">
           ⚠️ هذه الشهادة تم إلغاؤها
           {detail.revoked_at ? ` بتاريخ ${formatCertificateDate(detail.revoked_at, "ar")}` : ""}
-          {detail.revoke_reason ? ` — السبب: ${detail.revoke_reason}` : ""}. رابط التحقق هيوضح إنها ملغاة.
+          {detail.revoke_reason ? ` — السبب: ${detail.revoke_reason}` : ""}. رابط التحقق هيوضح إنها
+          ملغاة.
         </div>
       )}
 
       <p className="no-print mb-4 text-center text-[11px] font-semibold text-uf-ink-3">
-        💡 للحصول على نسخة PDF: اضغط «{t.print}» ثم اختر «حفظ كـ PDF / Save as PDF» من نافذة الطباعة (يفضّل اتجاه أفقي).
+        💡 للحصول على نسخة PDF: اضغط «{t.print}» ثم اختر «حفظ كـ PDF / Save as PDF» من نافذة الطباعة
+        (يفضّل اتجاه أفقي).
       </p>
 
       {/* الشهادة */}
@@ -206,7 +211,9 @@ export default async function CertificateDetailPage({
               </span>
               <div className="leading-tight">
                 <div className="text-base font-black text-uf-navy-950">{t.org}</div>
-                <div className="text-[10px] font-bold tracking-wide text-uf-navy-800/70">{t.orgOther}</div>
+                <div className="text-[10px] font-bold tracking-wide text-uf-navy-800/70">
+                  {t.orgOther}
+                </div>
               </div>
             </div>
             <div className="rounded-full border border-uf-gold/60 bg-uf-gold-soft px-3.5 py-1 text-[10px] font-black tracking-[0.18em] text-uf-warning">
@@ -219,7 +226,9 @@ export default async function CertificateDetailPage({
             <div className="text-[11px] font-extrabold tracking-[0.3em] text-uf-warning">
               {isEn ? "CERTIFICATE OF COMPLETION" : "CERTIFICATE OF COMPLETION"}
             </div>
-            <h1 className="mt-1.5 text-4xl font-black leading-tight text-uf-navy-950 sm:text-5xl">{t.title}</h1>
+            <h1 className="mt-1.5 text-4xl font-black leading-tight text-uf-navy-950 sm:text-5xl">
+              {t.title}
+            </h1>
             <div className="mt-1 text-sm font-bold text-uf-navy-800/70">{t.titleOther}</div>
             <div className="mx-auto mt-3 flex items-center justify-center gap-2">
               <span className="h-px w-16 bg-uf-gold/70" />
@@ -231,31 +240,44 @@ export default async function CertificateDetailPage({
           {/* الجسم */}
           <div className="mt-5 text-center">
             <p className="text-xs font-bold text-uf-navy-800/70">
-              {t.certify} <span className="font-semibold text-uf-navy-800/70">— {t.certifyOther}</span>
+              {t.certify}{" "}
+              <span className="font-semibold text-uf-navy-800/70">— {t.certifyOther}</span>
             </p>
             <div className="mx-auto mt-2 inline-block border-b-2 border-uf-gold/60 px-6 pb-1.5">
-              <div className="text-3xl font-black leading-tight text-uf-navy-950 sm:text-4xl">{detail.student_name}</div>
+              <div className="text-3xl font-black leading-tight text-uf-navy-950 sm:text-4xl">
+                {detail.student_name}
+              </div>
             </div>
 
             <p className="mt-4 text-xs font-bold text-uf-navy-800/70">
-              {t.courseLabel} <span className="font-semibold text-uf-navy-800/70">— {t.courseLabelOther}</span>
+              {t.courseLabel}{" "}
+              <span className="font-semibold text-uf-navy-800/70">— {t.courseLabelOther}</span>
             </p>
             <div className="mx-auto mt-1.5 max-w-3xl text-2xl font-black leading-snug text-uf-brand-ink sm:text-3xl">
               {detail.course_title}
             </div>
 
             <p className="mt-3 text-xs font-bold text-uf-navy-800/70">
-              {t.teacherLabel} <span className="font-semibold text-uf-navy-800/70">— {t.teacherLabelOther}</span>
+              {t.teacherLabel}{" "}
+              <span className="font-semibold text-uf-navy-800/70">— {t.teacherLabelOther}</span>
             </p>
-            <div className="mt-0.5 text-lg font-extrabold text-uf-navy-950">{detail.teacher_name}</div>
+            <div className="mt-0.5 text-lg font-extrabold text-uf-navy-950">
+              {detail.teacher_name}
+            </div>
           </div>
 
           {/* الفوتر: التاريخ + QR + الختم */}
           <div className="mt-7 grid items-end gap-5 sm:grid-cols-3">
             <div className="text-center sm:text-start">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-uf-navy-800/70">{t.dateLabel}</div>
-              <div className="mt-0.5 text-sm font-black text-uf-navy-950">{isEn ? issuedEn : issuedAr}</div>
-              <div className="text-[11px] font-semibold text-uf-navy-800/70">{isEn ? issuedAr : issuedEn}</div>
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-uf-navy-800/70">
+                {t.dateLabel}
+              </div>
+              <div className="mt-0.5 text-sm font-black text-uf-navy-950">
+                {isEn ? issuedEn : issuedAr}
+              </div>
+              <div className="text-[11px] font-semibold text-uf-navy-800/70">
+                {isEn ? issuedAr : issuedEn}
+              </div>
               <div className="mt-2.5 text-[10px] font-extrabold uppercase tracking-wider text-uf-navy-800/70">
                 {t.numberLabel}
               </div>
@@ -275,9 +297,14 @@ export default async function CertificateDetailPage({
                 </div>
               )}
               <div className="mt-1.5 text-[10px] font-extrabold text-uf-navy-800">
-                {t.verifyLabel} <span className="font-semibold text-uf-navy-800/70">— {t.verifyOther}</span>
+                {t.verifyLabel}{" "}
+                <span className="font-semibold text-uf-navy-800/70">— {t.verifyOther}</span>
               </div>
-              <div className="max-w-[240px] truncate font-mono text-[9px] font-semibold text-uf-navy-800/70" dir="ltr" title={verifyUrl}>
+              <div
+                className="max-w-[240px] truncate font-mono text-[9px] font-semibold text-uf-navy-800/70"
+                dir="ltr"
+                title={verifyUrl}
+              >
                 {verifyUrl}
               </div>
             </div>
@@ -285,9 +312,15 @@ export default async function CertificateDetailPage({
             <div className="flex flex-col items-center sm:items-end">
               <div className="relative grid h-24 w-24 place-items-center rounded-full border-[3px] border-double border-uf-navy-900 bg-gradient-to-br from-uf-brand-soft to-uf-gold-soft text-center shadow-inner">
                 <div>
-                  <div className="text-[8px] font-black tracking-[0.2em] text-uf-warning">{t.sealTop}</div>
-                  <div className="text-2xl font-black leading-none text-uf-brand-ink">{t.sealBottom}</div>
-                  <div className="mt-0.5 text-[7px] font-extrabold tracking-wider text-uf-navy-800/70">UFUQ • EST.</div>
+                  <div className="text-[8px] font-black tracking-[0.2em] text-uf-warning">
+                    {t.sealTop}
+                  </div>
+                  <div className="text-2xl font-black leading-none text-uf-brand-ink">
+                    {t.sealBottom}
+                  </div>
+                  <div className="mt-0.5 text-[7px] font-extrabold tracking-wider text-uf-navy-800/70">
+                    UFUQ • EST.
+                  </div>
                 </div>
               </div>
               <div className="mt-1.5 text-[10px] font-bold text-uf-navy-800/70">
@@ -299,7 +332,11 @@ export default async function CertificateDetailPage({
           {/* سطر التحقق */}
           <div className="mt-5 border-t border-uf-navy-900/10 pt-2.5 text-center text-[10px] font-semibold text-uf-navy-800/70">
             {t.footer}{" "}
-            <Link href={verifyPath} className="font-mono font-bold text-uf-brand-ink underline" dir="ltr">
+            <Link
+              href={verifyPath}
+              className="font-mono font-bold text-uf-brand-ink underline"
+              dir="ltr"
+            >
               {verifyUrl}
             </Link>{" "}
             <span className="text-uf-navy-800/70">— {t.footerOther}</span>

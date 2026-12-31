@@ -31,11 +31,16 @@ type Method = {
   configured: boolean;
 };
 
-const MISSING_HINT = "بيانات الطريقة دي لسه مش متضافة حاليًا — اختار طريقة تانية متاحة أو تواصل مع الدعم.";
+const MISSING_HINT =
+  "بيانات الطريقة دي لسه مش متضافة حاليًا — اختار طريقة تانية متاحة أو تواصل مع الدعم.";
 const labelCls = "mb-1.5 block text-[13px] font-bold text-uf-ink";
 
 function buildMethods(payment: PaymentSettings): Method[] {
-  const bankHolder = [payment.bank_name, payment.bank_account_name, payment.bank_iban ? `IBAN: ${payment.bank_iban}` : ""]
+  const bankHolder = [
+    payment.bank_name,
+    payment.bank_account_name,
+    payment.bank_iban ? `IBAN: ${payment.bank_iban}` : "",
+  ]
     .filter(Boolean)
     .join(" • ");
 
@@ -44,7 +49,9 @@ function buildMethods(payment: PaymentSettings): Method[] {
       id: "vodafone_cash",
       label: "فودافون كاش",
       icon: "📱",
-      hint: payment.wallet_number ? "حوّل المبلغ على رقم المحفظة ده (اضغط عليه عشان تحدده وتنسخه):" : MISSING_HINT,
+      hint: payment.wallet_number
+        ? "حوّل المبلغ على رقم المحفظة ده (اضغط عليه عشان تحدده وتنسخه):"
+        : MISSING_HINT,
       highlight: payment.wallet_number,
       holder: payment.wallet_name,
       configured: Boolean(payment.wallet_number),
@@ -62,7 +69,10 @@ function buildMethods(payment: PaymentSettings): Method[] {
       id: "bank_transfer",
       label: "تحويل بنكي",
       icon: "🏧",
-      hint: payment.bank_account_number || payment.bank_iban ? "حوّل المبلغ على الحساب البنكي ده:" : MISSING_HINT,
+      hint:
+        payment.bank_account_number || payment.bank_iban
+          ? "حوّل المبلغ على الحساب البنكي ده:"
+          : MISSING_HINT,
       highlight: payment.bank_account_number || payment.bank_iban,
       holder: bankHolder,
       configured: Boolean(payment.bank_account_number || payment.bank_iban),
@@ -159,27 +169,51 @@ export default function CheckoutForm({
 
   if (done) {
     return (
-      <div role="status" aria-live="polite" className="rounded-uf-2xl border border-uf-teal/35 bg-uf-surface p-8 text-center shadow-uf-md">
-        <div aria-hidden="true" className="mx-auto grid h-16 w-16 place-items-center rounded-uf-lg bg-uf-teal-soft text-uf-teal-ink">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-8 w-8">
+      <div
+        role="status"
+        aria-live="polite"
+        className="rounded-uf-2xl border border-uf-teal/35 bg-uf-surface p-8 text-center shadow-uf-md"
+      >
+        <div
+          aria-hidden="true"
+          className="mx-auto grid h-16 w-16 place-items-center rounded-uf-lg bg-uf-teal-soft text-uf-teal-ink"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-8 w-8"
+          >
             <path d="m5 12.5 4.5 4.5L19 7.5" />
           </svg>
         </div>
         <h2 className="mt-4 text-2xl font-extrabold text-uf-ink">تم إرسال طلبك بنجاح</h2>
         <p className="mx-auto mt-2 max-w-md text-sm font-medium leading-[1.9] text-uf-ink-2">
-          طلب شراء كورس <strong className="font-extrabold text-uf-ink">{courseTitle}</strong> وصل لفريق أُفُق.
-          هنراجع الإيصال ونفعّل الكورس في حسابك بعد تأكيد الدفع.
+          طلب شراء كورس <strong className="font-extrabold text-uf-ink">{courseTitle}</strong> وصل
+          لفريق أُفُق. هنراجع الإيصال ونفعّل الكورس في حسابك بعد تأكيد الدفع.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {orderId && orderId !== "demo-order" ? (
-            <Link href={`/orders/${orderId}`} className={buttonClasses({ className: "min-h-[44px]" })}>
+            <Link
+              href={`/orders/${orderId}`}
+              className={buttonClasses({ className: "min-h-[44px]" })}
+            >
               تفاصيل الطلب
             </Link>
           ) : null}
-          <Link href="/orders" className={buttonClasses({ variant: "secondary", className: "min-h-[44px]" })}>
+          <Link
+            href="/orders"
+            className={buttonClasses({ variant: "secondary", className: "min-h-[44px]" })}
+          >
             متابعة طلباتي
           </Link>
-          <Link href="/courses" className={buttonClasses({ variant: "secondary", className: "min-h-[44px]" })}>
+          <Link
+            href="/courses"
+            className={buttonClasses({ variant: "secondary", className: "min-h-[44px]" })}
+          >
             تصفّح كورسات تانية
           </Link>
         </div>
@@ -201,7 +235,11 @@ export default function CheckoutForm({
               .
             </p>
           )}
-          <div role="radiogroup" aria-label="طريقة الدفع" className={`mt-4 grid gap-3 ${methods.length > 3 ? "sm:grid-cols-2" : methods.length === 1 ? "sm:grid-cols-1" : "sm:grid-cols-3"}`}>
+          <div
+            role="radiogroup"
+            aria-label="طريقة الدفع"
+            className={`mt-4 grid gap-3 ${methods.length > 3 ? "sm:grid-cols-2" : methods.length === 1 ? "sm:grid-cols-1" : "sm:grid-cols-3"}`}
+          >
             {methods.map((m) => (
               <button
                 key={m.id}
@@ -218,12 +256,18 @@ export default function CheckoutForm({
                     : "border-uf-border bg-uf-surface hover:border-uf-brand/40"
                 }`}
               >
-                <span aria-hidden="true" className="text-2xl">{m.icon}</span>
+                <span aria-hidden="true" className="text-2xl">
+                  {m.icon}
+                </span>
                 <span className="mt-2 block text-sm font-extrabold text-uf-ink">{m.label}</span>
                 {m.id === "paymob" ? (
-                  <span className="mt-0.5 block text-xs font-bold text-uf-teal-ink">تفعيل تلقائي بعد نجاح الدفع</span>
+                  <span className="mt-0.5 block text-xs font-bold text-uf-teal-ink">
+                    تفعيل تلقائي بعد نجاح الدفع
+                  </span>
                 ) : (
-                  <span className="mt-0.5 block text-xs font-semibold text-uf-ink-3">مراجعة يدوية للإيصال</span>
+                  <span className="mt-0.5 block text-xs font-semibold text-uf-ink-3">
+                    مراجعة يدوية للإيصال
+                  </span>
                 )}
               </button>
             ))}
@@ -238,7 +282,9 @@ export default function CheckoutForm({
                 >
                   {activeMethod.highlight}
                 </span>
-                {activeMethod.holder && <span className="text-xs font-bold text-uf-ink-2">{activeMethod.holder}</span>}
+                {activeMethod.holder && (
+                  <span className="text-xs font-bold text-uf-ink-2">{activeMethod.holder}</span>
+                )}
               </div>
             )}
           </div>
@@ -249,8 +295,8 @@ export default function CheckoutForm({
           {isOnline ? (
             <div className="mt-4 space-y-4">
               <p className="rounded-uf-lg border border-uf-brand/20 bg-uf-brand-soft px-4 py-3 text-sm font-semibold leading-[1.9] text-uf-brand-ink">
-                💳 مش محتاج إيصال — هتتوجه لصفحة Paymob الآمنة (بطاقات بنكية / محفظة إلكترونية) وبعد نجاح الدفع
-                الكورس هيتفعّل تلقائيًا وترجع لصفحة طلبك.
+                💳 مش محتاج إيصال — هتتوجه لصفحة Paymob الآمنة (بطاقات بنكية / محفظة إلكترونية) وبعد
+                نجاح الدفع الكورس هيتفعّل تلقائيًا وترجع لصفحة طلبك.
               </p>
               <div>
                 <label htmlFor="checkout-coupon-online" className={labelCls}>
@@ -288,11 +334,22 @@ export default function CheckoutForm({
                   htmlFor="checkout-receipt"
                   className="flex min-h-[72px] cursor-pointer items-center justify-center gap-2 rounded-uf-lg border-2 border-dashed border-uf-border-strong bg-uf-surface-muted px-4 py-5 text-center text-sm font-semibold text-uf-ink-2 transition-colors duration-200 hover:border-uf-brand hover:bg-uf-brand-soft hover:text-uf-brand-ink"
                 >
-                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.8}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-5 w-5 shrink-0"
+                  >
                     <path d="M12 16V5M8 8.5 12 4.5l4 4M5 16.5v2A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-2" />
                   </svg>
                   <span className="break-all">
-                    {receipt ? receipt.name : "اضغط لرفع صورة الإيصال (JPG / PNG / WebP / PDF — حد أقصى 5 ميجا)"}
+                    {receipt
+                      ? receipt.name
+                      : "اضغط لرفع صورة الإيصال (JPG / PNG / WebP / PDF — حد أقصى 5 ميجا)"}
                   </span>
                 </label>
                 <input
@@ -326,7 +383,9 @@ export default function CheckoutForm({
           <div className="mt-4 space-y-3 text-sm">
             <div className="flex justify-between gap-3">
               <span className="text-uf-ink-3">الكورس</span>
-              <span className="break-words text-end font-bold text-uf-ink"><bdi>{courseTitle}</bdi></span>
+              <span className="break-words text-end font-bold text-uf-ink">
+                <bdi>{courseTitle}</bdi>
+              </span>
             </div>
             <div className="flex justify-between gap-3">
               <span className="text-uf-ink-3">طريقة الدفع</span>
@@ -334,7 +393,9 @@ export default function CheckoutForm({
             </div>
             <div className="flex items-baseline justify-between border-t border-uf-border pt-3">
               <span className="font-bold text-uf-ink-2">الإجمالي</span>
-              <span className="text-2xl font-extrabold text-uf-brand-ink">{formatPrice(amount)}</span>
+              <span className="text-2xl font-extrabold text-uf-brand-ink">
+                {formatPrice(amount)}
+              </span>
             </div>
             {coupon.trim() && (
               <p className="text-xs font-semibold text-uf-ink-3">
@@ -350,7 +411,11 @@ export default function CheckoutForm({
           </p>
 
           {error && (
-            <p role="alert" aria-live="polite" className="mt-4 rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-xs font-semibold leading-[1.8] text-uf-danger">
+            <p
+              role="alert"
+              aria-live="polite"
+              className="mt-4 rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-xs font-semibold leading-[1.8] text-uf-danger"
+            >
               {error}
             </p>
           )}

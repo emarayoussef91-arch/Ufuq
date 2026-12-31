@@ -139,7 +139,17 @@ export type Enrollment = {
 };
 
 export type EnrollmentWithCourse = Enrollment & {
-  course: Pick<Course, "id" | "title" | "slug" | "thumbnail_url" | "category_id" | "teacher_id" | "price" | "published_at"> | null;
+  course: Pick<
+    Course,
+    | "id"
+    | "title"
+    | "slug"
+    | "thumbnail_url"
+    | "category_id"
+    | "teacher_id"
+    | "price"
+    | "published_at"
+  > | null;
 };
 
 export type TeacherEarnings = {

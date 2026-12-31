@@ -13,7 +13,10 @@ export default function PrivacyPage() {
     <div className="bg-uf-canvas">
       <section className="uf-band uf-grid-overlay relative overflow-hidden">
         <div className="relative mx-auto max-w-3xl px-4 pb-9 pt-9 sm:px-6 sm:pb-11 sm:pt-11">
-          <nav aria-label="مسار التصفح" className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+          <nav
+            aria-label="مسار التصفح"
+            className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]"
+          >
             <Link href="/" className="rounded transition-colors hover:text-white">
               الرئيسية
             </Link>
@@ -32,8 +35,8 @@ export default function PrivacyPage() {
           <section className="rounded-uf-xl border border-uf-border bg-uf-surface p-5 shadow-uf-xs sm:p-6">
             <h2 className="text-[17px] font-extrabold text-uf-ink">1) البيانات اللي بنجمعها</h2>
             <p className="mt-2 text-sm font-medium leading-[1.95] text-uf-ink-2">
-              بنجمع البيانات اللي بتقدمها وقت التسجيل (الاسم، البريد الإلكتروني، رقم الموبايل)، وبيانات استخدام المنصة زي الكورسات
-              المشترك فيها والطلبات وإيصالات الدفع.
+              بنجمع البيانات اللي بتقدمها وقت التسجيل (الاسم، البريد الإلكتروني، رقم الموبايل)،
+              وبيانات استخدام المنصة زي الكورسات المشترك فيها والطلبات وإيصالات الدفع.
             </p>
           </section>
 
@@ -50,16 +53,17 @@ export default function PrivacyPage() {
           <section className="rounded-uf-xl border border-uf-border bg-uf-surface p-5 shadow-uf-xs sm:p-6">
             <h2 className="text-[17px] font-extrabold text-uf-ink">3) مشاركة البيانات</h2>
             <p className="mt-2 text-sm font-medium leading-[1.95] text-uf-ink-2">
-              مش بنبيع بياناتك لأي طرف تالت. بنشارك الحد الأدنى اللازم بس مع مزودي الخدمة اللي بنعتمد عليهم (استضافة، قاعدة بيانات،
-              معالجة الدفع)، ومع المدرس بنعرض بيانات الطالب اللازمة لإدارة كورسه فقط.
+              مش بنبيع بياناتك لأي طرف تالت. بنشارك الحد الأدنى اللازم بس مع مزودي الخدمة اللي
+              بنعتمد عليهم (استضافة، قاعدة بيانات، معالجة الدفع)، ومع المدرس بنعرض بيانات الطالب
+              اللازمة لإدارة كورسه فقط.
             </p>
           </section>
 
           <section className="rounded-uf-xl border border-uf-border bg-uf-surface p-5 shadow-uf-xs sm:p-6">
             <h2 className="text-[17px] font-extrabold text-uf-ink">4) حماية البيانات</h2>
             <p className="mt-2 text-sm font-medium leading-[1.95] text-uf-ink-2">
-              بنستخدم صلاحيات على مستوى قاعدة البيانات (RLS) عشان كل مستخدم يوصل لبياناته هو بس، والإيصالات بتتخزن في مساحة خاصة
-              ما بتظهرش غير للطالب صاحبها والإدارة.
+              بنستخدم صلاحيات على مستوى قاعدة البيانات (RLS) عشان كل مستخدم يوصل لبياناته هو بس،
+              والإيصالات بتتخزن في مساحة خاصة ما بتظهرش غير للطالب صاحبها والإدارة.
             </p>
           </section>
 
@@ -67,7 +71,11 @@ export default function PrivacyPage() {
             <h2 className="text-[17px] font-extrabold text-uf-ink">5) حقوقك</h2>
             <p className="mt-2 text-sm font-medium leading-[1.95] text-uf-ink-2">
               تقدر تطلب تعديل بياناتك أو حذف حسابك في أي وقت بالتواصل معانا على{" "}
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="font-bold text-uf-brand-ink hover:underline" dir="ltr">
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="font-bold text-uf-brand-ink hover:underline"
+                dir="ltr"
+              >
                 {SUPPORT_EMAIL}
               </a>
               . بعض البيانات (زي سجلات الطلبات) ممكن نحتفظ بيها للمتطلبات المحاسبية والقانونية.
@@ -95,10 +103,16 @@ export default function PrivacyPage() {
             رجوع للرئيسية
           </Link>
           <div className="flex flex-wrap gap-2 text-xs font-bold text-uf-ink-2">
-            <Link href="/terms" className="rounded-full px-3 py-1.5 transition-colors hover:bg-uf-surface hover:text-uf-brand-ink">
+            <Link
+              href="/terms"
+              className="rounded-full px-3 py-1.5 transition-colors hover:bg-uf-surface hover:text-uf-brand-ink"
+            >
               الشروط والأحكام
             </Link>
-            <Link href="/refund-policy" className="rounded-full px-3 py-1.5 transition-colors hover:bg-uf-surface hover:text-uf-brand-ink">
+            <Link
+              href="/refund-policy"
+              className="rounded-full px-3 py-1.5 transition-colors hover:bg-uf-surface hover:text-uf-brand-ink"
+            >
               سياسة الاسترجاع
             </Link>
           </div>

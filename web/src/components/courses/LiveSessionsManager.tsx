@@ -3,7 +3,12 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { LiveSession } from "@/lib/types";
-import { cairoLocalInputToIso, formatCairoDateTime, formatCairoTime, toCairoLocalInput } from "@/lib/utils/format";
+import {
+  cairoLocalInputToIso,
+  formatCairoDateTime,
+  formatCairoTime,
+  toCairoLocalInput,
+} from "@/lib/utils/format";
 import {
   createLiveSessionAction,
   deleteLiveSessionAction,
@@ -111,7 +116,9 @@ function SessionForm({
         />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-bold text-uf-ink-2">وقت البداية — بتوقيت القاهرة *</label>
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+          وقت البداية — بتوقيت القاهرة *
+        </label>
         <input
           value={startAt}
           onChange={(e) => setStartAt(e.target.value)}
@@ -122,7 +129,9 @@ function SessionForm({
         />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-bold text-uf-ink-2">وقت النهاية — بتوقيت القاهرة *</label>
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+          وقت النهاية — بتوقيت القاهرة *
+        </label>
         <input
           value={endAt}
           onChange={(e) => setEndAt(e.target.value)}
@@ -133,7 +142,9 @@ function SessionForm({
         />
       </div>
       <div className="sm:col-span-2">
-        <label className="mb-1 block text-xs font-bold text-uf-ink-2">كلمة سر الزوم (اختياري)</label>
+        <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+          كلمة سر الزوم (اختياري)
+        </label>
         <input
           value={passcode}
           onChange={(e) => setPasscode(e.target.value)}
@@ -144,7 +155,9 @@ function SessionForm({
         />
       </div>
       {error && (
-        <p className="rounded-xl bg-uf-danger-soft px-3 py-2 text-xs font-semibold text-uf-danger sm:col-span-2">{error}</p>
+        <p className="rounded-xl bg-uf-danger-soft px-3 py-2 text-xs font-semibold text-uf-danger sm:col-span-2">
+          {error}
+        </p>
       )}
       <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
         <button
@@ -233,8 +246,8 @@ export default function LiveSessionsManager({ courseId, sessions, serverNow }: P
       <div>
         <h2 className="text-lg font-black text-uf-ink">🔴 البث المباشر (Zoom)</h2>
         <p className="mt-1 text-xs font-semibold leading-6 text-uf-ink-3">
-          ضيف جلسة بموعدها ورابط الزوم. الطلبة المشتركين هيشوفوا الموعد، ورابط الزوم هيظهر لهم تلقائيًا وقت البث
-          بس — ومش متاح قبل الميعاد ولا بعد ما يخلص.
+          ضيف جلسة بموعدها ورابط الزوم. الطلبة المشتركين هيشوفوا الموعد، ورابط الزوم هيظهر لهم
+          تلقائيًا وقت البث بس — ومش متاح قبل الميعاد ولا بعد ما يخلص.
         </p>
       </div>
 
@@ -283,7 +296,9 @@ export default function LiveSessionsManager({ courseId, sessions, serverNow }: P
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-extrabold text-uf-ink">{s.title}</span>
-                        <span className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${badge.cls}`}>
+                        <span
+                          className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${badge.cls}`}
+                        >
                           {badge.label}
                         </span>
                       </div>
@@ -334,7 +349,9 @@ export default function LiveSessionsManager({ courseId, sessions, serverNow }: P
       )}
 
       {deleteError && (
-        <p className="mt-3 rounded-xl bg-uf-danger-soft px-3 py-2 text-xs font-semibold text-uf-danger">{deleteError}</p>
+        <p className="mt-3 rounded-xl bg-uf-danger-soft px-3 py-2 text-xs font-semibold text-uf-danger">
+          {deleteError}
+        </p>
       )}
 
       <details className="mt-5 border-t border-uf-border pt-4" open={sorted.length === 0}>

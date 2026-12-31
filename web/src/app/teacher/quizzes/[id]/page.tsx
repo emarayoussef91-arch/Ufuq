@@ -19,7 +19,13 @@ type Search = Promise<{ msg?: string; err?: string }>;
 
 const letters = ["أ", "ب", "ج", "د", "هـ", "و"];
 
-export default async function TeacherQuizPage({ params, searchParams }: { params: Params; searchParams: Search }) {
+export default async function TeacherQuizPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: Search;
+}) {
   await connection();
   const { id } = await params;
   const { msg, err } = await searchParams;
@@ -34,17 +40,30 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
   const lessons = courseData?.sections.flatMap((s) => s.lessons) ?? [];
   const totalPoints = questions.reduce((sum, q) => sum + Number(q.points), 0);
   const passCount = attempts.filter((a) => a.submitted_at !== null && a.passed).length;
-  const waitingCount = attempts.filter((a) => a.submitted_at !== null && !a.results_released).length;
+  const waitingCount = attempts.filter(
+    (a) => a.submitted_at !== null && !a.results_released,
+  ).length;
   const essayCount = questions.filter((q) => q.question_type === "essay").length;
 
   return (
     <div className="space-y-6">
-      <Link href={`/teacher/courses/${course.id}`} className="text-xs font-bold text-uf-ink-3 hover:text-uf-brand-ink">
+      <Link
+        href={`/teacher/courses/${course.id}`}
+        className="text-xs font-bold text-uf-ink-3 hover:text-uf-brand-ink"
+      >
         ← رجوع لإدارة الكورس
       </Link>
 
-      {msg && <p className="rounded-xl bg-uf-teal-soft px-4 py-3 text-sm font-semibold text-uf-teal-ink">{msg}</p>}
-      {err && <p className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">{err}</p>}
+      {msg && (
+        <p className="rounded-xl bg-uf-teal-soft px-4 py-3 text-sm font-semibold text-uf-teal-ink">
+          {msg}
+        </p>
+      )}
+      {err && (
+        <p className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">
+          {err}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -53,7 +72,9 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
             <h2 className="text-xl font-black text-uf-ink">📝 {quiz.title}</h2>
             <span
               className={`rounded-lg px-2.5 py-1 text-xs font-extrabold ${
-                quiz.is_published ? "bg-uf-teal-soft text-uf-teal-ink" : "bg-uf-surface-muted text-uf-ink-2"
+                quiz.is_published
+                  ? "bg-uf-teal-soft text-uf-teal-ink"
+                  : "bg-uf-surface-muted text-uf-ink-2"
               }`}
             >
               {quiz.is_published ? "منشور للطلبة" : "مسودة"}
@@ -61,12 +82,16 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
           </div>
           <p className="mt-1 text-xs font-semibold text-uf-ink-3">
             {questions.length} سؤال {essayCount > 0 ? `(منهم ${essayCount} مقالي)` : ""} • إجمالي{" "}
-            {totalPoints.toLocaleString("ar-EG")} درجة • النجاح {quiz.pass_percent}% • {attempts.length} محاولة ({passCount}{" "}
-            ناجح)
+            {totalPoints.toLocaleString("ar-EG")} درجة • النجاح {quiz.pass_percent}% •{" "}
+            {attempts.length} محاولة ({passCount} ناجح)
           </p>
           <p className="mt-1 text-[11px] font-semibold text-uf-ink-3">
-            🔒 كل طالب له {quiz.max_attempts} محاولة كحد أقصى — التصحيح التلقائي (اختيار من متعدد + صح/خطأ) بيحصل على السيرفر، والنتيجة مش بتظهر للطالب غير لما تراجعها من «نتائج الطلبة» تحت وتدوس «إظهار النتيجة للطالب».
-            {quiz.show_answers ? " وإظهار الإجابات الصحيحة مفعّل بعد اعتماد النتيجة." : " وإظهار الإجابات الصحيحة متوقف — الطالب هيشوف الدرجة بس."}
+            🔒 كل طالب له {quiz.max_attempts} محاولة كحد أقصى — التصحيح التلقائي (اختيار من متعدد +
+            صح/خطأ) بيحصل على السيرفر، والنتيجة مش بتظهر للطالب غير لما تراجعها من «نتائج الطلبة»
+            تحت وتدوس «إظهار النتيجة للطالب».
+            {quiz.show_answers
+              ? " وإظهار الإجابات الصحيحة مفعّل بعد اعتماد النتيجة."
+              : " وإظهار الإجابات الصحيحة متوقف — الطالب هيشوف الدرجة بس."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -132,7 +157,9 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-bold text-uf-ink-2">وقت الامتحان بالدقائق (اختياري)</label>
+            <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+              وقت الامتحان بالدقائق (اختياري)
+            </label>
             <input
               name="timeLimit"
               type="number"
@@ -144,7 +171,9 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-bold text-uf-ink-2">أقصى عدد محاولات للطالب *</label>
+            <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+              أقصى عدد محاولات للطالب *
+            </label>
             <input
               name="maxAttempts"
               type="number"
@@ -168,11 +197,15 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
             />
             <span>
               إظهار الإجابات الصحيحة للطالب بعد اعتماد النتيجة
-              <span className="block text-[11px] font-semibold text-uf-ink-3">لو شلتها الطالب هيشوف الدرجة والنسبة بس من غير مراجعة الإجابات.</span>
+              <span className="block text-[11px] font-semibold text-uf-ink-3">
+                لو شلتها الطالب هيشوف الدرجة والنسبة بس من غير مراجعة الإجابات.
+              </span>
             </span>
           </label>
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-bold text-uf-ink-2">ربط بدرس معين (اختياري)</label>
+            <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+              ربط بدرس معين (اختياري)
+            </label>
             <select
               name="lessonId"
               defaultValue={quiz.lesson_id ?? ""}
@@ -210,12 +243,15 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
       <section className="rounded-uf-xl border border-uf-border bg-uf-surface p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-black text-uf-ink">الأسئلة ({questions.length})</h3>
-          <p className="text-xs font-semibold text-uf-ink-3">الإجابة الصحيحة معلّمة بالأخضر — الطالب مش بيشوفها غير بعد ما تعتمد النتيجة.</p>
+          <p className="text-xs font-semibold text-uf-ink-3">
+            الإجابة الصحيحة معلّمة بالأخضر — الطالب مش بيشوفها غير بعد ما تعتمد النتيجة.
+          </p>
         </div>
 
         {questions.length === 0 ? (
           <p className="mt-4 rounded-xl bg-uf-surface-muted px-4 py-3 text-sm text-uf-ink-3">
-            لسه مفيش أسئلة — ضيف أول سؤال من الفورم اللي تحت، أو استورد أسئلتك بالجملة من Word / Excel / PDF.
+            لسه مفيش أسئلة — ضيف أول سؤال من الفورم اللي تحت، أو استورد أسئلتك بالجملة من Word /
+            Excel / PDF.
           </p>
         ) : (
           <ol className="mt-5 space-y-4">
@@ -242,7 +278,10 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                     <form action={deleteQuestionAction}>
                       <input type="hidden" name="quizId" value={quiz.id} />
                       <input type="hidden" name="questionId" value={q.id} />
-                      <button type="submit" className="text-xs font-bold text-uf-danger hover:underline">
+                      <button
+                        type="submit"
+                        className="text-xs font-bold text-uf-danger hover:underline"
+                      >
                         حذف
                       </button>
                     </form>
@@ -250,7 +289,8 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                 </div>
                 {q.question_type === "essay" ? (
                   <p className="mt-3 rounded-xl border border-uf-brand/25 bg-uf-brand-soft/60 px-3 py-2.5 text-xs font-semibold leading-6 text-uf-brand-ink">
-                    ✍️ سؤال مقالي — الطالب يكتب الإجابة و/أو يرفع صورة الحل أو ملف PDF، وإنت اللي تصححه من «نتائج الطلبة» تحت.
+                    ✍️ سؤال مقالي — الطالب يكتب الإجابة و/أو يرفع صورة الحل أو ملف PDF، وإنت اللي
+                    تصححه من «نتائج الطلبة» تحت.
                   </p>
                 ) : (
                   <ul className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -266,10 +306,18 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                           }`}
                         >
                           <span className="font-extrabold">
-                            {q.question_type === "true_false" ? (oi === 0 ? "✓" : "✗") : (letters[oi] ?? oi + 1) + ")"}
+                            {q.question_type === "true_false"
+                              ? oi === 0
+                                ? "✓"
+                                : "✗"
+                              : (letters[oi] ?? oi + 1) + ")"}
                           </span>
                           <span className="flex-1">{opt}</span>
-                          {isCorrect && <span className="text-[10px] font-extrabold text-uf-teal-ink">✓ الصحيحة</span>}
+                          {isCorrect && (
+                            <span className="text-[10px] font-extrabold text-uf-teal-ink">
+                              ✓ الصحيحة
+                            </span>
+                          )}
                         </li>
                       );
                     })}
@@ -306,7 +354,9 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
           )}
         </div>
         <p className="mt-1 text-xs font-semibold leading-6 text-uf-ink-3">
-          افتح المحاولة لبص على إجابات الطالب (والملفات المرفوعة)، صحّح المقالي لو فيه، وبعدين اضغط «إظهار النتيجة للطالب» — قبل كده الطالب مش شايف أي درجات. الدرجة اللي بتتكتب هنا بقت محفوظة تلقائيًا.
+          افتح المحاولة لبص على إجابات الطالب (والملفات المرفوعة)، صحّح المقالي لو فيه، وبعدين اضغط
+          «إظهار النتيجة للطالب» — قبل كده الطالب مش شايف أي درجات. الدرجة اللي بتتكتب هنا بقت
+          محفوظة تلقائيًا.
         </p>
         {attempts.length === 0 ? (
           <p className="mt-4 rounded-xl bg-uf-surface-muted px-4 py-3 text-sm text-uf-ink-3">
@@ -321,7 +371,10 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
               const released = Boolean(a.results_released);
               if (!a.submitted_at) {
                 return (
-                  <div key={a.id} className="rounded-uf-xl border border-uf-border bg-uf-surface-muted p-4">
+                  <div
+                    key={a.id}
+                    className="rounded-uf-xl border border-uf-border bg-uf-surface-muted p-4"
+                  >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <div className="flex flex-wrap items-center gap-2 text-sm font-black text-uf-ink">
@@ -336,10 +389,13 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                           </div>
                         )}
                         <div className="mt-1 text-[11px] font-semibold text-uf-ink-3">
-                          بدأ: {formatDateTime(a.started_at ?? a.created_at)} — لسه شغال ومسلّمش إجاباته
+                          بدأ: {formatDateTime(a.started_at ?? a.created_at)} — لسه شغال ومسلّمش
+                          إجاباته
                         </div>
                       </div>
-                      <span className="rounded-lg bg-uf-surface px-2.5 py-1 text-[11px] font-extrabold text-uf-ink-3">⏳ محاولة جارية</span>
+                      <span className="rounded-lg bg-uf-surface px-2.5 py-1 text-[11px] font-extrabold text-uf-ink-3">
+                        ⏳ محاولة جارية
+                      </span>
                     </div>
                   </div>
                 );
@@ -348,7 +404,9 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                 <div
                   key={a.id}
                   className={`rounded-uf-xl border p-4 ${
-                    released ? "border-uf-teal/30 bg-uf-teal-soft/30" : "border-uf-warning/25 bg-uf-warning-soft/30"
+                    released
+                      ? "border-uf-teal/30 bg-uf-teal-soft/30"
+                      : "border-uf-warning/25 bg-uf-warning-soft/30"
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -368,25 +426,37 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                       )}
                       <div className="mt-1 text-[11px] font-semibold text-uf-ink-3">
                         سلّم: {formatDateTime(a.submitted_at ?? a.created_at)}
-                        {released && a.released_at ? ` • اتعرضت للطالب: ${formatDateTime(a.released_at)}` : ""}
+                        {released && a.released_at
+                          ? ` • اتعرضت للطالب: ${formatDateTime(a.released_at)}`
+                          : ""}
                         {a.submitted_at ? "" : " • محاولة جارية لسه متسلّمتش"}
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
-                      <span className="rounded-lg bg-uf-surface px-2.5 py-1 text-uf-ink-2" dir="ltr">
-                        {Number(a.score).toLocaleString("ar-EG")} / {Number(a.max_score).toLocaleString("ar-EG")}
+                      <span
+                        className="rounded-lg bg-uf-surface px-2.5 py-1 text-uf-ink-2"
+                        dir="ltr"
+                      >
+                        {Number(a.score).toLocaleString("ar-EG")} /{" "}
+                        {Number(a.max_score).toLocaleString("ar-EG")}
                       </span>
-                      <span className="rounded-lg bg-uf-surface px-2.5 py-1 text-uf-brand-ink">{Math.round(Number(a.percent))}%</span>
+                      <span className="rounded-lg bg-uf-surface px-2.5 py-1 text-uf-brand-ink">
+                        {Math.round(Number(a.percent))}%
+                      </span>
                       <span
                         className={`rounded-lg px-2.5 py-1 ${
-                          a.passed ? "bg-uf-teal-soft text-uf-teal-ink" : "bg-uf-warning-soft text-uf-warning"
+                          a.passed
+                            ? "bg-uf-teal-soft text-uf-teal-ink"
+                            : "bg-uf-warning-soft text-uf-warning"
                         }`}
                       >
                         {a.passed ? "ناجح ✓" : "لم ينجح"}
                       </span>
                       <span
                         className={`rounded-lg px-2.5 py-1 ${
-                          released ? "bg-uf-teal-soft text-uf-teal-ink" : "bg-uf-gold-soft text-uf-warning"
+                          released
+                            ? "bg-uf-teal-soft text-uf-teal-ink"
+                            : "bg-uf-gold-soft text-uf-warning"
                         }`}
                       >
                         {released ? "النتيجة ظاهرة للطالب ✅" : "مستنية مراجعتك ⏳"}
@@ -394,11 +464,17 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                     </div>
                   </div>
 
-                  <details className="mt-3 rounded-xl border border-uf-border bg-uf-surface" open={!released && questions.some((q) => q.question_type === "essay")}>
+                  <details
+                    className="mt-3 rounded-xl border border-uf-border bg-uf-surface"
+                    open={!released && questions.some((q) => q.question_type === "essay")}
+                  >
                     <summary className="cursor-pointer select-none px-4 py-3 text-xs font-extrabold text-uf-brand-ink hover:underline">
                       📋 عرض إجابات الطالب وتصحيح المقالي
                     </summary>
-                    <form action={reviewQuizAttemptAction} className="border-t border-uf-border p-4">
+                    <form
+                      action={reviewQuizAttemptAction}
+                      className="border-t border-uf-border p-4"
+                    >
                       <input type="hidden" name="quizId" value={quiz.id} />
                       <input type="hidden" name="attemptId" value={a.id} />
 
@@ -411,10 +487,14 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                             const textAnswer = typeof raw === "string" ? raw : "";
                             const fileUrl = a.file_urls?.[q.id] ?? "";
                             return (
-                              <li key={q.id} className="rounded-xl border border-uf-brand/25 bg-uf-brand-soft/30 p-3.5">
+                              <li
+                                key={q.id}
+                                className="rounded-xl border border-uf-brand/25 bg-uf-brand-soft/30 p-3.5"
+                              >
                                 <div className="flex flex-wrap items-start justify-between gap-2">
                                   <p className="text-sm font-extrabold leading-7 text-uf-ink">
-                                    <span className="ml-1 text-uf-brand-ink">{qi + 1}.</span> {q.question_text}
+                                    <span className="ml-1 text-uf-brand-ink">{qi + 1}.</span>{" "}
+                                    {q.question_text}
                                   </p>
                                   <span className="shrink-0 rounded-lg bg-uf-brand-soft px-2 py-0.5 text-[11px] font-extrabold text-uf-brand-ink">
                                     مقالي — {points} درجة
@@ -424,13 +504,17 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                                   <div className="space-y-2">
                                     {textAnswer ? (
                                       <div className="rounded-lg border border-uf-border bg-uf-surface px-3 py-2.5">
-                                        <div className="mb-1 text-[10px] font-extrabold text-uf-ink-3">إجابة الطالب المكتوبة</div>
+                                        <div className="mb-1 text-[10px] font-extrabold text-uf-ink-3">
+                                          إجابة الطالب المكتوبة
+                                        </div>
                                         <p className="whitespace-pre-wrap text-sm font-semibold leading-7 text-uf-ink-2">
                                           {textAnswer}
                                         </p>
                                       </div>
                                     ) : (
-                                      <p className="text-xs font-semibold text-uf-ink-3">الطالب مكتبش إجابة نصية.</p>
+                                      <p className="text-xs font-semibold text-uf-ink-3">
+                                        الطالب مكتبش إجابة نصية.
+                                      </p>
                                     )}
                                     {fileUrl ? (
                                       <a
@@ -446,7 +530,9 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                                         📎 فيه ملف إجابة مرفوع بس الرابط مش متاح حاليًا — حدّث الصفحة.
                                       </p>
                                     ) : (
-                                      <p className="text-xs font-semibold text-uf-ink-3">الطالب مرفعش ملف.</p>
+                                      <p className="text-xs font-semibold text-uf-ink-3">
+                                        الطالب مرفعش ملف.
+                                      </p>
                                     )}
                                   </div>
                                   <div>
@@ -477,16 +563,23 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                               : typeof raw === "string" && /^[0-9]+$/.test(raw)
                                 ? Number(raw)
                                 : null;
-                          const isCorrect = selected !== null && selected === Number(q.correct_option);
+                          const isCorrect =
+                            selected !== null && selected === Number(q.correct_option);
                           return (
-                            <li key={q.id} className="rounded-xl border border-uf-border bg-uf-surface-muted/60 p-3.5">
+                            <li
+                              key={q.id}
+                              className="rounded-xl border border-uf-border bg-uf-surface-muted/60 p-3.5"
+                            >
                               <div className="flex flex-wrap items-start justify-between gap-2">
                                 <p className="text-sm font-extrabold leading-7 text-uf-ink">
-                                  <span className="ml-1 text-uf-brand-ink">{qi + 1}.</span> {q.question_text}
+                                  <span className="ml-1 text-uf-brand-ink">{qi + 1}.</span>{" "}
+                                  {q.question_text}
                                 </p>
                                 <span
                                   className={`shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${
-                                    isCorrect ? "bg-uf-teal-soft text-uf-teal-ink" : "bg-uf-danger-soft text-uf-danger"
+                                    isCorrect
+                                      ? "bg-uf-teal-soft text-uf-teal-ink"
+                                      : "bg-uf-danger-soft text-uf-danger"
                                   }`}
                                 >
                                   {isCorrect
@@ -511,7 +604,9 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                                             : "border-uf-border bg-uf-surface text-uf-ink-3"
                                       }`}
                                     >
-                                      <span className="font-extrabold">{letters[oi] ?? oi + 1})</span>
+                                      <span className="font-extrabold">
+                                        {letters[oi] ?? oi + 1})
+                                      </span>
                                       <span className="flex-1">{opt}</span>
                                       {isRight && (
                                         <span className="text-[10px] font-extrabold text-uf-teal-ink">
@@ -519,7 +614,9 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                                         </span>
                                       )}
                                       {isPicked && !isRight && (
-                                        <span className="text-[10px] font-extrabold text-uf-danger">إجابة الطالب</span>
+                                        <span className="text-[10px] font-extrabold text-uf-danger">
+                                          إجابة الطالب
+                                        </span>
                                       )}
                                     </li>
                                   );
@@ -560,7 +657,8 @@ export default async function TeacherQuizPage({ params, searchParams }: { params
                         )}
                         {released && (
                           <span className="text-[11px] font-semibold text-uf-ink-3">
-                            لو عدّلت الدرجات واضغطت «حفظ الدرجات» هتتحدث النتيجة الظاهرة للطالب على طول.
+                            لو عدّلت الدرجات واضغطت «حفظ الدرجات» هتتحدث النتيجة الظاهرة للطالب على
+                            طول.
                           </span>
                         )}
                       </div>

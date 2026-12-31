@@ -65,11 +65,22 @@ export default function ResetPasswordForm() {
         />
       </div>
       {error && (
-        <p role="alert" aria-live="polite" className="rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger">
+        <p
+          role="alert"
+          aria-live="polite"
+          className="rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger"
+        >
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" fullWidth loading={pending} disabled={pending} className="min-h-[48px]">
+      <Button
+        type="submit"
+        size="lg"
+        fullWidth
+        loading={pending}
+        disabled={pending}
+        className="min-h-[48px]"
+      >
         {pending ? "جاري الحفظ..." : "حفظ كلمة المرور والدخول"}
       </Button>
     </form>

@@ -11,7 +11,10 @@ const PATH = "/notifications";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type NotifCtx =
-  | { session: NonNullable<Awaited<ReturnType<typeof getSession>>>; supabase: Awaited<ReturnType<typeof createClient>> }
+  | {
+      session: NonNullable<Awaited<ReturnType<typeof getSession>>>;
+      supabase: Awaited<ReturnType<typeof createClient>>;
+    }
   | { error: string };
 
 async function notifClient(): Promise<NotifCtx> {
@@ -28,7 +31,11 @@ function fail(text: string): never {
 
 function rpcErrorText(raw: string): string {
   const msg = raw.toLowerCase();
-  if (msg.includes("could not find") || msg.includes("schema cache") || msg.includes("does not exist")) {
+  if (
+    msg.includes("could not find") ||
+    msg.includes("schema cache") ||
+    msg.includes("does not exist")
+  ) {
     return "نظام الإشعارات لسه مش متفعّل — شغّل ملف patch_full_platform.sql في Supabase الأول";
   }
   if (msg.includes("logged in")) return "لازم تسجّل الدخول الأول";

@@ -26,7 +26,10 @@ function first<T>(value: T | T[] | null | undefined): T | null {
 }
 
 type RawTeacher = Pick<Profile, "id" | "full_name" | "avatar_url"> & {
-  teacher_profiles?: Pick<TeacherProfile, "subject" | "bio" | "experience_years"> | Pick<TeacherProfile, "subject" | "bio" | "experience_years">[] | null;
+  teacher_profiles?:
+    | Pick<TeacherProfile, "subject" | "bio" | "experience_years">
+    | Pick<TeacherProfile, "subject" | "bio" | "experience_years">[]
+    | null;
 };
 
 function mapTeacher(raw: RawTeacher | RawTeacher[] | null | undefined): CourseTeacher | null {
@@ -59,7 +62,10 @@ export type DemoTeacherItem = {
 export async function getCategories(): Promise<Category[]> {
   if (!isSupabaseConfigured()) return demoCategories;
   const supabase = await createClient();
-  const { data } = await supabase.from("categories").select("id,name,slug,icon,sort_order").order("sort_order");
+  const { data } = await supabase
+    .from("categories")
+    .select("id,name,slug,icon,sort_order")
+    .order("sort_order");
   return (data as Category[]) ?? [];
 }
 
@@ -80,7 +86,11 @@ export async function getPublishedCourses(opts?: {
     if (opts?.teacherId) list = list.filter((c) => c.teacher_id === opts.teacherId);
     if (q) {
       const needle = q.toLowerCase();
-      list = list.filter((c) => c.title.toLowerCase().includes(needle) || (c.description ?? "").toLowerCase().includes(needle));
+      list = list.filter(
+        (c) =>
+          c.title.toLowerCase().includes(needle) ||
+          (c.description ?? "").toLowerCase().includes(needle),
+      );
     }
     return list;
   }
@@ -89,12 +99,20 @@ export async function getPublishedCourses(opts?: {
 
   let categoryId: number | null = null;
   if (opts?.categorySlug) {
-    const { data: cat } = await supabase.from("categories").select("id").eq("slug", opts.categorySlug).maybeSingle();
+    const { data: cat } = await supabase
+      .from("categories")
+      .select("id")
+      .eq("slug", opts.categorySlug)
+      .maybeSingle();
     if (!cat) return [];
     categoryId = cat.id;
   }
 
-  let query = supabase.from("courses").select(COURSE_SELECT).eq("status", "published").order("published_at", { ascending: false });
+  let query = supabase
+    .from("courses")
+    .select(COURSE_SELECT)
+    .eq("status", "published")
+    .order("published_at", { ascending: false });
   if (categoryId) query = query.eq("category_id", categoryId);
   if (opts?.teacherId) query = query.eq("teacher_id", opts.teacherId);
   if (q) {
@@ -108,7 +126,10 @@ export async function getPublishedCourses(opts?: {
   const ids = data.map((r) => r.id as string);
   const stats = new Map<string, { count: number; minutes: number }>();
   if (ids.length) {
-    const { data: outlines } = await supabase.from("lesson_outline").select("course_id, duration_seconds").in("course_id", ids);
+    const { data: outlines } = await supabase
+      .from("lesson_outline")
+      .select("course_id, duration_seconds")
+      .in("course_id", ids);
     for (const row of outlines ?? []) {
       const key = row.course_id as string;
       const cur = stats.get(key) ?? { count: 0, minutes: 0 };
@@ -119,7 +140,10 @@ export async function getPublishedCourses(opts?: {
   }
 
   return data.map((row) => {
-    const r = row as unknown as Course & { category: Category | Category[] | null; teacher: RawTeacher | RawTeacher[] | null };
+    const r = row as unknown as Course & {
+      category: Category | Category[] | null;
+      teacher: RawTeacher | RawTeacher[] | null;
+    };
     const st = stats.get(r.id) ?? { count: 0, minutes: 0 };
     return {
       ...r,
@@ -168,10 +192,17 @@ export async function getCourseBySlug(slug: string): Promise<CourseDetail | null
   }
   if (!row) return null;
 
-  const r = row as unknown as Course & { category: Category | Category[] | null; teacher: RawTeacher | RawTeacher[] | null };
+  const r = row as unknown as Course & {
+    category: Category | Category[] | null;
+    teacher: RawTeacher | RawTeacher[] | null;
+  };
 
   const [{ data: sections }, { data: lessons }] = await Promise.all([
-    supabase.from("sections").select("id, course_id, title, position").eq("course_id", r.id).order("position"),
+    supabase
+      .from("sections")
+      .select("id, course_id, title, position")
+      .eq("course_id", r.id)
+      .order("position"),
     supabase
       .from("lesson_outline")
       .select("id, course_id, section_id, title, type, duration_seconds, is_free_preview, position")
@@ -197,13 +228,24 @@ export async function getCourseBySlug(slug: string): Promise<CourseDetail | null
 
 export async function getTeachers(): Promise<DemoTeacherItem[]> {
   if (!isSupabaseConfigured()) {
-    return demoTeachers.map(({ id, full_name, avatar_url, subject, bio, experience_years, courses_count }) => ({
-      id, full_name, avatar_url: avatar_url ?? null, subject, bio, experience_years, courses_count,
-    }));
+    return demoTeachers.map(
+      ({ id, full_name, avatar_url, subject, bio, experience_years, courses_count }) => ({
+        id,
+        full_name,
+        avatar_url: avatar_url ?? null,
+        subject,
+        bio,
+        experience_years,
+        courses_count,
+      }),
+    );
   }
 
   const supabase = await createClient();
-  const { data: published } = await supabase.from("courses").select("teacher_id").eq("status", "published");
+  const { data: published } = await supabase
+    .from("courses")
+    .select("teacher_id")
+    .eq("status", "published");
   const counts = new Map<string, number>();
   for (const row of published ?? []) {
     const id = row.teacher_id as string;
@@ -237,7 +279,9 @@ export async function getTeachers(): Promise<DemoTeacherItem[]> {
 
   const { data, error } = await supabase
     .from("teacher_profiles")
-    .select("subject, bio, experience_years, profiles!teacher_profiles_id_fkey(id, full_name, avatar_url)")
+    .select(
+      "subject, bio, experience_years, profiles!teacher_profiles_id_fkey(id, full_name, avatar_url)",
+    )
     .eq("is_approved", true);
   if (error || !data) return [];
 
@@ -266,7 +310,9 @@ export async function getTeachers(): Promise<DemoTeacherItem[]> {
   return result;
 }
 
-export async function getTeacherById(id: string): Promise<{ teacher: DemoTeacherItem; courses: CourseCardData[] } | null> {
+export async function getTeacherById(
+  id: string,
+): Promise<{ teacher: DemoTeacherItem; courses: CourseCardData[] } | null> {
   if (!isSupabaseConfigured()) {
     const t = demoTeachers.find((x) => x.id === id);
     if (!t) return null;
@@ -317,7 +363,9 @@ export async function getTeacherById(id: string): Promise<{ teacher: DemoTeacher
 
   const { data: tp } = await supabase
     .from("teacher_profiles")
-    .select("subject, bio, experience_years, is_approved, profiles!teacher_profiles_id_fkey(id, full_name, avatar_url)")
+    .select(
+      "subject, bio, experience_years, is_approved, profiles!teacher_profiles_id_fkey(id, full_name, avatar_url)",
+    )
     .eq("id", id)
     .maybeSingle();
   if (!tp || !tp.is_approved) return null;
@@ -380,7 +428,12 @@ export async function getLearnData(courseId: string): Promise<LearnData> {
         course_id: s.course_id,
         title: s.title,
         position: s.position,
-        lessons: s.lessons.map((l) => ({ ...l, video_url: null, content_url: null, text_content: "محتوى تجريبي — اربط Supabase لعرض الدروس الحقيقية." })),
+        lessons: s.lessons.map((l) => ({
+          ...l,
+          video_url: null,
+          content_url: null,
+          text_content: "محتوى تجريبي — اربط Supabase لعرض الدروس الحقيقية.",
+        })),
       })),
       quizzes: [],
       progress: [],
@@ -402,10 +455,16 @@ export async function getLearnData(courseId: string): Promise<LearnData> {
     .maybeSingle();
   if (!courseRow) return { status: "notfound" };
 
-  const course = courseRow as unknown as Course & { teacher: { id: string; full_name: string } | { id: string; full_name: string }[] | null };
+  const course = courseRow as unknown as Course & {
+    teacher: { id: string; full_name: string } | { id: string; full_name: string }[] | null;
+  };
   const teacher = first(course.teacher);
 
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
   const role = (profile?.role ?? "student") as string;
 
   let allowed = role === "admin" || course.teacher_id === user.id;
@@ -420,31 +479,40 @@ export async function getLearnData(courseId: string): Promise<LearnData> {
   }
   if (!allowed) return { status: "forbidden" };
 
-  const [{ data: sections }, { data: lessons }, { data: progressRows }, { data: liveRows }, { data: assignmentRowsRaw }] =
-    await Promise.all([
-      supabase.from("sections").select("id, course_id, title, position").eq("course_id", courseId).order("position"),
-      supabase.from("lessons").select("*").eq("course_id", courseId).order("position"),
-      supabase
-        .from("lesson_progress")
-        .select("lesson_id, last_viewed_at, completed_at")
-        .eq("student_id", user.id)
-        .eq("course_id", courseId),
-      supabase
-        .from("live_sessions")
-        .select("id, course_id, title, start_at, end_at")
-        .eq("course_id", courseId)
-        .gt("end_at", new Date().toISOString())
-        .order("start_at", { ascending: true })
-        .limit(10),
-      // ملاحظة: جدول assignments ممكن يكون لسه مش متعمل (patch_assignments.sql) — الخطأ بيتجاهل وترجع قائمة فاضية
-      supabase
-        .from("assignments")
-        .select("id, title, due_at, max_grade, created_at")
-        .eq("course_id", courseId)
-        .eq("is_published", true)
-        .order("position", { ascending: true })
-        .order("created_at", { ascending: true }),
-    ]);
+  const [
+    { data: sections },
+    { data: lessons },
+    { data: progressRows },
+    { data: liveRows },
+    { data: assignmentRowsRaw },
+  ] = await Promise.all([
+    supabase
+      .from("sections")
+      .select("id, course_id, title, position")
+      .eq("course_id", courseId)
+      .order("position"),
+    supabase.from("lessons").select("*").eq("course_id", courseId).order("position"),
+    supabase
+      .from("lesson_progress")
+      .select("lesson_id, last_viewed_at, completed_at")
+      .eq("student_id", user.id)
+      .eq("course_id", courseId),
+    supabase
+      .from("live_sessions")
+      .select("id, course_id, title, start_at, end_at")
+      .eq("course_id", courseId)
+      .gt("end_at", new Date().toISOString())
+      .order("start_at", { ascending: true })
+      .limit(10),
+    // ملاحظة: جدول assignments ممكن يكون لسه مش متعمل (patch_assignments.sql) — الخطأ بيتجاهل وترجع قائمة فاضية
+    supabase
+      .from("assignments")
+      .select("id, title, due_at, max_grade, created_at")
+      .eq("course_id", courseId)
+      .eq("is_published", true)
+      .order("position", { ascending: true })
+      .order("created_at", { ascending: true }),
+  ]);
 
   const allLessons = (lessons as Lesson[] | null) ?? [];
 
@@ -452,7 +520,9 @@ export async function getLearnData(courseId: string): Promise<LearnData> {
   const withSignedPdfs = await Promise.all(
     allLessons.map(async (l) => {
       if (l.type === "pdf" && l.content_url && !/^https?:\/\//i.test(l.content_url)) {
-        const { data: signed } = await supabase.storage.from("course-files").createSignedUrl(l.content_url, 60 * 60 * 4);
+        const { data: signed } = await supabase.storage
+          .from("course-files")
+          .createSignedUrl(l.content_url, 60 * 60 * 4);
         return { ...l, content_url: signed?.signedUrl ?? null };
       }
       return l;
@@ -464,7 +534,9 @@ export async function getLearnData(courseId: string): Promise<LearnData> {
     lessons: withSignedPdfs.filter((l) => l.section_id === sec.id),
   }));
 
-  const { data: quizData } = await supabase.rpc("get_course_quizzes_for_student", { p_course_id: courseId });
+  const { data: quizData } = await supabase.rpc("get_course_quizzes_for_student", {
+    p_course_id: courseId,
+  });
   const quizzes = (Array.isArray(quizData) ? quizData : []) as CourseQuizSummary[];
 
   const progress = ((progressRows as LearnLessonProgress[] | null) ?? []).map((p) => ({
@@ -477,7 +549,13 @@ export async function getLearnData(courseId: string): Promise<LearnData> {
   const liveSessions = (liveRows as LiveSessionPublic[] | null) ?? [];
 
   // الواجبات المنشورة + حالة تسليم الطالب الحالي
-  type RawAssignmentRow = { id: string; title: string; due_at: string | null; max_grade: number; created_at: string };
+  type RawAssignmentRow = {
+    id: string;
+    title: string;
+    due_at: string | null;
+    max_grade: number;
+    created_at: string;
+  };
   const assignmentRows = (assignmentRowsRaw as RawAssignmentRow[] | null) ?? [];
   let assignments: CourseAssignmentSummary[] = [];
   if (assignmentRows.length > 0) {
@@ -563,7 +641,11 @@ export async function getStudentAssignmentDetail(
     .maybeSingle();
   if (!courseRow) return { status: "notfound" };
 
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", userId)
+    .maybeSingle();
   const role = (profile?.role ?? "student") as string;
   const isOwnerPreview = role === "admin" || courseRow.teacher_id === userId;
   let allowed = isOwnerPreview;
@@ -580,7 +662,9 @@ export async function getStudentAssignmentDetail(
 
   const { data: row } = await supabase
     .from("assignments")
-    .select("id, course_id, title, description, due_at, max_grade, is_published, attachment_url, created_at")
+    .select(
+      "id, course_id, title, description, due_at, max_grade, is_published, attachment_url, created_at",
+    )
     .eq("id", assignmentId)
     .eq("course_id", courseId)
     .maybeSingle();

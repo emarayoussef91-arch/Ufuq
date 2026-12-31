@@ -35,7 +35,9 @@ export function isObjectiveQuestion(type: string | null | undefined): boolean {
 }
 
 /** يحدد إذا كان الطالب لسه يقدر يحل الامتحان (محاولات متبقية ولم ينجح بعد) */
-export function canAttemptExam(row: Pick<StudentExamRow, "max_attempts" | "attempts_count" | "passed">): boolean {
+export function canAttemptExam(
+  row: Pick<StudentExamRow, "max_attempts" | "attempts_count" | "passed">,
+): boolean {
   const max = Math.max(1, Number(row.max_attempts) || 1);
   const used = Math.max(0, Number(row.attempts_count) || 0);
   if (row.passed) return false;
@@ -86,7 +88,12 @@ export function buildQuizAnswersPayload(
     } else {
       const chosen = answers[q.id];
       const optionCount = Array.isArray(q.options) ? q.options.length : 0;
-      if (typeof chosen === "number" && Number.isInteger(chosen) && chosen >= 0 && chosen < optionCount) {
+      if (
+        typeof chosen === "number" &&
+        Number.isInteger(chosen) &&
+        chosen >= 0 &&
+        chosen < optionCount
+      ) {
         payload[q.id] = chosen;
       }
     }

@@ -31,8 +31,10 @@ function contentTypeFor(ext: string): string {
 
 function translateAssignmentError(raw: string): string {
   const msg = (raw ?? "").toLowerCase();
-  if (msg.includes("already reviewed")) return "المدرس صحح الواجب ده خلاص — مش متاح تعدّل التسليم بعد التصحيح";
-  if (msg.includes("already submitted")) return "انت سلّمت الواجب ده قبل كده — حدّث الصفحة وحاول تاني";
+  if (msg.includes("already reviewed"))
+    return "المدرس صحح الواجب ده خلاص — مش متاح تعدّل التسليم بعد التصحيح";
+  if (msg.includes("already submitted"))
+    return "انت سلّمت الواجب ده قبل كده — حدّث الصفحة وحاول تاني";
   if (msg.includes("not enrolled")) return "الواجب ده متاح للطلبة المشتركين في الكورس فقط";
   if (msg.includes("not published")) return "الواجب ده مش متاح حاليًا";
   if (msg.includes("assignment not found")) return "الواجب غير موجود";
@@ -50,7 +52,8 @@ function translateAssignmentError(raw: string): string {
 }
 
 export async function submitAssignmentAction(formData: FormData): Promise<SubmitAssignmentResult> {
-  if (!isSupabaseConfigured()) return { ok: false, error: "الواجبات متاحة بعد ربط قاعدة البيانات." };
+  if (!isSupabaseConfigured())
+    return { ok: false, error: "الواجبات متاحة بعد ربط قاعدة البيانات." };
 
   const assignmentId = String(formData.get("assignmentId") ?? "").trim();
   const courseId = String(formData.get("courseId") ?? "").trim();
@@ -58,7 +61,8 @@ export async function submitAssignmentAction(formData: FormData): Promise<Submit
 
   const session = await getSession();
   if (!session) return { ok: false, error: "لازم تسجّل الدخول الأول" };
-  if (session.isDemo) return { ok: false, error: "ده وضع تجريبي — الواجبات بتتفعّل بعد ربط Supabase." };
+  if (session.isDemo)
+    return { ok: false, error: "ده وضع تجريبي — الواجبات بتتفعّل بعد ربط Supabase." };
 
   const answerText = String(formData.get("answerText") ?? "").trim();
   if (answerText.length > 5000) {
@@ -71,7 +75,10 @@ export async function submitAssignmentAction(formData: FormData): Promise<Submit
   const file = formData.get("file");
   if (file instanceof File && file.size > 0) {
     if (file.size > MAX_FILE_BYTES) {
-      return { ok: false, error: "حجم ملف الإجابة أكبر من 10 ميجا — اضغط الملف أو صوّره بجودة أقل وحاول تاني" };
+      return {
+        ok: false,
+        error: "حجم ملف الإجابة أكبر من 10 ميجا — اضغط الملف أو صوّره بجودة أقل وحاول تاني",
+      };
     }
     const ext = detectExt(file);
     if (!ext) {
@@ -79,21 +86,31 @@ export async function submitAssignmentAction(formData: FormData): Promise<Submit
     }
 
     const path = `${assignmentId}/${session.userId}/${Date.now()}.${ext}`;
-    const { error: uploadError } = await supabase.storage.from("assignment-files").upload(path, file, {
-      cacheControl: "3600",
-      upsert: false,
-      contentType: file.type || contentTypeFor(ext),
-    });
+    const { error: uploadError } = await supabase.storage
+      .from("assignment-files")
+      .upload(path, file, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: file.type || contentTypeFor(ext),
+      });
     if (uploadError) {
       const m = (uploadError.message ?? "").toLowerCase();
       if (m.includes("bucket") || m.includes("not found")) {
         return {
           ok: false,
-          error: "مساحة رفع ملفات الواجبات لسه مش متفعّلة — الإدارة لازم تشغّل ملف patch_assignments.sql في Supabase",
+          error:
+            "مساحة رفع ملفات الواجبات لسه مش متفعّلة — الإدارة لازم تشغّل ملف patch_assignments.sql في Supabase",
         };
       }
-      if (m.includes("row-level security") || m.includes("row level security") || m.includes("policy")) {
-        return { ok: false, error: "مش مسموح ترفع ملف للواجب ده — تأكد إنك مشترك في الكورس وإن الواجب متاح" };
+      if (
+        m.includes("row-level security") ||
+        m.includes("row level security") ||
+        m.includes("policy")
+      ) {
+        return {
+          ok: false,
+          error: "مش مسموح ترفع ملف للواجب ده — تأكد إنك مشترك في الكورس وإن الواجب متاح",
+        };
       }
       return { ok: false, error: "تعذر رفع ملف الإجابة — جرّب تاني أو ارفع ملف أصغر" };
     }

@@ -24,11 +24,16 @@ export async function uploadAssignmentAttachment(
 }
 
 /** حذف مجموعة ملفات من bucket (best effort — الأخطاء مش بتوقف العملية) */
-export async function removeStorageObjects(supabase: Supabase, bucket: string, paths: string[]): Promise<void> {
+export async function removeStorageObjects(
+  supabase: Supabase,
+  bucket: string,
+  paths: string[],
+): Promise<void> {
   const clean = Array.from(
     new Set(
       paths.filter(
-        (p): p is string => typeof p === "string" && p.length > 0 && !/^https?:\/\//i.test(p) && !p.includes(".."),
+        (p): p is string =>
+          typeof p === "string" && p.length > 0 && !/^https?:\/\//i.test(p) && !p.includes(".."),
       ),
     ),
   );

@@ -23,7 +23,10 @@ import {
   studentContactLine,
 } from "./report-format";
 
-function questionTypeBadge(type: QuestionAnalysisRow["questionType"]): { label: string; cls: string } {
+function questionTypeBadge(type: QuestionAnalysisRow["questionType"]): {
+  label: string;
+  cls: string;
+} {
   if (type === "essay") return { label: "مقالي", cls: "rpt-badge rpt-badge-violet" };
   if (type === "true_false") return { label: "صح / خطأ", cls: "rpt-badge rpt-badge-green" };
   return { label: "اختيار من متعدد", cls: "rpt-badge rpt-badge-indigo" };
@@ -56,7 +59,8 @@ function QuestionAnalysisTable({ questions }: { questions: QuestionAnalysisRow[]
             const badge = questionTypeBadge(q.questionType);
             const isEssay = q.questionType === "essay";
             const success = q.successRate;
-            const fillCls = success === null ? "" : success < 50 ? " is-low" : success < 70 ? " is-mid" : "";
+            const fillCls =
+              success === null ? "" : success < 50 ? " is-low" : success < 70 ? " is-mid" : "";
             return (
               <tr key={q.questionId} className={questionRowClass(q)}>
                 <td className="rpt-center rpt-num">{fmtNum(q.index)}</td>
@@ -88,20 +92,23 @@ function QuestionAnalysisTable({ questions }: { questions: QuestionAnalysisRow[]
                   {isEssay ? (
                     <>
                       <div>
-                        تم تصحيحه: <b>{fmtNum(q.gradedCount)}</b> من {fmtNum(q.submittedCount)} محاولة
+                        تم تصحيحه: <b>{fmtNum(q.gradedCount)}</b> من {fmtNum(q.submittedCount)}{" "}
+                        محاولة
                       </div>
                       <div className="rpt-subline">
-                        فيه إجابة مكتوبة: {fmtNum(q.answeredCount)} • بدون إجابة: {fmtNum(q.blankCount)}
+                        فيه إجابة مكتوبة: {fmtNum(q.answeredCount)} • بدون إجابة:{" "}
+                        {fmtNum(q.blankCount)}
                       </div>
                     </>
                   ) : (
                     <>
                       <div>
-                        صح: <b>{fmtNum(q.correctCount)}</b> • خطأ: <b>{fmtNum(q.wrongCount)}</b> • فارغ:{" "}
-                        <b>{fmtNum(q.blankCount)}</b>
+                        صح: <b>{fmtNum(q.correctCount)}</b> • خطأ: <b>{fmtNum(q.wrongCount)}</b> •
+                        فارغ: <b>{fmtNum(q.blankCount)}</b>
                       </div>
                       <div className="rpt-subline">
-                        الإجابة الصحيحة: {q.correctOptionText ?? "—"} • من {fmtNum(q.submittedCount)} محاولة
+                        الإجابة الصحيحة: {q.correctOptionText ?? "—"} • من{" "}
+                        {fmtNum(q.submittedCount)} محاولة
                       </div>
                     </>
                   )}
@@ -111,7 +118,8 @@ function QuestionAnalysisTable({ questions }: { questions: QuestionAnalysisRow[]
                     <span className="rpt-muted">—</span>
                   ) : (
                     <>
-                      {fmtNum(q.avgEarned, 2)} <span className="rpt-muted">/ {fmtNum(q.points, 2)}</span>
+                      {fmtNum(q.avgEarned, 2)}{" "}
+                      <span className="rpt-muted">/ {fmtNum(q.points, 2)}</span>
                     </>
                   )}
                 </td>
@@ -122,9 +130,14 @@ function QuestionAnalysisTable({ questions }: { questions: QuestionAnalysisRow[]
                     <>
                       <div className="rpt-mini">
                         <div className="rpt-mini-track">
-                          <div className={`rpt-mini-fill${fillCls}`} style={{ width: `${Math.max(0, Math.min(100, success))}%` }} />
+                          <div
+                            className={`rpt-mini-fill${fillCls}`}
+                            style={{ width: `${Math.max(0, Math.min(100, success))}%` }}
+                          />
                         </div>
-                        <span className={`rpt-pct ${success < 50 ? "rpt-pct-rose" : success < 70 ? "rpt-pct-amber" : "rpt-pct-green"}`}>
+                        <span
+                          className={`rpt-pct ${success < 50 ? "rpt-pct-rose" : success < 70 ? "rpt-pct-amber" : "rpt-pct-green"}`}
+                        >
                           {fmtPercent(success)}
                         </span>
                       </div>
@@ -161,7 +174,10 @@ function FollowUpTable({ rows }: { rows: QuizStudentReportRow[] }) {
             const badge = quizRowBadge(row);
             const contact = studentContactLine(row.student);
             return (
-              <tr key={row.student.student_id} className={row.status === "pending_approval" ? "rpt-row-amber" : ""}>
+              <tr
+                key={row.student.student_id}
+                className={row.status === "pending_approval" ? "rpt-row-amber" : ""}
+              >
                 <td className="rpt-center rpt-num">{fmtNum(i + 1)}</td>
                 <td>
                   <div className="rpt-name">{row.student.full_name}</div>
@@ -176,10 +192,14 @@ function FollowUpTable({ rows }: { rows: QuizStudentReportRow[] }) {
                 </td>
                 <td className="rpt-center">
                   {row.status === "released" && row.percent !== null ? (
-                    <span className={pctClass(resultTone(row.passed))}>{fmtPercent(row.percent)}</span>
+                    <span className={pctClass(resultTone(row.passed))}>
+                      {fmtPercent(row.percent)}
+                    </span>
                   ) : row.status === "pending_approval" && row.tentativePercent !== null ? (
                     <>
-                      <span className="rpt-pct rpt-pct-amber">{fmtPercent(row.tentativePercent)}</span>{" "}
+                      <span className="rpt-pct rpt-pct-amber">
+                        {fmtPercent(row.tentativePercent)}
+                      </span>{" "}
                       <span className="rpt-note-inline">مبدئي</span>
                     </>
                   ) : (
@@ -250,11 +270,14 @@ function StudentsTable({ rows }: { rows: QuizStudentReportRow[] }) {
                   <span className={badge.cls}>{badge.label}</span>
                   {row.attemptsCount > 1 && (
                     <span className="rpt-subline">
-                      المحاولة المحتسبة: {fmtNum(row.attemptNumber ?? 1)} من {fmtNum(row.attemptsCount)} مُسلّمة
+                      المحاولة المحتسبة: {fmtNum(row.attemptNumber ?? 1)} من{" "}
+                      {fmtNum(row.attemptsCount)} مُسلّمة
                     </span>
                   )}
                   {row.inProgressCount > 0 && (
-                    <span className="rpt-subline">فيه {fmtNum(row.inProgressCount)} محاولة لسه شغّالة</span>
+                    <span className="rpt-subline">
+                      فيه {fmtNum(row.inProgressCount)} محاولة لسه شغّالة
+                    </span>
                   )}
                 </td>
                 <td className="rpt-center rpt-num">
@@ -266,14 +289,20 @@ function StudentsTable({ rows }: { rows: QuizStudentReportRow[] }) {
                 </td>
                 <td className="rpt-center">
                   {row.status === "released" && row.percent !== null ? (
-                    <span className={pctClass(resultTone(row.passed))}>{fmtPercent(row.percent)}</span>
+                    <span className={pctClass(resultTone(row.passed))}>
+                      {fmtPercent(row.percent)}
+                    </span>
                   ) : (
                     <span className="rpt-muted">—</span>
                   )}
                 </td>
                 <td className="rpt-center rpt-nowrap">
                   {row.status === "released" ? (
-                    <span className={row.passed ? "rpt-badge rpt-badge-green" : "rpt-badge rpt-badge-rose"}>
+                    <span
+                      className={
+                        row.passed ? "rpt-badge rpt-badge-green" : "rpt-badge rpt-badge-rose"
+                      }
+                    >
                       {row.passed ? "ناجح" : "راسب"}
                     </span>
                   ) : (
@@ -283,7 +312,9 @@ function StudentsTable({ rows }: { rows: QuizStudentReportRow[] }) {
                 <td className="rpt-center rpt-nowrap">
                   {row.status === "pending_approval" && row.tentativePercent !== null ? (
                     <>
-                      <span className="rpt-pct rpt-pct-amber">{fmtPercent(row.tentativePercent)}</span>{" "}
+                      <span className="rpt-pct rpt-pct-amber">
+                        {fmtPercent(row.tentativePercent)}
+                      </span>{" "}
                       <span className="rpt-note-inline">مبدئي</span>
                     </>
                   ) : (
@@ -291,7 +322,11 @@ function StudentsTable({ rows }: { rows: QuizStudentReportRow[] }) {
                   )}
                 </td>
                 <td className="rpt-center rpt-nowrap">
-                  {row.submittedAt ? fmtDateTime(row.submittedAt) : <span className="rpt-muted">—</span>}
+                  {row.submittedAt ? (
+                    fmtDateTime(row.submittedAt)
+                  ) : (
+                    <span className="rpt-muted">—</span>
+                  )}
                 </td>
                 <td className="rpt-center rpt-num">
                   {row.rank !== null ? fmtNum(row.rank) : <span className="rpt-muted">—</span>}
@@ -315,8 +350,9 @@ function StudentsTable({ rows }: { rows: QuizStudentReportRow[] }) {
         <tfoot>
           <tr>
             <td colSpan={10}>
-              الإجمالي: {fmtNum(rows.length)} طالب — معتمد: {fmtNum(rows.filter((r) => r.status === "released").length)} • بانتظار
-              الاعتماد: {fmtNum(rows.filter((r) => r.status === "pending_approval").length)} • لم يبدأ:{" "}
+              الإجمالي: {fmtNum(rows.length)} طالب — معتمد:{" "}
+              {fmtNum(rows.filter((r) => r.status === "released").length)} • بانتظار الاعتماد:{" "}
+              {fmtNum(rows.filter((r) => r.status === "pending_approval").length)} • لم يبدأ:{" "}
               {fmtNum(rows.filter((r) => r.status === "not_started").length)} • بدأ ولم يسلّم:{" "}
               {fmtNum(rows.filter((r) => r.status === "in_progress").length)}
             </td>
@@ -345,9 +381,24 @@ export default function QuizReportView({
   const followUpRows = rows.filter((r) => r.needsFollowUp);
   const csvHref = `${basePath}/reports/export?type=quiz&id=${encodeURIComponent(quiz.id)}`;
 
-  const avgTone: KpiTone = summary.avgPercent === null ? "slate" : summary.avgPercent >= 65 ? "green" : summary.avgPercent >= 50 ? "amber" : "rose";
-  const passTone: KpiTone = summary.passRate === null ? "slate" : summary.passRate >= 65 ? "green" : summary.passRate >= 50 ? "amber" : "rose";
-  const partTone: KpiTone = summary.participationRate >= 80 ? "green" : summary.participationRate >= 50 ? "amber" : "rose";
+  const avgTone: KpiTone =
+    summary.avgPercent === null
+      ? "slate"
+      : summary.avgPercent >= 65
+        ? "green"
+        : summary.avgPercent >= 50
+          ? "amber"
+          : "rose";
+  const passTone: KpiTone =
+    summary.passRate === null
+      ? "slate"
+      : summary.passRate >= 65
+        ? "green"
+        : summary.passRate >= 50
+          ? "amber"
+          : "rose";
+  const partTone: KpiTone =
+    summary.participationRate >= 80 ? "green" : summary.participationRate >= 50 ? "amber" : "rose";
 
   return (
     <ReportShell
@@ -368,7 +419,14 @@ export default function QuizReportView({
           { label: `إجمالي الدرجات: ${fmtNum(totalPoints, 2)}`, tone: "indigo" },
           { label: `${fmtNum(questions.length)} سؤال`, tone: "indigo" },
           { label: `حتى ${fmtNum(quiz.max_attempts)} محاولة`, tone: "indigo" },
-          ...(quiz.time_limit_minutes ? [{ label: `المدة: ${fmtNum(quiz.time_limit_minutes)} دقيقة`, tone: "indigo" as const }] : []),
+          ...(quiz.time_limit_minutes
+            ? [
+                {
+                  label: `المدة: ${fmtNum(quiz.time_limit_minutes)} دقيقة`,
+                  tone: "indigo" as const,
+                },
+              ]
+            : []),
           quiz.is_published
             ? { label: "منشور للطلبة", tone: "green" as const }
             : { label: "مسودة (غير منشور)", tone: "amber" as const },
@@ -384,35 +442,38 @@ export default function QuizReportView({
         audience={audience}
       />
 
-      {warnings.length > 0 && (
-        <ReportBanner tone="rose">
-          ⚠️ {warnings.join(" — ")}
-        </ReportBanner>
-      )}
+      {warnings.length > 0 && <ReportBanner tone="rose">⚠️ {warnings.join(" — ")}</ReportBanner>}
 
       {!quiz.is_published && (
         <ReportBanner tone="amber">
-          ⚠️ الامتحان نفسه لسه مسودة (مش منشور للطلبة) — أي محاولات موجودة هنا ممكن تكون من تجارب قديمة أو قبل إرجاعه مسودة.
+          ⚠️ الامتحان نفسه لسه مسودة (مش منشور للطلبة) — أي محاولات موجودة هنا ممكن تكون من تجارب
+          قديمة أو قبل إرجاعه مسودة.
         </ReportBanner>
       )}
 
       {report.isDraft ? (
         <ReportBanner tone="amber">
-          ⚠️ <b>تقرير مبدئي:</b> فيه {fmtNum(summary.pendingCount)} طالب نتيجتهم مُسلّمة ولسه <b>بانتظار اعتمادك</b> — النتائج دي مش داخلة في
-          الإحصائيات والتوزيع والترتيب، ولسه مش ظاهرة للطالب. اعتمد النتائج من صفحة الامتحان (فيها {fmtNum(summary.pendingCount)} محاولة
+          ⚠️ <b>تقرير مبدئي:</b> فيه {fmtNum(summary.pendingCount)} طالب نتيجتهم مُسلّمة ولسه{" "}
+          <b>بانتظار اعتمادك</b> — النتائج دي مش داخلة في الإحصائيات والتوزيع والترتيب، ولسه مش
+          ظاهرة للطالب. اعتمد النتائج من صفحة الامتحان (فيها {fmtNum(summary.pendingCount)} محاولة
           مستنية مراجعتك)، وبعدين حدّث التقرير ده تاني.
         </ReportBanner>
       ) : summary.releasedCount > 0 ? (
         <ReportBanner tone="green">
-          ✅ <b>تقرير نهائي:</b> كل النتائج المُسلّمة ({fmtNum(summary.releasedCount)}) معتمدة وظاهرة للطلبة، ومفيش محاولات مُسلّمة مستنية الاعتماد.
+          ✅ <b>تقرير نهائي:</b> كل النتائج المُسلّمة ({fmtNum(summary.releasedCount)}) معتمدة وظاهرة
+          للطلبة، ومفيش محاولات مُسلّمة مستنية الاعتماد.
         </ReportBanner>
       ) : (
         <ReportBanner tone="slate">
-          ℹ️ لسه مفيش نتائج معتمدة للامتحان ده — التقرير هيتحدّث تلقائيًا أول ما الطلبة تسلّم وتعتمد النتائج.
+          ℹ️ لسه مفيش نتائج معتمدة للامتحان ده — التقرير هيتحدّث تلقائيًا أول ما الطلبة تسلّم وتعتمد
+          النتائج.
         </ReportBanner>
       )}
 
-      <ReportSection title="ملخص الأداء" sub="الإحصائيات محسوبة على النتائج المعتمدة فقط (آخر محاولة مُسلّمة لكل طالب)">
+      <ReportSection
+        title="ملخص الأداء"
+        sub="الإحصائيات محسوبة على النتائج المعتمدة فقط (آخر محاولة مُسلّمة لكل طالب)"
+      >
         <KpiGrid
           items={[
             {
@@ -485,7 +546,9 @@ export default function QuizReportView({
         {followUpRows.length > 0 ? (
           <FollowUpTable rows={followUpRows} />
         ) : (
-          <ReportBanner tone="green">✅ مفيش طلبة محتاجين متابعة — كل الطلبة المعتمدين ناجحين ومفيش حالات معلّقة.</ReportBanner>
+          <ReportBanner tone="green">
+            ✅ مفيش طلبة محتاجين متابعة — كل الطلبة المعتمدين ناجحين ومفيش حالات معلّقة.
+          </ReportBanner>
         )}
       </ReportSection>
 

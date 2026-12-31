@@ -42,19 +42,22 @@ export default function ProfileForm({ fullName, phone, guardianPhone, email, rol
   }
 
   return (
-    <form onSubmit={submit} className="rounded-uf-2xl border border-uf-border bg-uf-surface p-5 shadow-uf-sm sm:p-6">
+    <form
+      onSubmit={submit}
+      className="rounded-uf-2xl border border-uf-border bg-uf-surface p-5 shadow-uf-sm sm:p-6"
+    >
       <h2 className="text-lg font-extrabold text-uf-ink">البيانات الأساسية</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="profile-name" className={labelCls}>الاسم الكامل</label>
-          <Input
-            id="profile-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
+          <label htmlFor="profile-name" className={labelCls}>
+            الاسم الكامل
+          </label>
+          <Input id="profile-name" value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div>
-          <label htmlFor="profile-phone" className={labelCls}>رقم الموبايل</label>
+          <label htmlFor="profile-phone" className={labelCls}>
+            رقم الموبايل
+          </label>
           <Input
             id="profile-phone"
             value={tel}
@@ -65,7 +68,9 @@ export default function ProfileForm({ fullName, phone, guardianPhone, email, rol
         </div>
         {role === "student" && (
           <div>
-            <label htmlFor="profile-guardian" className={labelCls}>رقم موبايل ولي الأمر</label>
+            <label htmlFor="profile-guardian" className={labelCls}>
+              رقم موبايل ولي الأمر
+            </label>
             <Input
               id="profile-guardian"
               value={guardian}
@@ -76,7 +81,9 @@ export default function ProfileForm({ fullName, phone, guardianPhone, email, rol
           </div>
         )}
         <div>
-          <label htmlFor="profile-email" className={labelCls}>البريد الإلكتروني</label>
+          <label htmlFor="profile-email" className={labelCls}>
+            البريد الإلكتروني
+          </label>
           <Input
             id="profile-email"
             value={email || "—"}
@@ -86,7 +93,9 @@ export default function ProfileForm({ fullName, phone, guardianPhone, email, rol
           />
         </div>
         <div>
-          <label htmlFor="profile-role" className={labelCls}>نوع الحساب</label>
+          <label htmlFor="profile-role" className={labelCls}>
+            نوع الحساب
+          </label>
           <Input
             id="profile-role"
             value={role === "admin" ? "إدارة" : role === "teacher" ? "مدرس" : "طالب"}
@@ -96,12 +105,20 @@ export default function ProfileForm({ fullName, phone, guardianPhone, email, rol
         </div>
       </div>
       {error && (
-        <p role="alert" aria-live="polite" className="mt-4 rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger">
+        <p
+          role="alert"
+          aria-live="polite"
+          className="mt-4 rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger"
+        >
           {error}
         </p>
       )}
       {saved && (
-        <p role="status" aria-live="polite" className="mt-4 rounded-uf-lg border border-uf-success/25 bg-uf-success-soft px-4 py-2.5 text-sm font-semibold text-uf-success">
+        <p
+          role="status"
+          aria-live="polite"
+          className="mt-4 rounded-uf-lg border border-uf-success/25 bg-uf-success-soft px-4 py-2.5 text-sm font-semibold text-uf-success"
+        >
           تم حفظ البيانات ✅
         </p>
       )}

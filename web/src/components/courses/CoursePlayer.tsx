@@ -2,8 +2,20 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import type { CourseAssignmentSummary, CourseQuizSummary, Lesson, LiveSessionPublic, Section } from "@/lib/types";
-import { formatCairoDateTime, formatDuration, formatNumber, lessonTypeLabels, toEmbedUrl } from "@/lib/utils/format";
+import type {
+  CourseAssignmentSummary,
+  CourseQuizSummary,
+  Lesson,
+  LiveSessionPublic,
+  Section,
+} from "@/lib/types";
+import {
+  formatCairoDateTime,
+  formatDuration,
+  formatNumber,
+  lessonTypeLabels,
+  toEmbedUrl,
+} from "@/lib/utils/format";
 import { markLessonProgressAction } from "@/app/actions/progress";
 import LiveSessionsBanner from "@/components/courses/LiveSessionsBanner";
 import StudyPath from "@/components/learning/StudyPath";
@@ -93,14 +105,21 @@ export default function CoursePlayer({
     <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <Link href="/dashboard" className="text-xs font-bold text-uf-ink-3 hover:text-uf-brand-ink">
+          <Link
+            href="/dashboard"
+            className="text-xs font-bold text-uf-ink-3 hover:text-uf-brand-ink"
+          >
             ← رجوع لكورساتي
           </Link>
           <h1 className="mt-1 text-xl font-black text-uf-ink md:text-2xl">{title}</h1>
-          {teacherName && <p className="mt-0.5 text-xs font-bold text-uf-brand-ink">مع {teacherName}</p>}
+          {teacherName && (
+            <p className="mt-0.5 text-xs font-bold text-uf-brand-ink">مع {teacherName}</p>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-uf-surface-muted px-3 py-1 text-xs font-bold text-uf-ink-2">{flat.length} درس</span>
+          <span className="rounded-full bg-uf-surface-muted px-3 py-1 text-xs font-bold text-uf-ink-2">
+            {flat.length} درس
+          </span>
           <Link
             href={`/learn/${courseId}/progress`}
             className="rounded-xl border border-uf-brand/25 bg-uf-brand-soft px-3.5 py-2 text-xs font-extrabold text-uf-brand-ink transition hover:bg-uf-brand-soft"
@@ -112,7 +131,11 @@ export default function CoursePlayer({
 
       {liveSessions.length > 0 && serverNow && (
         <div className="mb-5">
-          <LiveSessionsBanner sessions={liveSessions} serverNow={serverNow} canJoinAnytime={canJoinAnytime} />
+          <LiveSessionsBanner
+            sessions={liveSessions}
+            serverNow={serverNow}
+            canJoinAnytime={canJoinAnytime}
+          />
         </div>
       )}
 
@@ -142,7 +165,12 @@ export default function CoursePlayer({
                     <p className="mt-1 text-sm text-uf-ink-3">ملف PDF مرفق مع الدرس</p>
                   </div>
                   {active.content_url ? (
-                    <a href={active.content_url} target="_blank" rel="noreferrer" className="rounded-xl bg-uf-gold px-6 py-2.5 text-sm font-extrabold text-uf-warning hover:bg-uf-gold/90">
+                    <a
+                      href={active.content_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-xl bg-uf-gold px-6 py-2.5 text-sm font-extrabold text-uf-warning hover:bg-uf-gold/90"
+                    >
                       فتح الملف / تحميله
                     </a>
                   ) : (
@@ -168,7 +196,9 @@ export default function CoursePlayer({
             <div className="rounded-uf-xl border border-uf-border bg-uf-surface p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="text-[11px] font-extrabold text-uf-brand-ink">{lessonTypeLabels[active.type] ?? active.type}</span>
+                  <span className="text-[11px] font-extrabold text-uf-brand-ink">
+                    {lessonTypeLabels[active.type] ?? active.type}
+                  </span>
                   <h2 className="truncate text-base font-extrabold text-uf-ink">{active.title}</h2>
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -202,7 +232,9 @@ export default function CoursePlayer({
                 </div>
               </div>
               {progressError && (
-                <p className="mt-3 rounded-xl bg-uf-danger-soft px-3 py-2 text-xs font-semibold leading-6 text-uf-danger">{progressError}</p>
+                <p className="mt-3 rounded-xl bg-uf-danger-soft px-3 py-2 text-xs font-semibold leading-6 text-uf-danger">
+                  {progressError}
+                </p>
               )}
             </div>
           )}
@@ -218,14 +250,20 @@ export default function CoursePlayer({
               </span>
             </div>
             <div className="mb-3 h-2 w-full overflow-hidden rounded-full bg-uf-surface-muted">
-              <div className="h-full rounded-full bg-gradient-to-l from-uf-brand to-uf-teal transition-all" style={{ width: `${percent}%` }} />
+              <div
+                className="h-full rounded-full bg-gradient-to-l from-uf-brand to-uf-teal transition-all"
+                style={{ width: `${percent}%` }}
+              />
             </div>
             <div className="max-h-[70vh] space-y-3 overflow-y-auto pl-1">
               {sections.map((sec, si) => (
                 <div key={sec.id}>
                   <div className="mb-1.5 flex items-center justify-between px-1 text-xs font-extrabold text-uf-ink-3">
                     <span>
-                      <span className="ml-1 text-uf-brand-ink">{String(si + 1).padStart(2, "0")}</span> {sec.title}
+                      <span className="ml-1 text-uf-brand-ink">
+                        {String(si + 1).padStart(2, "0")}
+                      </span>{" "}
+                      {sec.title}
                     </span>
                     <span>{sec.lessons.length} دروس</span>
                   </div>
@@ -238,11 +276,21 @@ export default function CoursePlayer({
                           <button
                             onClick={() => setActiveId(l.id)}
                             className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-right text-sm transition ${
-                              isActive ? "bg-uf-brand-soft font-extrabold text-uf-brand-ink" : "font-semibold text-uf-ink-2 hover:bg-uf-surface-muted"
+                              isActive
+                                ? "bg-uf-brand-soft font-extrabold text-uf-brand-ink"
+                                : "font-semibold text-uf-ink-2 hover:bg-uf-surface-muted"
                             }`}
                           >
                             <span className="flex min-w-0 items-center gap-2">
-                              <span>{isDone ? "✅" : l.type === "video" ? "▶️" : l.type === "pdf" ? "📄" : "📝"}</span>
+                              <span>
+                                {isDone
+                                  ? "✅"
+                                  : l.type === "video"
+                                    ? "▶️"
+                                    : l.type === "pdf"
+                                      ? "📄"
+                                      : "📝"}
+                              </span>
                               <span className="truncate">{l.title}</span>
                             </span>
                             <span className="shrink-0 text-[10px] font-bold text-uf-ink-3">
@@ -307,12 +355,17 @@ export default function CoursePlayer({
           {quizzes.length > 0 && (
             <div className="rounded-uf-xl border border-uf-border bg-uf-surface p-4">
               <h2 className="mb-1 text-sm font-black text-uf-ink">📝 الامتحانات والكويزات</h2>
-              <p className="mb-3 text-[11px] font-semibold text-uf-ink-3">اختبر مستواك بعد ما تخلص الدروس.</p>
+              <p className="mb-3 text-[11px] font-semibold text-uf-ink-3">
+                اختبر مستواك بعد ما تخلص الدروس.
+              </p>
               <ul className="space-y-2">
                 {quizzes.map((q) => {
                   const attempts = Number(q.attempts_count ?? 0);
                   const pendingReview = Boolean(q.pending_review);
-                  const best = q.best_percent !== null && q.best_percent !== undefined ? Math.round(Number(q.best_percent)) : null;
+                  const best =
+                    q.best_percent !== null && q.best_percent !== undefined
+                      ? Math.round(Number(q.best_percent))
+                      : null;
                   return (
                     <li key={q.id}>
                       <Link
@@ -322,13 +375,21 @@ export default function CoursePlayer({
                         <div className="flex items-start justify-between gap-2">
                           <span className="text-sm font-extrabold text-uf-ink">{q.title}</span>
                           {q.passed ? (
-                            <span className="shrink-0 rounded-md bg-uf-teal-soft px-2 py-0.5 text-[10px] font-extrabold text-uf-teal-ink">ناجح ✓</span>
+                            <span className="shrink-0 rounded-md bg-uf-teal-soft px-2 py-0.5 text-[10px] font-extrabold text-uf-teal-ink">
+                              ناجح ✓
+                            </span>
                           ) : pendingReview ? (
-                            <span className="shrink-0 rounded-md bg-uf-warning-soft px-2 py-0.5 text-[10px] font-extrabold text-uf-warning">مستني المراجعة ⏳</span>
+                            <span className="shrink-0 rounded-md bg-uf-warning-soft px-2 py-0.5 text-[10px] font-extrabold text-uf-warning">
+                              مستني المراجعة ⏳
+                            </span>
                           ) : attempts > 0 ? (
-                            <span className="shrink-0 rounded-md bg-uf-surface-muted px-2 py-0.5 text-[10px] font-extrabold text-uf-ink-2">تم التسليم</span>
+                            <span className="shrink-0 rounded-md bg-uf-surface-muted px-2 py-0.5 text-[10px] font-extrabold text-uf-ink-2">
+                              تم التسليم
+                            </span>
                           ) : (
-                            <span className="shrink-0 rounded-md bg-uf-brand-soft px-2 py-0.5 text-[10px] font-extrabold text-uf-brand-ink">جديد</span>
+                            <span className="shrink-0 rounded-md bg-uf-brand-soft px-2 py-0.5 text-[10px] font-extrabold text-uf-brand-ink">
+                              جديد
+                            </span>
                           )}
                         </div>
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-uf-ink-3">
@@ -344,13 +405,17 @@ export default function CoursePlayer({
                           {best !== null && (
                             <>
                               <span>•</span>
-                              <span className={q.passed ? "text-uf-teal-ink" : "text-uf-ink-3"}>نتيجتك {best}%</span>
+                              <span className={q.passed ? "text-uf-teal-ink" : "text-uf-ink-3"}>
+                                نتيجتك {best}%
+                              </span>
                             </>
                           )}
                           {pendingReview && (
                             <>
                               <span>•</span>
-                              <span className="text-uf-warning">النتيجة تظهر بعد مراجعة المدرس</span>
+                              <span className="text-uf-warning">
+                                النتيجة تظهر بعد مراجعة المدرس
+                              </span>
                             </>
                           )}
                         </div>
@@ -386,7 +451,13 @@ function VideoBox({ lesson }: { lesson: Lesson }) {
   if (embed) {
     return (
       <div className="aspect-video w-full">
-        <iframe src={embed} title={lesson.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="h-full w-full" />
+        <iframe
+          src={embed}
+          title={lesson.title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          className="h-full w-full"
+        />
       </div>
     );
   }

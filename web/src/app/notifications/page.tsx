@@ -27,13 +27,21 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   const realMode = isSupabaseConfigured() && !session.isDemo;
   const items = realMode ? await getNotifications(session.userId, 150) : [];
   const unread = items.filter((n) => !n.read_at).length;
-  const homeHref = session.profile.role === "admin" ? "/admin" : session.profile.role === "teacher" ? "/teacher" : "/dashboard";
+  const homeHref =
+    session.profile.role === "admin"
+      ? "/admin"
+      : session.profile.role === "teacher"
+        ? "/teacher"
+        : "/dashboard";
 
   return (
     <div className="bg-uf-canvas">
       <section className="uf-band uf-grid-overlay relative overflow-hidden">
         <div className="relative mx-auto max-w-3xl px-4 pb-8 pt-8 sm:px-6 sm:pb-10 sm:pt-10">
-          <nav aria-label="مسار التصفح" className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+          <nav
+            aria-label="مسار التصفح"
+            className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]"
+          >
             <Link href="/" className="rounded transition-colors hover:text-white">
               الرئيسية
             </Link>
@@ -55,7 +63,8 @@ export default async function NotificationsPage({ searchParams }: { searchParams
                 )}
               </h1>
               <p className="mt-2 max-w-xl text-sm font-medium leading-[1.85] text-[#b6c5db]">
-                كل جديد يخصك: الدروس والامتحانات والنتائج والشهادات والواجبات والمدفوعات وإعلانات الإدارة.
+                كل جديد يخصك: الدروس والامتحانات والنتائج والشهادات والواجبات والمدفوعات وإعلانات
+                الإدارة.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -82,25 +91,44 @@ export default async function NotificationsPage({ searchParams }: { searchParams
 
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
         {sp.msg && (
-          <p role="status" className="mb-4 rounded-uf-lg border border-uf-success/25 bg-uf-success-soft px-4 py-3 text-sm font-semibold text-uf-success">
+          <p
+            role="status"
+            className="mb-4 rounded-uf-lg border border-uf-success/25 bg-uf-success-soft px-4 py-3 text-sm font-semibold text-uf-success"
+          >
             {sp.msg}
           </p>
         )}
         {sp.err && (
-          <p role="alert" className="mb-4 rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">
+          <p
+            role="alert"
+            className="mb-4 rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger"
+          >
             {sp.err}
           </p>
         )}
 
         {!realMode ? (
           <div className="rounded-uf-2xl border border-uf-border bg-uf-surface p-8 text-center shadow-uf-sm">
-            <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+            <div
+              aria-hidden="true"
+              className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-6 w-6"
+              >
                 <path d="M18 8.5a6 6 0 1 0-12 0c0 5.5-2.2 6.5-2.2 6.5h16.4S18 14 18 8.5Z" />
                 <path d="M10.2 19a2 2 0 0 0 3.6 0" />
               </svg>
             </div>
-            <h2 className="mt-4 text-lg font-extrabold text-uf-ink">الإشعارات جاهزة بعد ربط قاعدة البيانات</h2>
+            <h2 className="mt-4 text-lg font-extrabold text-uf-ink">
+              الإشعارات جاهزة بعد ربط قاعدة البيانات
+            </h2>
             <p className="mx-auto mt-2 max-w-lg text-sm font-medium leading-[1.9] text-uf-ink-2">
               {session.isDemo
                 ? "أنت في الوضع التجريبي — سجّل الدخول بحساب حقيقي بعد ربط Supabase عشان توصلك الإشعارات الحقيقية."
@@ -109,8 +137,19 @@ export default async function NotificationsPage({ searchParams }: { searchParams
           </div>
         ) : items.length === 0 ? (
           <div className="rounded-uf-2xl border border-dashed border-uf-border-strong bg-uf-surface p-10 text-center shadow-uf-xs">
-            <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-surface-muted text-uf-ink-2">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+            <div
+              aria-hidden="true"
+              className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-surface-muted text-uf-ink-2"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-6 w-6"
+              >
                 <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
                 <path d="m4 7.5 8 5.5 8-5.5" />
               </svg>
@@ -138,14 +177,18 @@ export default async function NotificationsPage({ searchParams }: { searchParams
                     <span
                       aria-hidden="true"
                       className={`grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-lg ${
-                        unreadItem ? "bg-uf-brand-soft text-uf-brand-ink" : "bg-uf-surface-muted text-uf-ink-2"
+                        unreadItem
+                          ? "bg-uf-brand-soft text-uf-brand-ink"
+                          : "bg-uf-surface-muted text-uf-ink-2"
                       }`}
                     >
                       {notificationIcon(n.type)}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className={`text-sm ${unreadItem ? "font-extrabold text-uf-ink" : "font-bold text-uf-ink-2"}`}>
+                        <h2
+                          className={`text-sm ${unreadItem ? "font-extrabold text-uf-ink" : "font-bold text-uf-ink-2"}`}
+                        >
                           {n.title}
                         </h2>
                         {unreadItem && (
@@ -155,10 +198,14 @@ export default async function NotificationsPage({ searchParams }: { searchParams
                         )}
                       </div>
                       {n.body && (
-                        <p className="mt-1 whitespace-pre-wrap text-xs font-medium leading-[1.85] text-uf-ink-2">{n.body}</p>
+                        <p className="mt-1 whitespace-pre-wrap text-xs font-medium leading-[1.85] text-uf-ink-2">
+                          {n.body}
+                        </p>
                       )}
                       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-uf-ink-3">
-                        <span title={formatCairoDateTime(n.created_at)}>🕒 {formatNotificationTime(n.created_at)}</span>
+                        <span title={formatCairoDateTime(n.created_at)}>
+                          🕒 {formatNotificationTime(n.created_at)}
+                        </span>
                         <span>{formatCairoDateTime(n.created_at)}</span>
                       </div>
                     </div>

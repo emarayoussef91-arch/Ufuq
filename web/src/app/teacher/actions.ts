@@ -38,7 +38,10 @@ const DEMO_MSG = "ده وضع تجريبي — اربط Supabase عشان تعد
 const LESSON_TYPES = ["video", "pdf", "text"] as const;
 
 type TeacherCtx =
-  | { session: NonNullable<Awaited<ReturnType<typeof getSession>>>; supabase: Awaited<ReturnType<typeof createClient>> }
+  | {
+      session: NonNullable<Awaited<ReturnType<typeof getSession>>>;
+      supabase: Awaited<ReturnType<typeof createClient>>;
+    }
   | { error: string };
 
 async function teacherClient(): Promise<TeacherCtx> {
@@ -61,7 +64,9 @@ function revalidatePublicCatalog() {
   revalidateTag(`public-teachers-${tenantId}`, { expire: 0 });
 }
 
-function isMissingTeacherAvatarColumn(error: { code?: string; message?: string } | null | undefined): boolean {
+function isMissingTeacherAvatarColumn(
+  error: { code?: string; message?: string } | null | undefined,
+): boolean {
   if (!error) return false;
   return (error.message ?? "").toLowerCase().includes("teacher_avatar_url");
 }
@@ -78,7 +83,11 @@ export async function createCourseAction(formData: FormData): Promise<CourseForm
     .eq("id", session.userId)
     .maybeSingle();
   if (!teacherProfile?.is_approved) {
-    return { ok: false, error: "حساب المدرس غير معتمد أو موقوف حاليًا — تواصل مع الإدارة لتفعيل حسابك قبل إنشاء الكورسات." };
+    return {
+      ok: false,
+      error:
+        "حساب المدرس غير معتمد أو موقوف حاليًا — تواصل مع الإدارة لتفعيل حسابك قبل إنشاء الكورسات.",
+    };
   }
 
   const title = String(formData.get("title") ?? "").trim();
@@ -118,13 +127,19 @@ export async function createCourseAction(formData: FormData): Promise<CourseForm
   if (error || !data) {
     const msg = (error?.message ?? "").toLowerCase();
     if (msg.includes("row-level security") || msg.includes("row level security")) {
-      return { ok: false, error: "حساب المدرس غير معتمد أو موقوف حاليًا — لازم موافقة الإدارة قبل إنشاء الكورسات." };
+      return {
+        ok: false,
+        error: "حساب المدرس غير معتمد أو موقوف حاليًا — لازم موافقة الإدارة قبل إنشاء الكورسات.",
+      };
     }
     return { ok: false, error: "تعذر إنشاء الكورس، حاول تاني" };
   }
 
   if (teacherAvatarUrl && !session.profile.avatar_url) {
-    await supabase.from("profiles").update({ avatar_url: teacherAvatarUrl }).eq("id", session.userId);
+    await supabase
+      .from("profiles")
+      .update({ avatar_url: teacherAvatarUrl })
+      .eq("id", session.userId);
   }
 
   revalidatePath("/teacher");
@@ -175,7 +190,10 @@ export async function updateCourseAction(formData: FormData): Promise<CourseForm
   if (error) return { ok: false, error: "تعذر حفظ التعديلات" };
 
   if (teacherAvatarUrl) {
-    await supabase.from("profiles").update({ avatar_url: teacherAvatarUrl }).eq("id", session.userId);
+    await supabase
+      .from("profiles")
+      .update({ avatar_url: teacherAvatarUrl })
+      .eq("id", session.userId);
   }
 
   revalidatePath(`/teacher/courses/${courseId}`);
@@ -216,14 +234,20 @@ export async function submitCourseAction(formData: FormData): Promise<void> {
     .select("id", { count: "exact", head: true })
     .eq("course_id", courseId);
   if ((lessonCount ?? 0) <= 0) {
-    fail(courseId, "لا يمكن إرسال الكورس للمراجعة بدون أي دروس. أضف درسًا واحدًا على الأقل ثم أعد المحاولة.");
+    fail(
+      courseId,
+      "لا يمكن إرسال الكورس للمراجعة بدون أي دروس. أضف درسًا واحدًا على الأقل ثم أعد المحاولة.",
+    );
   }
 
   const { error } = await supabase.rpc("submit_course_for_review", { p_course_id: courseId });
   if (error) {
     const msg = (error.message ?? "").toLowerCase();
     if (msg.includes("at least one lesson")) {
-      fail(courseId, "لا يمكن إرسال الكورس للمراجعة بدون أي دروس. أضف درسًا واحدًا على الأقل ثم أعد المحاولة.");
+      fail(
+        courseId,
+        "لا يمكن إرسال الكورس للمراجعة بدون أي دروس. أضف درسًا واحدًا على الأقل ثم أعد المحاولة.",
+      );
     }
     fail(courseId, "تعذر إرسال الكورس للمراجعة — تأكد إنه مسودة أو مرفوض.");
   }
@@ -261,8 +285,13 @@ export async function addSectionAction(formData: FormData): Promise<void> {
   if (!title) fail(courseId, "اكتب عنوان القسم");
   const { supabase } = await checkOwnCourse(courseId);
 
-  const { count } = await supabase.from("sections").select("id", { count: "exact", head: true }).eq("course_id", courseId);
-  const { error } = await supabase.from("sections").insert({ course_id: courseId, title, position: count ?? 0 });
+  const { count } = await supabase
+    .from("sections")
+    .select("id", { count: "exact", head: true })
+    .eq("course_id", courseId);
+  const { error } = await supabase
+    .from("sections")
+    .insert({ course_id: courseId, title, position: count ?? 0 });
   if (error) fail(courseId, "تعذر إضافة القسم");
   revalidatePath(`/teacher/courses/${courseId}`);
   revalidatePath(`/learn/${courseId}`);
@@ -273,7 +302,11 @@ export async function deleteSectionAction(formData: FormData): Promise<void> {
   const courseId = String(formData.get("courseId") ?? "");
   const sectionId = String(formData.get("sectionId") ?? "");
   const { supabase } = await checkOwnCourse(courseId);
-  const { error } = await supabase.from("sections").delete().eq("id", sectionId).eq("course_id", courseId);
+  const { error } = await supabase
+    .from("sections")
+    .delete()
+    .eq("id", sectionId)
+    .eq("course_id", courseId);
   if (error) fail(courseId, "تعذر حذف القسم");
   revalidatePath(`/teacher/courses/${courseId}`);
   revalidatePath(`/learn/${courseId}`);
@@ -290,12 +323,18 @@ export async function addLessonAction(formData: FormData): Promise<void> {
   let contentUrl = String(formData.get("contentUrl") ?? "").trim();
   const textContent = String(formData.get("textContent") ?? "").trim();
   const minutes = Number(formData.get("durationMinutes") ?? 0) || 0;
-  const isFreePreview = formData.get("isFreePreview") === "on" || formData.get("isFreePreview") === "1";
+  const isFreePreview =
+    formData.get("isFreePreview") === "on" || formData.get("isFreePreview") === "1";
 
   if (!title) fail(courseId, "اكتب عنوان الدرس");
   const { supabase } = await checkOwnCourse(courseId);
 
-  const { data: sec } = await supabase.from("sections").select("id").eq("id", sectionId).eq("course_id", courseId).maybeSingle();
+  const { data: sec } = await supabase
+    .from("sections")
+    .select("id")
+    .eq("id", sectionId)
+    .eq("course_id", courseId)
+    .maybeSingle();
   if (!sec) fail(courseId, "القسم غير موجود");
 
   // رفع ملف PDF من جهاز المدرس إلى bucket خاص (course-files)
@@ -306,16 +345,21 @@ export async function addLessonAction(formData: FormData): Promise<void> {
     if (!isPdf) fail(courseId, "الملف المرفوع لازم يكون PDF");
     const safeName = (pdfFile.name || "file.pdf").replace(/[^\w.\-]+/g, "_");
     const path = `${courseId}/${Date.now()}-${safeName}`;
-    const { error: uploadError } = await supabase.storage.from("course-files").upload(path, pdfFile, {
-      cacheControl: "3600",
-      upsert: false,
-      contentType: "application/pdf",
-    });
+    const { error: uploadError } = await supabase.storage
+      .from("course-files")
+      .upload(path, pdfFile, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: "application/pdf",
+      });
     if (uploadError) fail(courseId, "تعذر رفع ملف PDF — جرّب تاني أو استخدم ملف أصغر");
     contentUrl = path;
   }
 
-  const { count } = await supabase.from("lessons").select("id", { count: "exact", head: true }).eq("section_id", sectionId);
+  const { count } = await supabase
+    .from("lessons")
+    .select("id", { count: "exact", head: true })
+    .eq("section_id", sectionId);
   const { error } = await supabase.from("lessons").insert({
     course_id: courseId,
     section_id: sectionId,
@@ -338,7 +382,11 @@ export async function deleteLessonAction(formData: FormData): Promise<void> {
   const courseId = String(formData.get("courseId") ?? "");
   const lessonId = String(formData.get("lessonId") ?? "");
   const { supabase } = await checkOwnCourse(courseId);
-  const { error } = await supabase.from("lessons").delete().eq("id", lessonId).eq("course_id", courseId);
+  const { error } = await supabase
+    .from("lessons")
+    .delete()
+    .eq("id", lessonId)
+    .eq("course_id", courseId);
   if (error) fail(courseId, "تعذر حذف الدرس");
   revalidatePath(`/teacher/courses/${courseId}`);
   revalidatePath(`/learn/${courseId}`);
@@ -351,7 +399,10 @@ const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const ALLOWED_IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp"]);
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 
-function validateImageFile(file: FormDataEntryValue | null, label: string): { ok: true; file: File; ext: string } | { ok: false; error: string } {
+function validateImageFile(
+  file: FormDataEntryValue | null,
+  label: string,
+): { ok: true; file: File; ext: string } | { ok: false; error: string } {
   if (!(file instanceof File) || file.size === 0) {
     return { ok: false, error: `اختار ${label} الأول` };
   }
@@ -362,7 +413,14 @@ function validateImageFile(file: FormDataEntryValue | null, label: string): { ok
   if (file.size > MAX_IMAGE_BYTES) {
     return { ok: false, error: `حجم ${label} أكبر من 3 ميجا` };
   }
-  const safeExt = ext && ALLOWED_IMAGE_EXTS.has(ext) ? ext : file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+  const safeExt =
+    ext && ALLOWED_IMAGE_EXTS.has(ext)
+      ? ext
+      : file.type === "image/png"
+        ? "png"
+        : file.type === "image/webp"
+          ? "webp"
+          : "jpg";
   return { ok: true, file, ext: safeExt };
 }
 
@@ -428,7 +486,11 @@ async function checkOwnQuiz(quizId: string) {
   const ctx = await teacherClient();
   if ("error" in ctx) quizEntryFail(ctx.error);
   const { session, supabase } = ctx;
-  const { data: quiz } = await supabase.from("quizzes").select("id, course_id, title").eq("id", quizId).maybeSingle();
+  const { data: quiz } = await supabase
+    .from("quizzes")
+    .select("id, course_id, title")
+    .eq("id", quizId)
+    .maybeSingle();
   if (!quiz) quizEntryFail("الامتحان غير موجود");
   const { data: course } = await supabase
     .from("courses")
@@ -471,7 +533,10 @@ export async function createQuizAction(formData: FormData): Promise<void> {
     if (!lesson) fail(courseId, "الدرس المختار مش تابع للكورس");
   }
 
-  const { count } = await supabase.from("quizzes").select("id", { count: "exact", head: true }).eq("course_id", courseId);
+  const { count } = await supabase
+    .from("quizzes")
+    .select("id", { count: "exact", head: true })
+    .eq("course_id", courseId);
   const { data, error } = await supabase
     .from("quizzes")
     .insert({
@@ -479,7 +544,8 @@ export async function createQuizAction(formData: FormData): Promise<void> {
       title,
       description: description || null,
       pass_percent: Math.round(passPercent),
-      time_limit_minutes: Number.isFinite(timeLimit) && timeLimit > 0 ? Math.round(timeLimit) : null,
+      time_limit_minutes:
+        Number.isFinite(timeLimit) && timeLimit > 0 ? Math.round(timeLimit) : null,
       max_attempts: maxAttempts,
       show_answers: showAnswers,
       lesson_id: lessonId || null,
@@ -492,16 +558,24 @@ export async function createQuizAction(formData: FormData): Promise<void> {
   if (error || !data) {
     const msg = (error?.message ?? "").toLowerCase();
     if (msg.includes("max_attempts") || msg.includes("show_answers")) {
-      fail(courseId, "إعدادات المحاولات والإجابات لسه مش متفعّلة — شغّل ملف patch_full_platform.sql في Supabase الأول");
+      fail(
+        courseId,
+        "إعدادات المحاولات والإجابات لسه مش متفعّلة — شغّل ملف patch_full_platform.sql في Supabase الأول",
+      );
     }
     if (msg.includes("does not exist") || msg.includes("schema cache")) {
-      fail(courseId, "جداول الامتحانات لسه مش متفعّلة — شغّل ملف patch_exams_payments.sql في Supabase الأول");
+      fail(
+        courseId,
+        "جداول الامتحانات لسه مش متفعّلة — شغّل ملف patch_exams_payments.sql في Supabase الأول",
+      );
     }
     fail(courseId, "تعذر إنشاء الامتحان، حاول تاني");
   }
 
   revalidatePath(`/teacher/courses/${courseId}`);
-  redirect(`/teacher/quizzes/${data.id}?msg=${encodeURIComponent("تم إنشاء الامتحان ✅ — ضيف الأسئلة دلوقتي")}`);
+  redirect(
+    `/teacher/quizzes/${data.id}?msg=${encodeURIComponent("تم إنشاء الامتحان ✅ — ضيف الأسئلة دلوقتي")}`,
+  );
 }
 
 export async function updateQuizAction(formData: FormData): Promise<void> {
@@ -543,7 +617,8 @@ export async function updateQuizAction(formData: FormData): Promise<void> {
       title,
       description: description || null,
       pass_percent: Math.round(passPercent),
-      time_limit_minutes: Number.isFinite(timeLimit) && timeLimit > 0 ? Math.round(timeLimit) : null,
+      time_limit_minutes:
+        Number.isFinite(timeLimit) && timeLimit > 0 ? Math.round(timeLimit) : null,
       max_attempts: maxAttempts,
       show_answers: showAnswers,
       lesson_id: lessonId || null,
@@ -554,7 +629,10 @@ export async function updateQuizAction(formData: FormData): Promise<void> {
   if (error) {
     const msg = (error.message ?? "").toLowerCase();
     if (msg.includes("max_attempts") || msg.includes("show_answers")) {
-      quizFail(quizId, "إعدادات المحاولات والإجابات لسه مش متفعّلة — شغّل ملف patch_full_platform.sql في Supabase الأول");
+      quizFail(
+        quizId,
+        "إعدادات المحاولات والإجابات لسه مش متفعّلة — شغّل ملف patch_full_platform.sql في Supabase الأول",
+      );
     }
     quizFail(quizId, "تعذر حفظ التعديلات");
   }
@@ -613,7 +691,8 @@ export async function addQuestionAction(formData: FormData): Promise<void> {
     correct = correctOption;
   }
 
-  const points = Number.isFinite(pointsRaw) && pointsRaw > 0 ? Math.round(pointsRaw * 100) / 100 : 1;
+  const points =
+    Number.isFinite(pointsRaw) && pointsRaw > 0 ? Math.round(pointsRaw * 100) / 100 : 1;
   if (points > 100) quizFail(quizId, "درجة السؤال كبيرة جدًا");
 
   const { supabase, quiz } = await checkOwnQuiz(quizId);
@@ -633,10 +712,20 @@ export async function addQuestionAction(formData: FormData): Promise<void> {
   if (error) {
     const msg = (error.message ?? "").toLowerCase();
     if (questionType === "true_false" && msg.includes("question_type")) {
-      quizFail(quizId, "إضافة أسئلة صح/خطأ لسه مش متفعّلة — شغّل ملف patch_full_platform.sql في Supabase الأول");
+      quizFail(
+        quizId,
+        "إضافة أسئلة صح/خطأ لسه مش متفعّلة — شغّل ملف patch_full_platform.sql في Supabase الأول",
+      );
     }
-    if (msg.includes("question_type") || msg.includes("schema cache") || msg.includes("does not exist")) {
-      quizFail(quizId, "إضافة الأسئلة المقالية لسه مش متفعّلة — شغّل ملف patch_quiz_review.sql في Supabase الأول");
+    if (
+      msg.includes("question_type") ||
+      msg.includes("schema cache") ||
+      msg.includes("does not exist")
+    ) {
+      quizFail(
+        quizId,
+        "إضافة الأسئلة المقالية لسه مش متفعّلة — شغّل ملف patch_quiz_review.sql في Supabase الأول",
+      );
     }
     quizFail(quizId, "تعذر إضافة السؤال، حاول تاني");
   }
@@ -675,7 +764,8 @@ export async function parseImportFileAction(formData: FormData): Promise<ImportF
   if (!ext) {
     return {
       ok: false,
-      error: "نوع الملف مش مدعوم — استخدم Word (.docx) أو Excel (.xlsx/.xls/.csv) أو PDF أو نص (.txt).",
+      error:
+        "نوع الملف مش مدعوم — استخدم Word (.docx) أو Excel (.xlsx/.xls/.csv) أو PDF أو نص (.txt).",
     };
   }
 
@@ -783,7 +873,11 @@ export async function importQuestionsAction(input: {
   const { error } = await supabase.from("quiz_questions").insert(payload);
   if (error) {
     const msg = (error.message ?? "").toLowerCase();
-    if (msg.includes("question_type") || msg.includes("schema cache") || msg.includes("does not exist")) {
+    if (
+      msg.includes("question_type") ||
+      msg.includes("schema cache") ||
+      msg.includes("does not exist")
+    ) {
       return {
         ok: false,
         error:
@@ -810,7 +904,11 @@ export async function reviewQuizAttemptAction(formData: FormData): Promise<void>
 
   const { supabase } = await checkOwnQuiz(quizId);
 
-  const { data: quizRow } = await supabase.from("quizzes").select("pass_percent").eq("id", quizId).maybeSingle();
+  const { data: quizRow } = await supabase
+    .from("quizzes")
+    .select("pass_percent")
+    .eq("id", quizId)
+    .maybeSingle();
   const passPercent = Number((quizRow as { pass_percent?: number } | null)?.pass_percent ?? 60);
 
   const { data: attemptRow, error: attemptError } = await supabase
@@ -822,8 +920,15 @@ export async function reviewQuizAttemptAction(formData: FormData): Promise<void>
 
   if (attemptError || !attemptRow) {
     const msg = (attemptError?.message ?? "").toLowerCase();
-    if (msg.includes("results_released") || msg.includes("schema cache") || msg.includes("does not exist")) {
-      quizFail(quizId, "أعمدة المراجعة لسه مش متفعّلة — شغّل ملف patch_quiz_review.sql في Supabase الأول");
+    if (
+      msg.includes("results_released") ||
+      msg.includes("schema cache") ||
+      msg.includes("does not exist")
+    ) {
+      quizFail(
+        quizId,
+        "أعمدة المراجعة لسه مش متفعّلة — شغّل ملف patch_quiz_review.sql في Supabase الأول",
+      );
     }
     quizFail(quizId, "المحاولة مش موجودة");
   }
@@ -857,12 +962,19 @@ export async function reviewQuizAttemptAction(formData: FormData): Promise<void>
     maxScore += q.points;
     if (q.type === "essay") {
       const raw = Number(formData.get(`essay_${q.id}`) ?? 0);
-      const val = Number.isFinite(raw) ? Math.round(Math.min(q.points, Math.max(0, raw)) * 100) / 100 : 0;
+      const val = Number.isFinite(raw)
+        ? Math.round(Math.min(q.points, Math.max(0, raw)) * 100) / 100
+        : 0;
       essayScores[q.id] = val;
       score += val;
     } else {
       const sel = answers[q.id];
-      const selected = typeof sel === "number" ? sel : typeof sel === "string" && /^[0-9]+$/.test(sel) ? Number(sel) : null;
+      const selected =
+        typeof sel === "number"
+          ? sel
+          : typeof sel === "string" && /^[0-9]+$/.test(sel)
+            ? Number(sel)
+            : null;
       if (selected !== null && selected === q.correct) score += q.points;
     }
   }
@@ -887,11 +999,23 @@ export async function reviewQuizAttemptAction(formData: FormData): Promise<void>
     update.released_at = null;
   }
 
-  const { error } = await supabase.from("quiz_attempts").update(update).eq("id", attemptId).eq("quiz_id", quizId);
+  const { error } = await supabase
+    .from("quiz_attempts")
+    .update(update)
+    .eq("id", attemptId)
+    .eq("quiz_id", quizId);
   if (error) {
     const msg = (error.message ?? "").toLowerCase();
-    if (msg.includes("results_released") || msg.includes("essay_scores") || msg.includes("schema cache") || msg.includes("does not exist")) {
-      quizFail(quizId, "أعمدة المراجعة لسه مش متفعّلة — شغّل ملف patch_quiz_review.sql في Supabase الأول");
+    if (
+      msg.includes("results_released") ||
+      msg.includes("essay_scores") ||
+      msg.includes("schema cache") ||
+      msg.includes("does not exist")
+    ) {
+      quizFail(
+        quizId,
+        "أعمدة المراجعة لسه مش متفعّلة — شغّل ملف patch_quiz_review.sql في Supabase الأول",
+      );
     }
     quizFail(quizId, "تعذر حفظ مراجعة المحاولة، حاول تاني");
   }
@@ -911,7 +1035,11 @@ export async function deleteQuestionAction(formData: FormData): Promise<void> {
   const quizId = String(formData.get("quizId") ?? "");
   const questionId = String(formData.get("questionId") ?? "");
   const { supabase, quiz } = await checkOwnQuiz(quizId);
-  const { error } = await supabase.from("quiz_questions").delete().eq("id", questionId).eq("quiz_id", quizId);
+  const { error } = await supabase
+    .from("quiz_questions")
+    .delete()
+    .eq("id", questionId)
+    .eq("quiz_id", quizId);
   if (error) quizFail(quizId, "تعذر حذف السؤال");
   revalidatePath(`/teacher/quizzes/${quizId}`);
   revalidatePath(`/teacher/courses/${quiz.course_id}`);
@@ -1211,7 +1339,10 @@ export async function createAssignmentAction(formData: FormData): Promise<void> 
     attachmentUrl = up.path;
   }
 
-  const { count } = await supabase.from("assignments").select("id", { count: "exact", head: true }).eq("course_id", courseId);
+  const { count } = await supabase
+    .from("assignments")
+    .select("id", { count: "exact", head: true })
+    .eq("course_id", courseId);
   const { data, error } = await supabase
     .from("assignments")
     .insert({
@@ -1273,13 +1404,17 @@ export async function updateAssignmentAction(formData: FormData): Promise<void> 
       if (assignmentSchemaMissing(gradedErr)) assignmentFail(assignmentId, ASSIGN_PATCH_MSG);
       assignmentFail(assignmentId, "تعذر التحقق من الدرجات الموجودة، حاول تاني");
     }
-    const grades = ((gradedRows ?? []) as Array<{ grade: number | string | null }>).map((r) => r.grade);
-    if (hasGradeAboveMax(grades, v.maxGrade)) assignmentFail(assignmentId, MAX_GRADE_BELOW_GRADES_MSG);
+    const grades = ((gradedRows ?? []) as Array<{ grade: number | string | null }>).map(
+      (r) => r.grade,
+    );
+    if (hasGradeAboveMax(grades, v.maxGrade))
+      assignmentFail(assignmentId, MAX_GRADE_BELOW_GRADES_MSG);
   }
 
   const oldAttachment = assignment.attachment_url ?? null;
   let attachmentUrl: string | null = oldAttachment;
-  const removeAttachment = formData.get("removeAttachment") === "on" || formData.get("removeAttachment") === "1";
+  const removeAttachment =
+    formData.get("removeAttachment") === "on" || formData.get("removeAttachment") === "1";
   if (removeAttachment) attachmentUrl = null;
   // رابط جديد يستبدل المرفق الحالي؛ وملف جديد يستبدل الاتنين
   if (attachmentLink) attachmentUrl = attachmentLink;
@@ -1388,7 +1523,8 @@ export async function gradeAssignmentSubmissionAction(formData: FormData): Promi
     if (assignmentSchemaMissing(error)) assignmentFail(assignmentId, ASSIGN_PATCH_MSG);
     assignmentFail(assignmentId, "تعذر حفظ الدرجة والتقييم، حاول تاني");
   }
-  if (!updated || updated.length === 0) assignmentFail(assignmentId, "التسليم مش موجود أو مش تابع للواجب ده");
+  if (!updated || updated.length === 0)
+    assignmentFail(assignmentId, "التسليم مش موجود أو مش تابع للواجب ده");
 
   revalidatePath(`/teacher/assignments/${assignmentId}`);
   revalidatePath(`/learn/${courseId}`);
@@ -1425,11 +1561,19 @@ export async function requestPayoutAction(formData: FormData): Promise<void> {
 
   if (error) {
     const msg = (error.message ?? "").toLowerCase();
-    if (msg.includes("could not find") || msg.includes("schema cache") || msg.includes("does not exist")) {
-      fail("طلبات التحويل لسه مش متفعّلة — الإدارة لازم تشغّل ملف patch_full_platform.sql في Supabase الأول");
+    if (
+      msg.includes("could not find") ||
+      msg.includes("schema cache") ||
+      msg.includes("does not exist")
+    ) {
+      fail(
+        "طلبات التحويل لسه مش متفعّلة — الإدارة لازم تشغّل ملف patch_full_platform.sql في Supabase الأول",
+      );
     }
-    if (msg.includes("exceeds available")) fail("المبلغ أكبر من رصيدك المتاح حاليًا (بعد خصم الطلبات المعلقة)");
-    if (msg.includes("not an approved teacher")) fail("حساب المدرس لسه مش معتمد — تواصل مع الإدارة");
+    if (msg.includes("exceeds available"))
+      fail("المبلغ أكبر من رصيدك المتاح حاليًا (بعد خصم الطلبات المعلقة)");
+    if (msg.includes("not an approved teacher"))
+      fail("حساب المدرس لسه مش معتمد — تواصل مع الإدارة");
     if (msg.includes("invalid amount")) fail("مبلغ التحويل غير صحيح");
     if (msg.includes("logged in")) fail("لازم تسجّل الدخول الأول");
     fail("تعذر إرسال طلب التحويل، حاول تاني");

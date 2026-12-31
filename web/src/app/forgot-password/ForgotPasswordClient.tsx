@@ -8,7 +8,9 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 
 export default function ForgotPasswordClient({ initialNext }: { initialNext: string | null }) {
-  const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  const configured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  );
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
@@ -38,13 +40,26 @@ export default function ForgotPasswordClient({ initialNext }: { initialNext: str
       <div aria-hidden="true" className="uf-band uf-grid-overlay relative h-36 overflow-hidden" />
       <div className="relative mx-auto -mt-28 max-w-md px-4 pb-14">
         <div className="rounded-uf-2xl border border-uf-border bg-uf-surface p-6 shadow-uf-lg sm:p-8">
-          <div aria-hidden="true" className="mb-4 grid h-12 w-12 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+          <div
+            aria-hidden="true"
+            className="mb-4 grid h-12 w-12 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.8}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-6 w-6"
+            >
               <circle cx="8" cy="15" r="4" />
               <path d="m10.8 12.2 8.2-8.2M16 7l2.5 2.5M18.5 4.5 21 7" />
             </svg>
           </div>
-          <h1 className="text-[26px] font-extrabold leading-tight text-uf-ink">نسيت كلمة المرور؟</h1>
+          <h1 className="text-[26px] font-extrabold leading-tight text-uf-ink">
+            نسيت كلمة المرور؟
+          </h1>
           <p className="mt-1.5 text-sm font-medium leading-[1.85] text-uf-ink-2">
             اكتب بريدك الإلكتروني وهنبعتلك لينك تعيّن بيه كلمة مرور جديدة.
           </p>
@@ -67,7 +82,10 @@ export default function ForgotPasswordClient({ initialNext }: { initialNext: str
           ) : configured ? (
             <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
               <div>
-                <label htmlFor="forgot-email" className="mb-1.5 block text-[13px] font-bold text-uf-ink">
+                <label
+                  htmlFor="forgot-email"
+                  className="mb-1.5 block text-[13px] font-bold text-uf-ink"
+                >
                   البريد الإلكتروني
                 </label>
                 <Input
@@ -83,11 +101,22 @@ export default function ForgotPasswordClient({ initialNext }: { initialNext: str
                 />
               </div>
               {error && (
-                <p role="alert" aria-live="polite" className="rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger">
+                <p
+                  role="alert"
+                  aria-live="polite"
+                  className="rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger"
+                >
                   {error}
                 </p>
               )}
-              <Button type="submit" size="lg" fullWidth loading={pending} disabled={pending} className="min-h-[48px]">
+              <Button
+                type="submit"
+                size="lg"
+                fullWidth
+                loading={pending}
+                disabled={pending}
+                className="min-h-[48px]"
+              >
                 {pending ? "جاري الإرسال..." : "ابعتلي لينك إعادة التعيين"}
               </Button>
             </form>

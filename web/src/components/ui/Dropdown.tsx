@@ -79,11 +79,18 @@ export default function Dropdown({
       setOpen(false);
       return;
     }
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") {
+    if (
+      event.key !== "ArrowDown" &&
+      event.key !== "ArrowUp" &&
+      event.key !== "Home" &&
+      event.key !== "End"
+    ) {
       return;
     }
     const nodes = Array.from(
-      menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])') ?? []
+      menuRef.current?.querySelectorAll<HTMLElement>(
+        '[role="menuitem"]:not([aria-disabled="true"])',
+      ) ?? [],
     );
     if (nodes.length === 0) return;
 
@@ -161,9 +168,16 @@ export default function Dropdown({
 
             return (
               <div key={`${item.label}-${index}`}>
-                {item.separatorBefore && <div role="separator" className="my-1 h-px bg-uf-border" />}
+                {item.separatorBefore && (
+                  <div role="separator" className="my-1 h-px bg-uf-border" />
+                )}
                 {item.href && !item.disabled ? (
-                  <Link href={item.href} role="menuitem" className={itemClass} onClick={() => close(true)}>
+                  <Link
+                    href={item.href}
+                    role="menuitem"
+                    className={itemClass}
+                    onClick={() => close(true)}
+                  >
                     {item.icon}
                     {item.label}
                   </Link>

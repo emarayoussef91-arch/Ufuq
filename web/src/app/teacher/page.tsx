@@ -63,12 +63,18 @@ export default async function TeacherOverviewPage({ searchParams }: { searchPara
   return (
     <div className="space-y-7">
       {msg && (
-        <p role="status" className="rounded-uf-xl border border-uf-teal/25 bg-uf-teal-soft px-4 py-3 text-sm font-bold text-uf-teal-ink">
+        <p
+          role="status"
+          className="rounded-uf-xl border border-uf-teal/25 bg-uf-teal-soft px-4 py-3 text-sm font-bold text-uf-teal-ink"
+        >
           {msg}
         </p>
       )}
       {err && (
-        <p role="alert" className="rounded-uf-xl border border-uf-danger/25 bg-uf-danger-soft px-4 py-3 text-sm font-bold text-uf-danger">
+        <p
+          role="alert"
+          className="rounded-uf-xl border border-uf-danger/25 bg-uf-danger-soft px-4 py-3 text-sm font-bold text-uf-danger"
+        >
           {err}
         </p>
       )}
@@ -76,10 +82,16 @@ export default async function TeacherOverviewPage({ searchParams }: { searchPara
       {/* Statistics */}
       <div className="uf-stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((c) => (
-          <div key={c.label} className="uf-card-glow rounded-uf-xl border border-uf-border bg-uf-surface p-4 shadow-uf-xs sm:p-5">
+          <div
+            key={c.label}
+            className="uf-card-glow rounded-uf-xl border border-uf-border bg-uf-surface p-4 shadow-uf-xs sm:p-5"
+          >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-uf-ink-3">{c.label}</span>
-              <span aria-hidden="true" className={`grid h-9 w-9 shrink-0 place-items-center rounded-[11px] ${STAT_TONES[c.tone]}`}>
+              <span
+                aria-hidden="true"
+                className={`grid h-9 w-9 shrink-0 place-items-center rounded-[11px] ${STAT_TONES[c.tone]}`}
+              >
                 <Icon name={c.icon} className="h-[18px] w-[18px]" />
               </span>
             </div>
@@ -109,9 +121,15 @@ export default async function TeacherOverviewPage({ searchParams }: { searchPara
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] font-semibold text-[#b6c5db]">
               <span>إجمالي المبيعات: {formatPrice(Number(earnings.total_earned))}</span>
-              <span aria-hidden="true" className="hidden h-1 w-1 rounded-full bg-white/35 sm:inline-block" />
+              <span
+                aria-hidden="true"
+                className="hidden h-1 w-1 rounded-full bg-white/35 sm:inline-block"
+              />
               <span>{Number(earnings.paid_orders)} طلب مدفوع</span>
-              <span aria-hidden="true" className="hidden h-1 w-1 rounded-full bg-white/35 sm:inline-block" />
+              <span
+                aria-hidden="true"
+                className="hidden h-1 w-1 rounded-full bg-white/35 sm:inline-block"
+              />
               <span>تم تحويله: {formatPrice(Number(earnings.total_paid_out))}</span>
             </div>
           </div>
@@ -131,10 +149,15 @@ export default async function TeacherOverviewPage({ searchParams }: { searchPara
           <div>
             <h2 className="text-lg font-extrabold text-uf-ink sm:text-xl">كورساتي</h2>
             <p className="mt-1 text-xs font-semibold text-uf-ink-3">
-              {courses.length > 0 ? `${courses.length} كورس — تابع حالتهم وابدأ إدارة أي كورس.` : "ابدأ أول كورس وحدّد محتواه وسعره."}
+              {courses.length > 0
+                ? `${courses.length} كورس — تابع حالتهم وابدأ إدارة أي كورس.`
+                : "ابدأ أول كورس وحدّد محتواه وسعره."}
             </p>
           </div>
-          <Link href="/teacher/courses/new" className={buttonClasses({ size: "sm", className: "min-h-[42px]" })}>
+          <Link
+            href="/teacher/courses/new"
+            className={buttonClasses({ size: "sm", className: "min-h-[42px]" })}
+          >
             <Icon name="plus" className="h-4 w-4" />
             كورس جديد
           </Link>
@@ -142,7 +165,10 @@ export default async function TeacherOverviewPage({ searchParams }: { searchPara
 
         {courses.length === 0 ? (
           <div className="rounded-uf-2xl border border-dashed border-uf-border-strong bg-uf-surface p-8 text-center shadow-uf-xs sm:p-12">
-            <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink">
+            <div
+              aria-hidden="true"
+              className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink"
+            >
               <Icon name="bookOpen" className="h-7 w-7" />
             </div>
             <h3 className="mt-4 text-base font-extrabold text-uf-ink">لسه مضفتش كورسات</h3>
@@ -182,7 +208,11 @@ export default async function TeacherOverviewPage({ searchParams }: { searchPara
                         >
                           <bdi>{c.title}</bdi>
                         </Link>
-                        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${st.cls}`}>{st.label}</span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${st.cls}`}
+                        >
+                          {st.label}
+                        </span>
                       </div>
 
                       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold text-uf-ink-3">

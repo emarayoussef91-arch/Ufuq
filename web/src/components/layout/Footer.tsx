@@ -30,11 +30,14 @@ export default function Footer() {
               <UfuqLogo size="sm" />
               <span className="flex flex-col leading-none">
                 <span className="text-xl font-extrabold text-white">أُفُق</span>
-                <span className="mt-1 text-[10.5px] font-semibold text-uf-inverse-2">منصة تعليمية</span>
+                <span className="mt-1 text-[10.5px] font-semibold text-uf-inverse-2">
+                  منصة تعليمية
+                </span>
               </span>
             </Link>
             <p className="mt-4 max-w-sm text-sm font-medium leading-[1.9] text-uf-inverse-2">
-              منصة تعليمية بتربط الطلبة بأفضل المدرسين. المدرس يرفع كورسه، الطالب يتعلم في أي وقت، وأُفُق تدير كل حاجة.
+              منصة تعليمية بتربط الطلبة بأفضل المدرسين. المدرس يرفع كورسه، الطالب يتعلم في أي وقت،
+              وأُفُق تدير كل حاجة.
             </p>
             <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11.5px] font-semibold text-uf-inverse-2">
               <span aria-hidden="true" className="h-1.5 w-6 rounded-full bg-uf-teal" />
@@ -51,7 +54,10 @@ export default function Footer() {
                     href={link.href}
                     className="group inline-flex items-center gap-2 transition-[color,transform] duration-200 hover:translate-x-[-2px] hover:text-white"
                   >
-                    <span aria-hidden="true" className="h-1 w-1 rounded-full bg-white/30 transition-colors group-hover:bg-[#5eddd2]" />
+                    <span
+                      aria-hidden="true"
+                      className="h-1 w-1 rounded-full bg-white/30 transition-colors group-hover:bg-[#5eddd2]"
+                    />
                     {link.label}
                   </Link>
                 </li>

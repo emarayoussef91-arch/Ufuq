@@ -35,19 +35,26 @@ export function buildVerifyPath(code: string): string {
   return `/verify/${encodeURIComponent(code)}`;
 }
 
-export function certificateStatus(cert: Pick<CertificateRecord, "revoked_at"> | null | undefined): "none" | "valid" | "revoked" {
+export function certificateStatus(
+  cert: Pick<CertificateRecord, "revoked_at"> | null | undefined,
+): "none" | "valid" | "revoked" {
   if (!cert) return "none";
   return cert.revoked_at ? "revoked" : "valid";
 }
 
-export function certificateStatusLabel(cert: Pick<CertificateRecord, "revoked_at"> | null | undefined): string {
+export function certificateStatusLabel(
+  cert: Pick<CertificateRecord, "revoked_at"> | null | undefined,
+): string {
   const st = certificateStatus(cert);
   if (st === "valid") return "شهادة سارية ✅";
   if (st === "revoked") return "شهادة ملغاة";
   return "لم تصدر بعد";
 }
 
-export function formatCertificateDate(iso: string | null | undefined, lang: "ar" | "en" = "ar"): string {
+export function formatCertificateDate(
+  iso: string | null | undefined,
+  lang: "ar" | "en" = "ar",
+): string {
   if (!iso) return "";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";

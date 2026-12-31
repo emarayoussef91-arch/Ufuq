@@ -1,14 +1,7 @@
 import type { ButtonHTMLAttributes } from "react";
 
 export type ButtonVariant =
-  | "primary"
-  | "secondary"
-  | "ghost"
-  | "dark"
-  | "teal"
-  | "danger"
-  | "light"
-  | "outlineLight";
+  "primary" | "secondary" | "ghost" | "dark" | "teal" | "danger" | "light" | "outlineLight";
 
 export type ButtonSize = "sm" | "md" | "lg";
 
@@ -28,13 +21,16 @@ const VARIANTS: Record<ButtonVariant, string> = {
     "border-transparent bg-uf-brand text-white shadow-[0_1px_2px_rgba(15,27,49,0.1),0_10px_22px_-12px_rgba(36,106,253,0.65)] hover:-translate-y-px hover:bg-uf-brand-hover hover:shadow-[0_12px_28px_-10px_rgba(36,106,253,0.72),0_0_0_1px_rgba(94,221,210,0.2)]",
   secondary:
     "border-uf-border-strong bg-uf-surface text-uf-ink shadow-uf-xs hover:-translate-y-px hover:border-uf-brand hover:bg-uf-brand-soft hover:text-uf-brand-ink",
-  ghost: "border-transparent bg-transparent text-uf-ink-2 hover:bg-uf-surface-muted hover:text-uf-ink",
+  ghost:
+    "border-transparent bg-transparent text-uf-ink-2 hover:bg-uf-surface-muted hover:text-uf-ink",
   dark: "border-[#1e3358] bg-[#0f1e36] text-white hover:-translate-y-px hover:bg-[#16294a]",
   teal: "border-transparent bg-uf-teal text-[#04211e] shadow-[0_8px_20px_-12px_rgba(94,221,210,0.6)] hover:-translate-y-px hover:brightness-105 hover:shadow-[0_12px_24px_-10px_rgba(94,221,210,0.75)]",
-  danger: "border-transparent bg-uf-danger-solid text-white hover:-translate-y-px hover:bg-[#bf3345]",
+  danger:
+    "border-transparent bg-uf-danger-solid text-white hover:-translate-y-px hover:bg-[#bf3345]",
   light:
     "border-transparent bg-white text-[#0f1b31] shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] hover:-translate-y-px hover:bg-[#edf2ff] hover:shadow-[0_14px_30px_-12px_rgba(94,221,210,0.35)]",
-  outlineLight: "border-white/25 bg-white/5 text-[#f3f6fc] hover:border-[#5eddd2]/50 hover:bg-white/10",
+  outlineLight:
+    "border-white/25 bg-white/5 text-[#f3f6fc] hover:border-[#5eddd2]/50 hover:bg-white/10",
 };
 
 const SIZES: Record<ButtonSize, string> = {

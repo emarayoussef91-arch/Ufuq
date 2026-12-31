@@ -35,7 +35,10 @@ export default function LoadingSkeleton({
       {cards > 0 && (
         <div className={`grid grid-cols-2 gap-3 ${cards >= 4 ? CARD_SLOTS[1] : CARD_SLOTS[0]}`}>
           {Array.from({ length: cards }).map((_, i) => (
-            <div key={i} className="rounded-uf-xl border border-uf-border bg-uf-surface p-5 shadow-uf-xs">
+            <div
+              key={i}
+              className="rounded-uf-xl border border-uf-border bg-uf-surface p-5 shadow-uf-xs"
+            >
               <div className="uf-skeleton h-3 w-20 rounded-full opacity-80" />
               <div className="uf-skeleton mt-3 h-7 w-24 rounded-xl" />
               <div className="uf-skeleton mt-2 h-2.5 w-28 rounded-full opacity-75" />
@@ -46,7 +49,10 @@ export default function LoadingSkeleton({
 
       <div className="space-y-3">
         {Array.from({ length: rows }).map((_, i) => (
-          <div key={i} className="rounded-uf-xl border border-uf-border bg-uf-surface p-5 shadow-uf-xs">
+          <div
+            key={i}
+            className="rounded-uf-xl border border-uf-border bg-uf-surface p-5 shadow-uf-xs"
+          >
             <div className="flex items-start justify-between gap-4">
               <div className="flex flex-1 items-start gap-3">
                 <div className="uf-skeleton h-11 w-11 shrink-0 rounded-uf-lg" />

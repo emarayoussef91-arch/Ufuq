@@ -11,7 +11,11 @@ import {
   type ReportQuizAttempt,
   type ReportStudent,
 } from "../utils/report-utils.ts";
-import { buildAssignmentReportCsv, buildCourseReportCsv, buildQuizReportCsv } from "../utils/report-csv.ts";
+import {
+  buildAssignmentReportCsv,
+  buildCourseReportCsv,
+  buildQuizReportCsv,
+} from "../utils/report-csv.ts";
 import {
   getDemoAssignmentReportPayload,
   getDemoCourseReportPayload,
@@ -313,7 +317,9 @@ export async function getAssignmentReportPayload(
     is_published?: boolean | null;
     created_at?: string | null;
   };
-  const raw = row as unknown as RawAssignmentRow & { course: RawCourseJoin | RawCourseJoin[] | null };
+  const raw = row as unknown as RawAssignmentRow & {
+    course: RawCourseJoin | RawCourseJoin[] | null;
+  };
   const course = pickOne(raw.course);
   if (!course) return null;
   if (ownerId !== null && course.teacher_id !== ownerId) return null;
@@ -380,7 +386,12 @@ export async function getCourseReportPayload(
     .eq("id", courseId)
     .maybeSingle();
   if (!courseRow) return null;
-  const course = courseRow as { id: string; title: string; status: CourseStatus; teacher_id: string };
+  const course = courseRow as {
+    id: string;
+    title: string;
+    status: CourseStatus;
+    teacher_id: string;
+  };
   if (ownerId !== null && course.teacher_id !== ownerId) return null;
 
   const [quizzesRes, assignmentsRes, studentsRes] = await Promise.all([
@@ -426,8 +437,8 @@ export async function getCourseReportPayload(
     created_at?: string | null;
   };
 
-  const quizRows = ((quizzesRes.data as RawQuizRow[] | null) ?? []);
-  const assignmentRows = ((assignmentsRes.data as RawAssignmentListRow[] | null) ?? []);
+  const quizRows = (quizzesRes.data as RawQuizRow[] | null) ?? [];
+  const assignmentRows = (assignmentsRes.data as RawAssignmentListRow[] | null) ?? [];
   const quizIds = Array.from(new Set(quizRows.map((q) => q.id)));
   const assignmentIds = Array.from(new Set(assignmentRows.map((a) => a.id)));
 
@@ -501,7 +512,10 @@ async function listReportCourses(teacherId: string | null): Promise<ReportCourse
   if (!isSupabaseConfigured()) return listDemoReportCourses(teacherId);
   const supabase = await createClient();
 
-  let query = supabase.from("courses").select("id, title, status").order("created_at", { ascending: false });
+  let query = supabase
+    .from("courses")
+    .select("id, title, status")
+    .order("created_at", { ascending: false });
   if (teacherId !== null) query = query.eq("teacher_id", teacherId);
   const { data, error } = await query;
   if (error || !data) return { demoMode: false, courses: [] };
@@ -510,11 +524,21 @@ async function listReportCourses(teacherId: string | null): Promise<ReportCourse
   if (rows.length === 0) return { demoMode: false, courses: [] };
   const ids = rows.map((c) => c.id);
 
-  type RawAssessmentRef = { id: string; course_id: string; title: string; is_published?: boolean | null };
+  type RawAssessmentRef = {
+    id: string;
+    course_id: string;
+    title: string;
+    is_published?: boolean | null;
+  };
 
   const [enr, qz, asg] = await Promise.all([
     fetchAllPages<{ id: string; course_id: string }>((from, to) =>
-      supabase.from("enrollments").select("id, course_id").in("course_id", ids).order("id", { ascending: true }).range(from, to),
+      supabase
+        .from("enrollments")
+        .select("id, course_id")
+        .in("course_id", ids)
+        .order("id", { ascending: true })
+        .range(from, to),
     ),
     fetchAllPages<RawAssessmentRef>((from, to) =>
       supabase
@@ -538,7 +562,9 @@ async function listReportCourses(teacherId: string | null): Promise<ReportCourse
     ),
   ]);
 
-  const tally = (items: Array<{ course_id: string; is_published?: boolean | null }>): Map<string, number> => {
+  const tally = (
+    items: Array<{ course_id: string; is_published?: boolean | null }>,
+  ): Map<string, number> => {
     const m = new Map<string, number>();
     for (const item of items) {
       if (!item.is_published) continue;
@@ -586,7 +612,10 @@ function safeFilePart(value: string): string {
   return cleaned || "report";
 }
 
-export async function buildReportExportResponse(request: Request, ownerId: string | null): Promise<Response> {
+export async function buildReportExportResponse(
+  request: Request,
+  ownerId: string | null,
+): Promise<Response> {
   const url = new URL(request.url);
   const type = url.searchParams.get("type") ?? "";
   const id = url.searchParams.get("id") ?? "";
@@ -656,7 +685,10 @@ export async function buildReportExportResponse(request: Request, ownerId: strin
   if (csv === null) {
     return new Response("التقرير غير موجود أو غير مسموح لك بالوصول إليه.", {
       status: 404,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store" },
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "private, no-store",
+      },
     });
   }
 

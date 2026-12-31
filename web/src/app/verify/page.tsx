@@ -20,7 +20,10 @@ export default async function VerifyPage({ searchParams }: { searchParams: Searc
     <div className="bg-uf-canvas">
       <section className="uf-band uf-grid-overlay relative overflow-hidden">
         <div className="relative mx-auto max-w-2xl px-4 pb-10 pt-10 text-center sm:px-6 sm:pb-12 sm:pt-12">
-          <nav aria-label="مسار التصفح" className="mb-5 flex items-center justify-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+          <nav
+            aria-label="مسار التصفح"
+            className="mb-5 flex items-center justify-center gap-2 text-xs font-semibold text-[#a9b8d0]"
+          >
             <Link href="/" className="rounded transition-colors hover:text-white">
               الرئيسية
             </Link>
@@ -35,8 +38,8 @@ export default async function VerifyPage({ searchParams }: { searchParams: Searc
             التحقق من صحة شهادة
           </h1>
           <p className="mx-auto mt-3 max-w-lg text-sm font-medium leading-[1.9] text-[#b6c5db]">
-            كل شهادة صادرة من منصة أُفُق ليها كود تحقق فريد و QR. اكتب الكود اللي تحت الـ QR (أو امسح الكود بموبايلك) عشان
-            تتأكد من صحة الشهادة وبياناتها.
+            كل شهادة صادرة من منصة أُفُق ليها كود تحقق فريد و QR. اكتب الكود اللي تحت الـ QR (أو امسح
+            الكود بموبايلك) عشان تتأكد من صحة الشهادة وبياناتها.
           </p>
 
           <form
@@ -69,8 +72,19 @@ export default async function VerifyPage({ searchParams }: { searchParams: Searc
       <div className="mx-auto max-w-2xl px-4 py-9 sm:px-6 sm:py-11">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-uf-xl border border-uf-border bg-uf-surface p-5 text-center shadow-uf-xs">
-            <div aria-hidden="true" className="mx-auto grid h-12 w-12 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+            <div
+              aria-hidden="true"
+              className="mx-auto grid h-12 w-12 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-6 w-6"
+              >
                 <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
                 <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
                 <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
@@ -83,8 +97,19 @@ export default async function VerifyPage({ searchParams }: { searchParams: Searc
             </p>
           </div>
           <div className="rounded-uf-xl border border-uf-border bg-uf-surface p-5 text-center shadow-uf-xs">
-            <div aria-hidden="true" className="mx-auto grid h-12 w-12 place-items-center rounded-uf-lg bg-uf-teal-soft text-uf-teal-ink">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+            <div
+              aria-hidden="true"
+              className="mx-auto grid h-12 w-12 place-items-center rounded-uf-lg bg-uf-teal-soft text-uf-teal-ink"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-6 w-6"
+              >
                 <path d="M12 3 5 6v5.5c0 4.3 2.9 7.4 7 9.5 4.1-2.1 7-5.2 7-9.5V6l-7-3Z" />
                 <path d="m9 12.2 2.2 2.2L15.2 10" />
               </svg>

@@ -13,7 +13,8 @@ export default async function Header() {
   const session = isSupabaseConfigured() ? await getSession() : null;
   const role = session?.profile.role;
   const homeHref = role === "admin" ? "/admin" : role === "teacher" ? "/teacher" : "/dashboard";
-  const homeLabel = role === "admin" ? "لوحة الإدارة" : role === "teacher" ? "لوحة المدرس" : "كورساتي";
+  const homeLabel =
+    role === "admin" ? "لوحة الإدارة" : role === "teacher" ? "لوحة المدرس" : "كورساتي";
   const unread = session ? await getUnreadNotificationCount(session.userId) : 0;
 
   return (
@@ -38,8 +39,12 @@ export default async function Header() {
           >
             <UfuqLogo size="sm" />
             <span className="flex flex-col leading-none">
-              <span className="text-lg font-extrabold tracking-[-.01em] text-uf-ink sm:text-xl">أُفُق</span>
-              <span className="mt-0.5 hidden text-[10.5px] font-semibold text-uf-ink-3 sm:block">منصة تعليمية</span>
+              <span className="text-lg font-extrabold tracking-[-.01em] text-uf-ink sm:text-xl">
+                أُفُق
+              </span>
+              <span className="mt-0.5 hidden text-[10.5px] font-semibold text-uf-ink-3 sm:block">
+                منصة تعليمية
+              </span>
             </span>
           </Link>
         </div>
@@ -87,7 +92,9 @@ export default async function Header() {
                 >
                   {session.profile.full_name.slice(0, 1)}
                 </span>
-                <span className="hidden max-w-[120px] truncate lg:inline">{session.profile.full_name}</span>
+                <span className="hidden max-w-[120px] truncate lg:inline">
+                  {session.profile.full_name}
+                </span>
                 <span className="sr-only">حسابي</span>
               </Link>
               <div className="hidden sm:block">

@@ -13,19 +13,59 @@ export default async function AdminOverviewPage() {
   const s = await getAdminOverview();
 
   const cards = [
-    { label: "طلبات مستنية تأكيد الدفع", value: s.pendingOrders, icon: "🧾", href: "/admin/orders", cls: "border-uf-warning/25 bg-uf-warning-soft text-uf-warning" },
-    { label: "كورسات مستنية مراجعة", value: s.pendingCourses, icon: "⏳", href: "/admin/courses", cls: "border-uf-brand/25 bg-uf-brand-soft text-uf-brand-ink" },
-    { label: "مدرسون مستنيين اعتماد", value: s.pendingTeachers, icon: "👨‍🏫", href: "/admin/teachers", cls: "border-uf-info/25 bg-uf-info-soft text-uf-info" },
-    { label: "كورسات منشورة", value: s.publishedCourses, icon: "✅", href: "/admin/courses", cls: "border-uf-teal/30 bg-uf-teal-soft text-uf-teal-ink" },
-    { label: "الواجبات والتسليمات", value: "📋", icon: "📝", href: "/admin/assignments", cls: "border-uf-brand/25 bg-uf-brand-soft text-uf-brand-ink" },
-    { label: "إعلانات الإدارة", value: "📢", icon: "📨", href: "/admin/announcements", cls: "border-uf-danger/25 bg-uf-danger-soft text-uf-danger" },
+    {
+      label: "طلبات مستنية تأكيد الدفع",
+      value: s.pendingOrders,
+      icon: "🧾",
+      href: "/admin/orders",
+      cls: "border-uf-warning/25 bg-uf-warning-soft text-uf-warning",
+    },
+    {
+      label: "كورسات مستنية مراجعة",
+      value: s.pendingCourses,
+      icon: "⏳",
+      href: "/admin/courses",
+      cls: "border-uf-brand/25 bg-uf-brand-soft text-uf-brand-ink",
+    },
+    {
+      label: "مدرسون مستنيين اعتماد",
+      value: s.pendingTeachers,
+      icon: "👨‍🏫",
+      href: "/admin/teachers",
+      cls: "border-uf-info/25 bg-uf-info-soft text-uf-info",
+    },
+    {
+      label: "كورسات منشورة",
+      value: s.publishedCourses,
+      icon: "✅",
+      href: "/admin/courses",
+      cls: "border-uf-teal/30 bg-uf-teal-soft text-uf-teal-ink",
+    },
+    {
+      label: "الواجبات والتسليمات",
+      value: "📋",
+      icon: "📝",
+      href: "/admin/assignments",
+      cls: "border-uf-brand/25 bg-uf-brand-soft text-uf-brand-ink",
+    },
+    {
+      label: "إعلانات الإدارة",
+      value: "📢",
+      icon: "📨",
+      href: "/admin/announcements",
+      cls: "border-uf-danger/25 bg-uf-danger-soft text-uf-danger",
+    },
   ];
 
   return (
     <div className="space-y-6">
       <div className="uf-stagger grid gap-3 sm:grid-cols-2">
         {cards.map((c) => (
-          <Link key={c.label} href={c.href} className={`uf-card-glow rounded-uf-xl border p-5 ${c.cls}`}>
+          <Link
+            key={c.label}
+            href={c.href}
+            className={`uf-card-glow rounded-uf-xl border p-5 ${c.cls}`}
+          >
             <div className="flex items-center justify-between">
               <span className="text-2xl">{c.icon}</span>
               <span className="text-3xl font-black">
@@ -83,7 +123,8 @@ export default async function AdminOverviewPage() {
           </div>
         </div>
         <p className="mt-4 rounded-xl bg-uf-surface-muted px-4 py-3 text-xs font-semibold leading-6 text-uf-ink-3">
-          نسبة العمولة بتتسجل على كل أوردر وقت الشراء، وتقدر تعدّلها لكل مدرس من صفحة «المدرسون». المستحقات بتظهر في صفحة «التحويلات».
+          نسبة العمولة بتتسجل على كل أوردر وقت الشراء، وتقدر تعدّلها لكل مدرس من صفحة «المدرسون».
+          المستحقات بتظهر في صفحة «التحويلات».
         </p>
       </div>
     </div>

@@ -15,10 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function TeachersPage() {
-  const [teachers, courses] = await Promise.all([
-    getPublicTeachers(),
-    getPublicPublishedCourses(),
-  ]);
+  const [teachers, courses] = await Promise.all([getPublicTeachers(), getPublicPublishedCourses()]);
 
   const coursesByTeacher = new Map<string, typeof courses>();
   for (const course of courses) {
@@ -32,7 +29,10 @@ export default async function TeachersPage() {
       {/* Compact navy header band */}
       <section className="uf-band uf-grid-overlay relative overflow-hidden">
         <div className="relative mx-auto max-w-6xl px-4 pb-9 pt-9 sm:px-6 sm:pb-11 sm:pt-11">
-          <nav aria-label="مسار التصفح" className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+          <nav
+            aria-label="مسار التصفح"
+            className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]"
+          >
             <Link href="/" className="rounded transition-colors hover:text-white">
               الرئيسية
             </Link>
@@ -73,14 +73,27 @@ export default async function TeachersPage() {
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         {teachers.length === 0 ? (
           <div className="rounded-uf-xl border border-dashed border-uf-border-strong bg-uf-surface p-12 text-center shadow-uf-xs">
-            <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-teal-soft text-uf-teal-ink">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+            <div
+              aria-hidden="true"
+              className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-teal-soft text-uf-teal-ink"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-6 w-6"
+              >
                 <circle cx="12" cy="8" r="3.5" />
                 <path d="M5 20v-1.5A4.5 4.5 0 0 1 9.5 14h5a4.5 4.5 0 0 1 4.5 4.5V20" />
               </svg>
             </div>
             <h2 className="mt-4 text-lg font-extrabold text-uf-ink">لسه مفيش مدرسين على المنصة</h2>
-            <p className="mt-1 text-sm font-medium text-uf-ink-2">سجّل كمدرس وهيظهر حسابك هنا تلقائيًا.</p>
+            <p className="mt-1 text-sm font-medium text-uf-ink-2">
+              سجّل كمدرس وهيظهر حسابك هنا تلقائيًا.
+            </p>
             <Link
               href="/register?role=teacher"
               className="mt-5 inline-flex h-11 items-center rounded-[14px] bg-uf-brand px-6 text-sm font-bold text-white shadow-[0_12px_26px_-14px_rgba(36,107,253,.75)] transition-colors hover:bg-uf-brand-hover"
@@ -120,9 +133,13 @@ export default async function TeachersPage() {
                       >
                         <bdi>{name}</bdi>
                       </Link>
-                      <p className="mt-1 text-xs font-bold text-uf-brand-ink">{t.subject ?? "مدرس"}</p>
+                      <p className="mt-1 text-xs font-bold text-uf-brand-ink">
+                        {t.subject ?? "مدرس"}
+                      </p>
                       {t.bio && (
-                        <p className="mt-1.5 line-clamp-2 max-w-2xl text-xs font-medium leading-[1.8] text-uf-ink-2">{t.bio}</p>
+                        <p className="mt-1.5 line-clamp-2 max-w-2xl text-xs font-medium leading-[1.8] text-uf-ink-2">
+                          {t.bio}
+                        </p>
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold text-uf-ink-2">

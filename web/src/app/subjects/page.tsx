@@ -3,11 +3,7 @@ import Link from "next/link";
 import CategoryIcon from "@/components/shared/CategoryIcon";
 import SubjectsExplorer from "@/components/subjects/SubjectsExplorer";
 import { getPublicCategories, getPublicPublishedCourses } from "@/lib/services/public-queries";
-import {
-  buildSubjectEntries,
-  getSubjectAccent,
-  isSubjectGroupFilter,
-} from "@/lib/utils/subjects";
+import { buildSubjectEntries, getSubjectAccent, isSubjectGroupFilter } from "@/lib/utils/subjects";
 import { formatNumber } from "@/lib/utils/format";
 import { SITE_NAME } from "@/lib/utils/site-url";
 
@@ -30,7 +26,13 @@ const HERO_TILES: Array<{
   motion: string;
   delay?: string;
 }> = [
-  { slug: "science", icon: "microscope", label: "العلوم", position: "end-0 top-1", motion: "uf-float" },
+  {
+    slug: "science",
+    icon: "microscope",
+    label: "العلوم",
+    position: "end-0 top-1",
+    motion: "uf-float",
+  },
   {
     slug: "math",
     icon: "calculator",
@@ -91,7 +93,10 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Sea
         />
 
         <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-7 sm:px-6 sm:pb-12 sm:pt-9 lg:pb-16 lg:pt-11">
-          <nav aria-label="مسار التصفح" className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+          <nav
+            aria-label="مسار التصفح"
+            className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]"
+          >
             <Link href="/" className="rounded transition-colors hover:text-white">
               الرئيسية
             </Link>
@@ -208,8 +213,8 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Sea
               اختار مجالك وابدأ التعلم
             </h2>
             <p className="mt-2 text-sm font-medium leading-[1.85] text-uf-ink-2">
-              ابحث عن المادة بالعربي أو الإنجليزي، أو صفّي المواد حسب الفئة. اضغط على أي مادة
-              لتشوف الكورسات المتاحة فيها.
+              ابحث عن المادة بالعربي أو الإنجليزي، أو صفّي المواد حسب الفئة. اضغط على أي مادة لتشوف
+              الكورسات المتاحة فيها.
             </p>
           </div>
 

@@ -1,0 +1,16 @@
+# Dependencies & build output
+node_modules
+.next
+out
+build
+coverage
+
+# Generated / lock files
+package-lock.json
+next-env.d.ts
+tsconfig.tsbuildinfo
+AGENTS.md
+
+# Static assets & docs (formatted elsewhere or binary)
+public
+*.md

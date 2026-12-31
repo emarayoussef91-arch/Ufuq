@@ -112,7 +112,8 @@ export function DistributionBars({ buckets }: { buckets: DistributionBucket[] })
               <div className={`rpt-dist-fill c${i}`} style={{ width: `${width}%` }} />
             </div>
             <div className="rpt-dist-count">
-              {formatNumber(b.count)} طالب <span>({total > 0 ? `${formatNumber(Math.round(share * 10) / 10)}%` : "0%"})</span>
+              {formatNumber(b.count)} طالب{" "}
+              <span>({total > 0 ? `${formatNumber(Math.round(share * 10) / 10)}%` : "0%"})</span>
             </div>
           </div>
         );

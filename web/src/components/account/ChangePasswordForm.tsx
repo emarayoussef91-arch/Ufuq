@@ -41,13 +41,18 @@ export default function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-uf-2xl border border-uf-border bg-uf-surface p-5 shadow-uf-sm sm:p-6">
+    <form
+      onSubmit={submit}
+      className="rounded-uf-2xl border border-uf-border bg-uf-surface p-5 shadow-uf-sm sm:p-6"
+    >
       <h2 className="text-lg font-extrabold text-uf-ink">تغيير كلمة المرور</h2>
       <p className="mt-1 text-xs font-semibold text-uf-ink-3">اختار كلمة المرور اللي تناسبك.</p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         <div>
-          <label htmlFor="pwd-current" className={labelCls}>كلمة المرور الحالية</label>
+          <label htmlFor="pwd-current" className={labelCls}>
+            كلمة المرور الحالية
+          </label>
           <Input
             id="pwd-current"
             type="password"
@@ -59,7 +64,9 @@ export default function ChangePasswordForm() {
           />
         </div>
         <div>
-          <label htmlFor="pwd-next" className={labelCls}>الجديدة</label>
+          <label htmlFor="pwd-next" className={labelCls}>
+            الجديدة
+          </label>
           <Input
             id="pwd-next"
             type="password"
@@ -71,7 +78,9 @@ export default function ChangePasswordForm() {
           />
         </div>
         <div>
-          <label htmlFor="pwd-confirm" className={labelCls}>تأكيد الجديدة</label>
+          <label htmlFor="pwd-confirm" className={labelCls}>
+            تأكيد الجديدة
+          </label>
           <Input
             id="pwd-confirm"
             type="password"
@@ -85,12 +94,20 @@ export default function ChangePasswordForm() {
       </div>
 
       {error && (
-        <p role="alert" aria-live="polite" className="mt-4 rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger">
+        <p
+          role="alert"
+          aria-live="polite"
+          className="mt-4 rounded-uf-lg border border-uf-danger/20 bg-uf-danger-soft px-4 py-2.5 text-sm font-semibold text-uf-danger"
+        >
           {error}
         </p>
       )}
       {saved && (
-        <p role="status" aria-live="polite" className="mt-4 rounded-uf-lg border border-uf-success/25 bg-uf-success-soft px-4 py-2.5 text-sm font-semibold text-uf-success">
+        <p
+          role="status"
+          aria-live="polite"
+          className="mt-4 rounded-uf-lg border border-uf-success/25 bg-uf-success-soft px-4 py-2.5 text-sm font-semibold text-uf-success"
+        >
           تم تغيير كلمة المرور ✅ استخدمها في الدخول الجاي.
         </p>
       )}

@@ -18,6 +18,11 @@ export default async function AdminQuizReportPage({ params }: { params: Params }
   if (!payload) notFound();
 
   return (
-    <QuizReportView payload={payload} basePath="/admin" backHref="/admin/reports" backLabel="رجوع لكل التقارير" />
+    <QuizReportView
+      payload={payload}
+      basePath="/admin"
+      backHref="/admin/reports"
+      backLabel="رجوع لكل التقارير"
+    />
   );
 }

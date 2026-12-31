@@ -107,7 +107,8 @@ export default function MobileNav({
     triggerRef.current?.focus();
   }
 
-  const dashboardLabel = role === "admin" ? "لوحة الإدارة" : role === "teacher" ? "لوحة المدرس" : "كورساتي";
+  const dashboardLabel =
+    role === "admin" ? "لوحة الإدارة" : role === "teacher" ? "لوحة المدرس" : "كورساتي";
   const dashboardIcon = role === "admin" ? "🛠️" : role === "teacher" ? "👨‍🏫" : "🎓";
 
   const links: NavItem[] = [
@@ -185,7 +186,9 @@ export default function MobileNav({
                   <UfuqLogo size="sm" />
                   <span className="flex flex-col leading-none">
                     <span className="text-xl font-extrabold text-uf-ink">أُفُق</span>
-                    <span className="mt-1 text-[11px] font-semibold text-uf-ink-3">منصة تعليمية</span>
+                    <span className="mt-1 text-[11px] font-semibold text-uf-ink-3">
+                      منصة تعليمية
+                    </span>
                   </span>
                 </Link>
                 <button
@@ -254,8 +257,12 @@ export default function MobileNav({
                           {userName.slice(0, 1)}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-extrabold text-uf-ink">{userName}</span>
-                          <span className="block text-[11px] font-semibold text-uf-ink-3">{roleLabel(role)}</span>
+                          <span className="block truncate text-sm font-extrabold text-uf-ink">
+                            {userName}
+                          </span>
+                          <span className="block text-[11px] font-semibold text-uf-ink-3">
+                            {roleLabel(role)}
+                          </span>
                         </span>
                       </div>
                     )}

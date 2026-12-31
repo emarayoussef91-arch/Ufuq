@@ -52,16 +52,79 @@ function makeRng(seed: number): () => number {
 }
 
 const FIRST_NAMES = [
-  "يوسف", "مريم", "أحمد", "سلمى", "عمر", "نور", "كريم", "هبة", "زياد", "ملك",
-  "حسن", "جنى", "علي", "ريم", "مصطفى", "لمار", "طه", "حلا", "إبراهيم", "دينا",
-  "أدهم", "سارة", "خالد", "فاطمة", "مازن", "ندى", "ياسين", "هاجر", "سيف", "آية",
-  "مؤمن", "رقية", "حمزة", "تسنيم", "بلال", "أميرة", "أنس", "شهد", "زياد", "مها",
+  "يوسف",
+  "مريم",
+  "أحمد",
+  "سلمى",
+  "عمر",
+  "نور",
+  "كريم",
+  "هبة",
+  "زياد",
+  "ملك",
+  "حسن",
+  "جنى",
+  "علي",
+  "ريم",
+  "مصطفى",
+  "لمار",
+  "طه",
+  "حلا",
+  "إبراهيم",
+  "دينا",
+  "أدهم",
+  "سارة",
+  "خالد",
+  "فاطمة",
+  "مازن",
+  "ندى",
+  "ياسين",
+  "هاجر",
+  "سيف",
+  "آية",
+  "مؤمن",
+  "رقية",
+  "حمزة",
+  "تسنيم",
+  "بلال",
+  "أميرة",
+  "أنس",
+  "شهد",
+  "زياد",
+  "مها",
 ];
 
 const FAMILY_NAMES = [
-  "محمد", "محمود", "عبدالله", "السيد", "إبراهيم", "حسن", "علي", "عبدالرحمن", "فؤاد", "سعيد",
-  "شعبان", "طلعت", "منصور", "الشناوي", "العدوي", "صقر", "بدوي", "الغندور", "سليمان", "فرغلي",
-  "حجازي", "الديب", "عثمان", "رشدي", "النجار", "عرفة", "الشامي", "الحريري", "درويش", "البيلي",
+  "محمد",
+  "محمود",
+  "عبدالله",
+  "السيد",
+  "إبراهيم",
+  "حسن",
+  "علي",
+  "عبدالرحمن",
+  "فؤاد",
+  "سعيد",
+  "شعبان",
+  "طلعت",
+  "منصور",
+  "الشناوي",
+  "العدوي",
+  "صقر",
+  "بدوي",
+  "الغندور",
+  "سليمان",
+  "فرغلي",
+  "حجازي",
+  "الديب",
+  "عثمان",
+  "رشدي",
+  "النجار",
+  "عرفة",
+  "الشامي",
+  "الحريري",
+  "درويش",
+  "البيلي",
 ];
 
 const ESSAY_ANSWERS = [
@@ -136,12 +199,52 @@ const QUIZ_DEFS: DemoQuizDef[] = [
     published: true,
     base: "2026-12-05T13:00:00Z",
     questions: [
-      { text: "المشتقة الأولى للدالة f(x) = 3x² + 2x هي:", type: "mcq", options: ["6x + 2", "3x + 2", "6x", "6x² + 2"], correct: 0, points: 5, difficulty: 0.85 },
-      { text: "مشتقة الثابت دائمًا تساوي صفرًا.", type: "true_false", options: ["صح", "خطأ"], correct: 0, points: 3, difficulty: 0.9 },
-      { text: "إذا كانت f(x) = x³ فإن f′(2) تساوي:", type: "mcq", options: ["6", "8", "12", "4"], correct: 2, points: 5, difficulty: 0.6 },
-      { text: "قاعدة الضرب لمشتقة (f × g) هي:", type: "mcq", options: ["f′g + fg′", "f′g′", "f′g − fg′", "f′ + g′"], correct: 0, points: 5, difficulty: 0.55 },
-      { text: "ميل المماس لمنحنى الدالة عند نقطة يساوي قيمة المشتقة عند تلك النقطة.", type: "true_false", options: ["صح", "خطأ"], correct: 0, points: 2, difficulty: 0.8 },
-      { text: "اشرح بخطواتك كيف تحسب مشتقة الدالة f(x) = (x² + 1)(x − 3) باستخدام قاعدة الضرب.", type: "essay", points: 10, difficulty: 0.65 },
+      {
+        text: "المشتقة الأولى للدالة f(x) = 3x² + 2x هي:",
+        type: "mcq",
+        options: ["6x + 2", "3x + 2", "6x", "6x² + 2"],
+        correct: 0,
+        points: 5,
+        difficulty: 0.85,
+      },
+      {
+        text: "مشتقة الثابت دائمًا تساوي صفرًا.",
+        type: "true_false",
+        options: ["صح", "خطأ"],
+        correct: 0,
+        points: 3,
+        difficulty: 0.9,
+      },
+      {
+        text: "إذا كانت f(x) = x³ فإن f′(2) تساوي:",
+        type: "mcq",
+        options: ["6", "8", "12", "4"],
+        correct: 2,
+        points: 5,
+        difficulty: 0.6,
+      },
+      {
+        text: "قاعدة الضرب لمشتقة (f × g) هي:",
+        type: "mcq",
+        options: ["f′g + fg′", "f′g′", "f′g − fg′", "f′ + g′"],
+        correct: 0,
+        points: 5,
+        difficulty: 0.55,
+      },
+      {
+        text: "ميل المماس لمنحنى الدالة عند نقطة يساوي قيمة المشتقة عند تلك النقطة.",
+        type: "true_false",
+        options: ["صح", "خطأ"],
+        correct: 0,
+        points: 2,
+        difficulty: 0.8,
+      },
+      {
+        text: "اشرح بخطواتك كيف تحسب مشتقة الدالة f(x) = (x² + 1)(x − 3) باستخدام قاعدة الضرب.",
+        type: "essay",
+        points: 10,
+        difficulty: 0.65,
+      },
     ],
   },
   {
@@ -154,11 +257,44 @@ const QUIZ_DEFS: DemoQuizDef[] = [
     published: true,
     base: "2026-12-13T13:00:00Z",
     questions: [
-      { text: "ناتج التكامل ∫ 2x dx يساوي:", type: "mcq", options: ["x² + C", "2x² + C", "x + C", "2 + C"], correct: 0, points: 5, difficulty: 0.75 },
-      { text: "النهاية lim x→0 sin(x)/x تساوي:", type: "mcq", options: ["0", "1", "∞", "غير موجودة"], correct: 1, points: 5, difficulty: 0.5 },
-      { text: "التكامل المحدد يعطي مساحة تحت المنحنى (مع مراعاة الإشارة).", type: "true_false", options: ["صح", "خطأ"], correct: 0, points: 3, difficulty: 0.85 },
-      { text: "إذا كانت f(x) = x² فإن f″(x) تساوي:", type: "mcq", options: ["2x", "2", "x", "0"], correct: 1, points: 4, difficulty: 0.7 },
-      { text: "احسب المساحة المحصورة بين المنحنى y = x² والمحور x من x = 0 إلى x = 2.", type: "essay", points: 8, difficulty: 0.55 },
+      {
+        text: "ناتج التكامل ∫ 2x dx يساوي:",
+        type: "mcq",
+        options: ["x² + C", "2x² + C", "x + C", "2 + C"],
+        correct: 0,
+        points: 5,
+        difficulty: 0.75,
+      },
+      {
+        text: "النهاية lim x→0 sin(x)/x تساوي:",
+        type: "mcq",
+        options: ["0", "1", "∞", "غير موجودة"],
+        correct: 1,
+        points: 5,
+        difficulty: 0.5,
+      },
+      {
+        text: "التكامل المحدد يعطي مساحة تحت المنحنى (مع مراعاة الإشارة).",
+        type: "true_false",
+        options: ["صح", "خطأ"],
+        correct: 0,
+        points: 3,
+        difficulty: 0.85,
+      },
+      {
+        text: "إذا كانت f(x) = x² فإن f″(x) تساوي:",
+        type: "mcq",
+        options: ["2x", "2", "x", "0"],
+        correct: 1,
+        points: 4,
+        difficulty: 0.7,
+      },
+      {
+        text: "احسب المساحة المحصورة بين المنحنى y = x² والمحور x من x = 0 إلى x = 2.",
+        type: "essay",
+        points: 8,
+        difficulty: 0.55,
+      },
     ],
   },
   {
@@ -171,10 +307,38 @@ const QUIZ_DEFS: DemoQuizDef[] = [
     published: true,
     base: "2026-12-18T15:00:00Z",
     questions: [
-      { text: "قيمة النهاية lim x→2 (x² + 1) تساوي:", type: "mcq", options: ["4", "5", "3", "9"], correct: 1, points: 2, difficulty: 0.8 },
-      { text: "إذا كانت الدالة متصلة عند نقطة فإن النهاية عندها تساوي قيمة الدالة.", type: "true_false", options: ["صح", "خطأ"], correct: 0, points: 1, difficulty: 0.75 },
-      { text: "النهاية lim x→∞ (1/x) تساوي:", type: "mcq", options: ["0", "1", "∞", "−1"], correct: 0, points: 2, difficulty: 0.7 },
-      { text: "النهاية موجودة دائمًا عند كل نقطة في مجال الدالة.", type: "true_false", options: ["صح", "خطأ"], correct: 1, points: 1, difficulty: 0.6 },
+      {
+        text: "قيمة النهاية lim x→2 (x² + 1) تساوي:",
+        type: "mcq",
+        options: ["4", "5", "3", "9"],
+        correct: 1,
+        points: 2,
+        difficulty: 0.8,
+      },
+      {
+        text: "إذا كانت الدالة متصلة عند نقطة فإن النهاية عندها تساوي قيمة الدالة.",
+        type: "true_false",
+        options: ["صح", "خطأ"],
+        correct: 0,
+        points: 1,
+        difficulty: 0.75,
+      },
+      {
+        text: "النهاية lim x→∞ (1/x) تساوي:",
+        type: "mcq",
+        options: ["0", "1", "∞", "−1"],
+        correct: 0,
+        points: 2,
+        difficulty: 0.7,
+      },
+      {
+        text: "النهاية موجودة دائمًا عند كل نقطة في مجال الدالة.",
+        type: "true_false",
+        options: ["صح", "خطأ"],
+        correct: 1,
+        points: 1,
+        difficulty: 0.6,
+      },
     ],
   },
   {
@@ -187,9 +351,28 @@ const QUIZ_DEFS: DemoQuizDef[] = [
     published: false,
     base: null,
     questions: [
-      { text: "مشتقة الدالة sin(x) هي:", type: "mcq", options: ["cos(x)", "−cos(x)", "sin(x)", "−sin(x)"], correct: 0, points: 4, difficulty: 0.8 },
-      { text: "مشتقة الدالة cos(x) هي −sin(x).", type: "true_false", options: ["صح", "خطأ"], correct: 0, points: 2, difficulty: 0.8 },
-      { text: "اشرح متى نستخدم قاعدة السلسلة في الاشتقاق مع مثال.", type: "essay", points: 9, difficulty: 0.6 },
+      {
+        text: "مشتقة الدالة sin(x) هي:",
+        type: "mcq",
+        options: ["cos(x)", "−cos(x)", "sin(x)", "−sin(x)"],
+        correct: 0,
+        points: 4,
+        difficulty: 0.8,
+      },
+      {
+        text: "مشتقة الدالة cos(x) هي −sin(x).",
+        type: "true_false",
+        options: ["صح", "خطأ"],
+        correct: 0,
+        points: 2,
+        difficulty: 0.8,
+      },
+      {
+        text: "اشرح متى نستخدم قاعدة السلسلة في الاشتقاق مع مثال.",
+        type: "essay",
+        points: 9,
+        difficulty: 0.6,
+      },
     ],
   },
 ];
@@ -283,7 +466,8 @@ function buildQuestions(def: DemoQuizDef): ReportQuestion[] {
     id: `q-${def.n}-${idx + 1}`,
     question_text: q.text,
     question_type: q.type,
-    options: q.type === "essay" ? [] : (q.options ?? (q.type === "true_false" ? ["صح", "خطأ"] : [])),
+    options:
+      q.type === "essay" ? [] : (q.options ?? (q.type === "true_false" ? ["صح", "خطأ"] : [])),
     correct_option: q.type === "essay" ? 0 : (q.correct ?? 0),
     points: q.points,
     position: idx + 1,
@@ -320,7 +504,10 @@ function buildAttempt(opts: AttemptBuildOptions): ReportQuizAttempt {
     if (qDef.type === "essay") {
       answers[q.id] = pick(ESSAY_ANSWERS, index + qi + def.n * 3);
       if (opts.gradeEssay) {
-        const factor = (opts.qualityFactor ?? 1) * clampPercent(ability * (0.7 + qDef.difficulty * 0.5) * 100) / 100;
+        const factor =
+          ((opts.qualityFactor ?? 1) *
+            clampPercent(ability * (0.7 + qDef.difficulty * 0.5) * 100)) /
+          100;
         const raw = clampPercent((factor + (rng() - 0.5) * 0.14) * 100) / 100;
         const sc = roundTo(raw * qDef.points * 2, 0) / 2;
         const bounded = Math.min(qDef.points, Math.max(0, sc));
@@ -332,12 +519,14 @@ function buildAttempt(opts: AttemptBuildOptions): ReportQuizAttempt {
     const optionCount = qDef.options ? qDef.options.length : 2;
     const correct = qDef.correct ?? 0;
     const roll = rng();
-    const correctProb = clampPercent((ability * (0.45 + qDef.difficulty * 0.65)) * 100) / 100;
+    const correctProb = clampPercent(ability * (0.45 + qDef.difficulty * 0.65) * 100) / 100;
     if (roll < 0.04) return; // ساب السؤال فاضي
     let chosen = correct;
     if (roll > correctProb) {
       // اختيار خاطئ
-      const wrongPool = Array.from({ length: optionCount }, (_v, oi) => oi).filter((oi) => oi !== correct);
+      const wrongPool = Array.from({ length: optionCount }, (_v, oi) => oi).filter(
+        (oi) => oi !== correct,
+      );
       chosen = pick(wrongPool, Math.floor(rng() * wrongPool.length));
     }
     answers[q.id] = chosen;
@@ -529,11 +718,12 @@ function buildDemoDataset(course: (typeof demoCourseDetails)[number]): DemoDatas
       const submittedAt = addDays(def.due, offsetDays);
       const isPending = def.pending(i + 1);
       const ability = abilities[i];
-      const ratio = clampPercent(
-        (ability * (0.72 + 0.24 * rng()) + 0.06 + (def.n === 2 ? 0.05 : 0)) * 100,
-      ) / 100;
+      const ratio =
+        clampPercent((ability * (0.72 + 0.24 * rng()) + 0.06 + (def.n === 2 ? 0.05 : 0)) * 100) /
+        100;
       const grade = roundTo(ratio * def.max * 2, 0) / 2;
-      const feedbackPool = ratio >= 0.82 ? FEEDBACK_HIGH : ratio >= 0.55 ? FEEDBACK_MID : FEEDBACK_LOW;
+      const feedbackPool =
+        ratio >= 0.82 ? FEEDBACK_HIGH : ratio >= 0.55 ? FEEDBACK_MID : FEEDBACK_LOW;
       const graded = !isPending;
       submissions.push({
         id: `${assignmentId}-s${i + 1}`,
@@ -578,7 +768,10 @@ function canAccess(dataset: DemoDataset, ownerId: string | null): boolean {
 
 /* ------------------------------ الواجهات العامة ------------------------------ */
 
-export function getDemoQuizReportPayload(quizId: string, ownerId: string | null): QuizReportPayload | null {
+export function getDemoQuizReportPayload(
+  quizId: string,
+  ownerId: string | null,
+): QuizReportPayload | null {
   for (const course of demoCourseDetails) {
     if (!quizId.startsWith(`demo-quiz-${course.id.slice(-2)}-`)) continue;
     const dataset = getDataset(course.id);
@@ -631,7 +824,10 @@ export function getDemoAssignmentReportPayload(
   return null;
 }
 
-export function getDemoCourseReportPayload(courseId: string, ownerId: string | null): CourseReportPayload | null {
+export function getDemoCourseReportPayload(
+  courseId: string,
+  ownerId: string | null,
+): CourseReportPayload | null {
   const dataset = getDataset(courseId);
   if (!dataset || !canAccess(dataset, ownerId)) return null;
   const publishedQuizzes = dataset.quizzes.filter((q) => q.meta.is_published);
@@ -689,8 +885,16 @@ export function listDemoReportCourses(ownerId: string | null): ReportCourseList 
       studentsCount: dataset.students.length,
       quizzesCount: dataset.quizzes.filter((q) => q.meta.is_published).length,
       assignmentsCount: dataset.assignments.filter((a) => a.meta.is_published).length,
-      quizzes: dataset.quizzes.map((q) => ({ id: q.meta.id, title: q.meta.title, is_published: q.meta.is_published })),
-      assignments: dataset.assignments.map((a) => ({ id: a.meta.id, title: a.meta.title, is_published: a.meta.is_published })),
+      quizzes: dataset.quizzes.map((q) => ({
+        id: q.meta.id,
+        title: q.meta.title,
+        is_published: q.meta.is_published,
+      })),
+      assignments: dataset.assignments.map((a) => ({
+        id: a.meta.id,
+        title: a.meta.title,
+        is_published: a.meta.is_published,
+      })),
     });
   }
   return { demoMode: true, courses };

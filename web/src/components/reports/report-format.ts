@@ -66,14 +66,17 @@ export function quizRowBadge(row: QuizStudentReportRow): StatusBadge {
       ? { label: "معتمد — ناجح", cls: "rpt-badge rpt-badge-green" }
       : { label: "معتمد — راسب", cls: "rpt-badge rpt-badge-rose" };
   }
-  if (row.status === "pending_approval") return { label: "بانتظار الاعتماد", cls: "rpt-badge rpt-badge-amber" };
-  if (row.status === "in_progress") return { label: "بدأ ولم يسلّم", cls: "rpt-badge rpt-badge-slate" };
+  if (row.status === "pending_approval")
+    return { label: "بانتظار الاعتماد", cls: "rpt-badge rpt-badge-amber" };
+  if (row.status === "in_progress")
+    return { label: "بدأ ولم يسلّم", cls: "rpt-badge rpt-badge-slate" };
   return { label: "لم يبدأ", cls: "rpt-badge rpt-badge-slate" };
 }
 
 export function assignmentRowBadge(row: AssignmentStudentReportRow): StatusBadge {
   if (row.status === "graded") return { label: "معتمد", cls: "rpt-badge rpt-badge-green" };
-  if (row.status === "pending_grading") return { label: "قيد التصحيح", cls: "rpt-badge rpt-badge-amber" };
+  if (row.status === "pending_grading")
+    return { label: "قيد التصحيح", cls: "rpt-badge rpt-badge-amber" };
   return { label: "لم يسلّم", cls: "rpt-badge rpt-badge-slate" };
 }
 

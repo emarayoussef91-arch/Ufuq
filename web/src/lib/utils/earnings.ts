@@ -46,7 +46,14 @@ function cairoWallParts(instantMs: number): Record<string, string> {
 function cairoOffsetMs(instantMs: number): number {
   const p = cairoWallParts(instantMs);
   const hour = Number(p.hour) === 24 ? 0 : Number(p.hour);
-  const asUtc = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), hour, Number(p.minute), Number(p.second));
+  const asUtc = Date.UTC(
+    Number(p.year),
+    Number(p.month) - 1,
+    Number(p.day),
+    hour,
+    Number(p.minute),
+    Number(p.second),
+  );
   return asUtc - instantMs;
 }
 
@@ -58,7 +65,8 @@ function parseDateParts(dateStr: string): { y: number; m: number; d: number } | 
   const d = Number(m[3]);
   if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
   const check = new Date(Date.UTC(y, mo - 1, d));
-  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null;
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d)
+    return null;
   return { y, m: mo, d };
 }
 
@@ -276,7 +284,14 @@ export function aggregateTeacherEarnings(input: {
   const monthSet = new Set(months);
   const monthMap = new Map<string, TeacherMonthlyEarnings>();
   for (const m of months) {
-    monthMap.set(m, { month: m, label: cairoMonthLabel(m), sales: 0, commission: 0, net: 0, orders: 0 });
+    monthMap.set(m, {
+      month: m,
+      label: cairoMonthLabel(m),
+      sales: 0,
+      commission: 0,
+      net: 0,
+      orders: 0,
+    });
   }
   for (const o of filtered) {
     const key = cairoMonthKey(o.created_at);
@@ -292,7 +307,14 @@ export function aggregateTeacherEarnings(input: {
 
   // نضمن إن الشهر الحالي موجود دايمًا في الرسم حتى لو الفلتر قديم
   if (!monthly.some((m) => m.month === currentMonth) && !toIso) {
-    monthly.push({ month: currentMonth, label: cairoMonthLabel(currentMonth), sales: 0, commission: 0, net: 0, orders: 0 });
+    monthly.push({
+      month: currentMonth,
+      label: cairoMonthLabel(currentMonth),
+      sales: 0,
+      commission: 0,
+      net: 0,
+      orders: 0,
+    });
   }
 
   return { summary, sales, by_course, monthly };

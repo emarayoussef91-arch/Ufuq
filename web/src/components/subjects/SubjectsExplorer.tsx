@@ -27,7 +27,15 @@ type SubjectsExplorerProps = {
 
 function SearchIcon({ className = "h-[18px] w-[18px]" }: { className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" className={className}>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.9}
+      strokeLinecap="round"
+      className={className}
+    >
       <circle cx="11" cy="11" r="6.5" />
       <path d="m16 16 4.5 4.5" />
     </svg>
@@ -36,7 +44,15 @@ function SearchIcon({ className = "h-[18px] w-[18px]" }: { className?: string })
 
 function CloseIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className={className}>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      className={className}
+    >
       <path d="M6 6l12 12M18 6 6 18" />
     </svg>
   );
@@ -44,7 +60,16 @@ function CloseIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 function BookIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.9}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
       <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
       <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
     </svg>
@@ -53,7 +78,16 @@ function BookIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
 
 function PlayIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.9}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
       <circle cx="12" cy="12" r="8.5" />
       <path d="m10 8.5 5 3.5-5 3.5v-7Z" />
     </svg>
@@ -129,7 +163,10 @@ function SubjectCard({ subject }: { subject: SubjectEntry }) {
           {subject.name}
         </h3>
         {subject.nameEn && (
-          <p dir="ltr" className="mt-1 text-start text-[11.5px] font-semibold tracking-wide text-uf-ink-3 sm:text-xs">
+          <p
+            dir="ltr"
+            className="mt-1 text-start text-[11.5px] font-semibold tracking-wide text-uf-ink-3 sm:text-xs"
+          >
             {subject.nameEn}
           </p>
         )}
@@ -249,7 +286,10 @@ export default function SubjectsExplorer({
           )}
         </form>
 
-        <nav aria-label="تصفية المواد حسب الفئة" className="mt-3.5 flex flex-wrap items-center gap-2">
+        <nav
+          aria-label="تصفية المواد حسب الفئة"
+          className="mt-3.5 flex flex-wrap items-center gap-2"
+        >
           <button
             type="button"
             onClick={() => setGroup("all")}

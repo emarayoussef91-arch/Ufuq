@@ -11,10 +11,10 @@ const PAYMOB_BASE = "https://accept.paymob.com/api";
 export function isPaymobConfigured(): boolean {
   return Boolean(
     process.env.PAYMOB_API_KEY &&
-      process.env.PAYMOB_INTEGRATION_ID &&
-      process.env.PAYMOB_IFRAME_ID &&
-      process.env.PAYMOB_HMAC_SECRET &&
-      process.env.SUPABASE_SERVICE_ROLE_KEY,
+    process.env.PAYMOB_INTEGRATION_ID &&
+    process.env.PAYMOB_IFRAME_ID &&
+    process.env.PAYMOB_HMAC_SECRET &&
+    process.env.SUPABASE_SERVICE_ROLE_KEY,
   );
 }
 
@@ -51,7 +51,10 @@ function hmacString(flat: Record<string, unknown>): string {
   }).join("");
 }
 
-export function paymobHmacValid(flat: Record<string, unknown>, received: string | null | undefined): boolean {
+export function paymobHmacValid(
+  flat: Record<string, unknown>,
+  received: string | null | undefined,
+): boolean {
   const secret = process.env.PAYMOB_HMAC_SECRET;
   if (!secret || !received) return false;
   const expected = crypto.createHmac("sha512", secret).update(hmacString(flat)).digest("hex");
@@ -106,10 +109,11 @@ type PaymobCheckoutInput = {
 };
 
 export type PaymobCheckoutResult =
-  | { ok: true; url: string; paymobOrderId: string }
-  | { ok: false; error: string };
+  { ok: true; url: string; paymobOrderId: string } | { ok: false; error: string };
 
-export async function createPaymobCheckout(input: PaymobCheckoutInput): Promise<PaymobCheckoutResult> {
+export async function createPaymobCheckout(
+  input: PaymobCheckoutInput,
+): Promise<PaymobCheckoutResult> {
   const apiKey = process.env.PAYMOB_API_KEY;
   const integrationId = Number(process.env.PAYMOB_INTEGRATION_ID);
   const iframeId = process.env.PAYMOB_IFRAME_ID;
@@ -158,7 +162,10 @@ export async function createPaymobCheckout(input: PaymobCheckoutInput): Promise<
       return { ok: res.ok && Boolean(json.id), status: res.status, json };
     }
 
-    let orderAttempt = await createPaymobOrder({ ...orderPayload, merchant_order_id: input.orderId });
+    let orderAttempt = await createPaymobOrder({
+      ...orderPayload,
+      merchant_order_id: input.orderId,
+    });
     if (!orderAttempt.ok) {
       orderAttempt = await createPaymobOrder(orderPayload);
     }
@@ -210,7 +217,11 @@ export async function createPaymobCheckout(input: PaymobCheckoutInput): Promise<
     });
     const keyJson = (await keyRes.json()) as { token?: string };
     if (!keyRes.ok || !keyJson.token) {
-      console.error("paymob payment key failed:", keyRes.status, JSON.stringify(keyJson).slice(0, 300));
+      console.error(
+        "paymob payment key failed:",
+        keyRes.status,
+        JSON.stringify(keyJson).slice(0, 300),
+      );
       return { ok: false, error: "تعذر تجهيز جلسة الدفع، حاول تاني" };
     }
 
@@ -250,8 +261,14 @@ async function notifyOrderPaid(orderId: string, rawTenantId: string | null | und
     type Row = {
       tenant_id?: string | null;
       amount: number;
-      student: { email: string | null; full_name: string } | Array<{ email: string | null; full_name: string }> | null;
-      course: { id: string; title: string; slug: string } | Array<{ id: string; title: string; slug: string }> | null;
+      student:
+        | { email: string | null; full_name: string }
+        | Array<{ email: string | null; full_name: string }>
+        | null;
+      course:
+        | { id: string; title: string; slug: string }
+        | Array<{ id: string; title: string; slug: string }>
+        | null;
     };
     const row = data as unknown as Row;
     if (resolveTrustedTenantId(row.tenant_id) !== adminCtx.tenantId) return;
@@ -356,7 +373,10 @@ export async function confirmPaymobOrder(
     return null;
   }
 
-  const row = (Array.isArray(data) ? data[0] : data) as { id?: string; tenant_id?: string | null } | null;
+  const row = (Array.isArray(data) ? data[0] : data) as {
+    id?: string;
+    tenant_id?: string | null;
+  } | null;
   const orderId = row?.id ? String(row.id) : null;
   if (!orderId) return null;
 
@@ -442,7 +462,10 @@ export async function markPaymobOrderRefunded(
     return null;
   }
 
-  const row = (Array.isArray(data) ? data[0] : data) as { id?: string; tenant_id?: string | null } | null;
+  const row = (Array.isArray(data) ? data[0] : data) as {
+    id?: string;
+    tenant_id?: string | null;
+  } | null;
   const orderId = row?.id ? String(row.id) : null;
   if (!orderId) return null;
 

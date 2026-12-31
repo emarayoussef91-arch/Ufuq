@@ -32,7 +32,9 @@ export async function sendEmail({ to, subject, html }: SendEmailInput): Promise<
   if (!apiKey) return false;
 
   const from = process.env.EMAIL_FROM ?? "Ufuq <onboarding@resend.dev>";
-  const list = (Array.isArray(to) ? to : [to]).filter((x): x is string => typeof x === "string" && x.includes("@"));
+  const list = (Array.isArray(to) ? to : [to]).filter(
+    (x): x is string => typeof x === "string" && x.includes("@"),
+  );
   if (list.length === 0) return false;
 
   try {
@@ -61,9 +63,10 @@ export function emailHtml(opts: {
   ctaUrl?: string;
   footer?: string;
 }): string {
-  const cta = opts.ctaLabel && opts.ctaUrl
-    ? `<div style="margin:24px 0 8px"><a href="${opts.ctaUrl}" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;font-weight:800;padding:12px 26px;border-radius:12px">${opts.ctaLabel}</a></div>`
-    : "";
+  const cta =
+    opts.ctaLabel && opts.ctaUrl
+      ? `<div style="margin:24px 0 8px"><a href="${opts.ctaUrl}" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;font-weight:800;padding:12px 26px;border-radius:12px">${opts.ctaLabel}</a></div>`
+      : "";
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>

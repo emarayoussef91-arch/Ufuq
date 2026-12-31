@@ -40,7 +40,10 @@ export function isSafeInternalLink(link: string | null | undefined): link is str
 }
 
 /** وقت نسبي مختصر بالعربي للإشعارات */
-export function formatNotificationTime(iso: string | null | undefined, now: Date = new Date()): string {
+export function formatNotificationTime(
+  iso: string | null | undefined,
+  now: Date = new Date(),
+): string {
   if (!iso) return "";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";

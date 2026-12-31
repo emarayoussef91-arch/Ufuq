@@ -27,9 +27,7 @@ export function filterPublicCourses(
 
   if (q) {
     list = list.filter(
-      (c) =>
-        c.title.toLowerCase().includes(q) ||
-        (c.description ?? "").toLowerCase().includes(q),
+      (c) => c.title.toLowerCase().includes(q) || (c.description ?? "").toLowerCase().includes(q),
     );
   }
 

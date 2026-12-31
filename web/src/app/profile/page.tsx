@@ -17,12 +17,18 @@ export default async function ProfilePage() {
     <div className="bg-uf-canvas">
       <section className="uf-band uf-grid-overlay relative overflow-hidden">
         <div className="relative mx-auto max-w-3xl px-4 pb-8 pt-8 sm:px-6 sm:pb-10 sm:pt-10">
-          <nav aria-label="مسار التصفح" className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+          <nav
+            aria-label="مسار التصفح"
+            className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]"
+          >
             <Link href="/" className="rounded transition-colors hover:text-white">
               الرئيسية
             </Link>
             <span aria-hidden="true">/</span>
-            <Link href={roleHome(profile.role)} className="rounded transition-colors hover:text-white">
+            <Link
+              href={roleHome(profile.role)}
+              className="rounded transition-colors hover:text-white"
+            >
               لوحة التحكم
             </Link>
             <span aria-hidden="true">/</span>
@@ -36,7 +42,9 @@ export default async function ProfilePage() {
               {profile.full_name.slice(0, 1)}
             </span>
             <div className="min-w-0">
-              <h1 className="text-[clamp(1.6rem,3.4vw,2.2rem)] font-extrabold leading-[1.3] text-white">حسابي</h1>
+              <h1 className="text-[clamp(1.6rem,3.4vw,2.2rem)] font-extrabold leading-[1.3] text-white">
+                حسابي
+              </h1>
               <p className="mt-1 text-sm font-medium text-[#b6c5db]">
                 <bdi>{profile.full_name}</bdi> — عدّل بياناتك الشخصية
               </p>

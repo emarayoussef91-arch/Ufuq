@@ -13,7 +13,10 @@ export default function RefundPolicyPage() {
     <div className="bg-uf-canvas">
       <section className="uf-band uf-grid-overlay relative overflow-hidden">
         <div className="relative mx-auto max-w-3xl px-4 pb-9 pt-9 sm:px-6 sm:pb-11 sm:pt-11">
-          <nav aria-label="مسار التصفح" className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+          <nav
+            aria-label="مسار التصفح"
+            className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]"
+          >
             <Link href="/" className="rounded transition-colors hover:text-white">
               الرئيسية
             </Link>
@@ -32,16 +35,18 @@ export default function RefundPolicyPage() {
           <section className="rounded-uf-xl border border-uf-border bg-uf-surface p-5 shadow-uf-xs sm:p-6">
             <h2 className="text-[17px] font-extrabold text-uf-ink">1) قبل تفعيل الكورس</h2>
             <p className="mt-2 text-sm font-medium leading-[1.95] text-uf-ink-2">
-              لو طلبك لسه قيد المراجعة (الإيصال ما اتأكدش) ومش عايز تكمّل، تواصل معانا وهنلغي الطلب من غير أي خصم.
+              لو طلبك لسه قيد المراجعة (الإيصال ما اتأكدش) ومش عايز تكمّل، تواصل معانا وهنلغي الطلب
+              من غير أي خصم.
             </p>
           </section>
 
           <section className="rounded-uf-xl border border-uf-border bg-uf-surface p-5 shadow-uf-xs sm:p-6">
             <h2 className="text-[17px] font-extrabold text-uf-ink">2) بعد تفعيل الكورس</h2>
             <p className="mt-2 text-sm font-medium leading-[1.95] text-uf-ink-2">
-              لأن الكورسات محتوى رقمي يُفعَّل بعد تأكيد الدفع، راجع تفاصيل الكورس والدروس المتاحة قبل التحويل. لو واجهت مشكلة فنية تمنعك من مشاهدة
-              الكورس أو المحتوى مختلف بشكل جوهري عن الوصف، تواصل معانا خلال <b className="text-uf-ink">48 ساعة</b> من التفعيل وهنراجع الحالة ونحلها بالاسترجاع
-              أو التعويض.
+              لأن الكورسات محتوى رقمي يُفعَّل بعد تأكيد الدفع، راجع تفاصيل الكورس والدروس المتاحة قبل
+              التحويل. لو واجهت مشكلة فنية تمنعك من مشاهدة الكورس أو المحتوى مختلف بشكل جوهري عن
+              الوصف، تواصل معانا خلال <b className="text-uf-ink">48 ساعة</b> من التفعيل وهنراجع
+              الحالة ونحلها بالاسترجاع أو التعويض.
             </p>
           </section>
 
@@ -58,7 +63,11 @@ export default function RefundPolicyPage() {
             <h2 className="text-[17px] font-extrabold text-uf-ink">4) طريقة تقديم الطلب</h2>
             <p className="mt-2 text-sm font-medium leading-[1.95] text-uf-ink-2">
               ابعتلنا على{" "}
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="font-bold text-uf-brand-ink hover:underline" dir="ltr">
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="font-bold text-uf-brand-ink hover:underline"
+                dir="ltr"
+              >
                 {SUPPORT_EMAIL}
               </a>{" "}
               من نفس الإيميل المسجل بيه، واكتب رقم الطلب وسبب الاسترجاع. بنرد خلال 2–5 أيام عمل،
@@ -87,10 +96,16 @@ export default function RefundPolicyPage() {
             رجوع للرئيسية
           </Link>
           <div className="flex flex-wrap gap-2 text-xs font-bold text-uf-ink-2">
-            <Link href="/terms" className="rounded-full px-3 py-1.5 transition-colors hover:bg-uf-surface hover:text-uf-brand-ink">
+            <Link
+              href="/terms"
+              className="rounded-full px-3 py-1.5 transition-colors hover:bg-uf-surface hover:text-uf-brand-ink"
+            >
               الشروط والأحكام
             </Link>
-            <Link href="/privacy" className="rounded-full px-3 py-1.5 transition-colors hover:bg-uf-surface hover:text-uf-brand-ink">
+            <Link
+              href="/privacy"
+              className="rounded-full px-3 py-1.5 transition-colors hover:bg-uf-surface hover:text-uf-brand-ink"
+            >
               سياسة الخصوصية
             </Link>
           </div>

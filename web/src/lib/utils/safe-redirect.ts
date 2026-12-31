@@ -63,7 +63,8 @@ export function sanitizeNextPath(raw: string | null | undefined): string | null 
   }
 
   const isApproved =
-    pathname === "/" || APPROVED_INTERNAL_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
+    pathname === "/" ||
+    APPROVED_INTERNAL_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
   if (!isApproved) return null;
 
   return `${pathname}${parsed.search}${parsed.hash}`;
@@ -88,7 +89,11 @@ export function extractCourseSlugFromPath(nextPath: string | null | undefined): 
   return match?.[1] ? decodeURIComponent(match[1]) : null;
 }
 
-export function resolvePostAuthDestination(role: string | null | undefined, rawNext: string | null | undefined, defaultHome: string): string {
+export function resolvePostAuthDestination(
+  role: string | null | undefined,
+  rawNext: string | null | undefined,
+  defaultHome: string,
+): string {
   const safe = sanitizeNextPath(rawNext);
   if (safe && canRoleAccessPath(role, safe)) {
     return safe;

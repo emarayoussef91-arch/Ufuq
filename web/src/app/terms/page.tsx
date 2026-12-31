@@ -40,7 +40,10 @@ export default function TermsPage() {
     <div className="bg-uf-canvas">
       <section className="uf-band uf-grid-overlay relative overflow-hidden">
         <div className="relative mx-auto max-w-3xl px-4 pb-9 pt-9 sm:px-6 sm:pb-11 sm:pt-11">
-          <nav aria-label="مسار التصفح" className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+          <nav
+            aria-label="مسار التصفح"
+            className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]"
+          >
             <Link href="/" className="rounded transition-colors hover:text-white">
               الرئيسية
             </Link>
@@ -62,7 +65,9 @@ export default function TermsPage() {
               className="rounded-uf-xl border border-uf-border bg-uf-surface p-5 shadow-uf-xs sm:p-6"
             >
               <h2 className="text-[17px] font-extrabold text-uf-ink">{section.title}</h2>
-              <p className="mt-2 text-sm font-medium leading-[1.95] text-uf-ink-2">{section.body}</p>
+              <p className="mt-2 text-sm font-medium leading-[1.95] text-uf-ink-2">
+                {section.body}
+              </p>
             </section>
           ))}
         </div>
@@ -87,10 +92,16 @@ export default function TermsPage() {
             رجوع للرئيسية
           </Link>
           <div className="flex flex-wrap gap-2 text-xs font-bold text-uf-ink-2">
-            <Link href="/privacy" className="rounded-full px-3 py-1.5 transition-colors hover:bg-uf-surface hover:text-uf-brand-ink">
+            <Link
+              href="/privacy"
+              className="rounded-full px-3 py-1.5 transition-colors hover:bg-uf-surface hover:text-uf-brand-ink"
+            >
               سياسة الخصوصية
             </Link>
-            <Link href="/refund-policy" className="rounded-full px-3 py-1.5 transition-colors hover:bg-uf-surface hover:text-uf-brand-ink">
+            <Link
+              href="/refund-policy"
+              className="rounded-full px-3 py-1.5 transition-colors hover:bg-uf-surface hover:text-uf-brand-ink"
+            >
               سياسة الاسترجاع
             </Link>
           </div>

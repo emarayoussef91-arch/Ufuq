@@ -10,7 +10,12 @@ type AdminBadgeKey = "pendingOrders" | "pendingCourses" | "pendingTeachers";
 const nav: Array<Omit<SidebarNavItem, "badge"> & { badgeKey?: AdminBadgeKey }> = [
   { href: "/admin", label: "نظرة عامة", icon: "layout", exact: true },
   { href: "/admin/orders", label: "طلبات الشراء", icon: "walletCard", badgeKey: "pendingOrders" },
-  { href: "/admin/courses", label: "مراجعة الكورسات", icon: "bookOpen", badgeKey: "pendingCourses" },
+  {
+    href: "/admin/courses",
+    label: "مراجعة الكورسات",
+    icon: "bookOpen",
+    badgeKey: "pendingCourses",
+  },
   { href: "/admin/teachers", label: "المدرسون", icon: "users", badgeKey: "pendingTeachers" },
   { href: "/admin/assignments", label: "الواجبات والتسليمات", icon: "clipboard" },
   { href: "/admin/reports", label: "تقارير الدرجات", icon: "chart" },
@@ -35,7 +40,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="bg-uf-canvas">
       <section className="uf-band uf-grid-overlay relative overflow-hidden">
         <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-8 sm:px-6 sm:pb-10 sm:pt-10">
-          <nav aria-label="مسار التصفح" className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+          <nav
+            aria-label="مسار التصفح"
+            className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]"
+          >
             <Link href="/" className="rounded transition-colors hover:text-white">
               الرئيسية
             </Link>
@@ -47,7 +55,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <h1 className="text-[clamp(1.7rem,3.6vw,2.4rem)] font-extrabold leading-[1.3] tracking-[-.01em] text-white">
                 لوحة الإدارة
               </h1>
-              <p className="mt-2 text-sm font-medium text-[#b6c5db]">راجع الإيصالات، اعتمد المدرسين والكورسات، وتابع التحويلات.</p>
+              <p className="mt-2 text-sm font-medium text-[#b6c5db]">
+                راجع الإيصالات، اعتمد المدرسين والكورسات، وتابع التحويلات.
+              </p>
             </div>
             <Link
               href="/"

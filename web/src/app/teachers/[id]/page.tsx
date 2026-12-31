@@ -6,7 +6,12 @@ import CourseCard from "@/components/courses/CourseCard";
 import JsonLd from "@/components/shared/JsonLd";
 import TeacherAvatar from "@/components/shared/TeacherAvatar";
 import { getTeacherById } from "@/lib/services/queries";
-import { formatCoursesCount, formatInstructorName, formatNumber, formatYearsCount } from "@/lib/utils/format";
+import {
+  formatCoursesCount,
+  formatInstructorName,
+  formatNumber,
+  formatYearsCount,
+} from "@/lib/utils/format";
 import { SITE_NAME, absoluteUrl } from "@/lib/utils/site-url";
 
 type Params = Promise<{ id: string }>;
@@ -50,9 +55,7 @@ export default async function TeacherPage({ params }: { params: Params }) {
   const { teacher, courses } = data;
   const teacherName = formatInstructorName(teacher.full_name);
   const teacherPhoto =
-    teacher.avatar_url ||
-    courses.find((c) => c.teacher_avatar_url)?.teacher_avatar_url ||
-    null;
+    teacher.avatar_url || courses.find((c) => c.teacher_avatar_url)?.teacher_avatar_url || null;
 
   const breadcrumbLd = {
     "@context": "https://schema.org",
@@ -60,7 +63,12 @@ export default async function TeacherPage({ params }: { params: Params }) {
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "الرئيسية", item: absoluteUrl("/") },
       { "@type": "ListItem", position: 2, name: "المدرسون", item: absoluteUrl("/teachers") },
-      { "@type": "ListItem", position: 3, name: teacherName, item: absoluteUrl(`/teachers/${encodeURIComponent(teacher.id)}`) },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: teacherName,
+        item: absoluteUrl(`/teachers/${encodeURIComponent(teacher.id)}`),
+      },
     ],
   };
 
@@ -71,7 +79,10 @@ export default async function TeacherPage({ params }: { params: Params }) {
       {/* Navy profile band */}
       <section className="uf-band uf-grid-overlay relative overflow-hidden">
         <div className="relative mx-auto max-w-6xl px-4 pb-9 pt-9 sm:px-6 sm:pb-11 sm:pt-11">
-          <nav aria-label="مسار التصفح" className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+          <nav
+            aria-label="مسار التصفح"
+            className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]"
+          >
             <Link href="/" className="rounded transition-colors hover:text-white">
               الرئيسية
             </Link>
@@ -80,7 +91,9 @@ export default async function TeacherPage({ params }: { params: Params }) {
               المدرسون
             </Link>
             <span aria-hidden="true">/</span>
-            <span className="truncate text-white"><bdi>{teacherName}</bdi></span>
+            <span className="truncate text-white">
+              <bdi>{teacherName}</bdi>
+            </span>
           </nav>
 
           <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -113,7 +126,9 @@ export default async function TeacherPage({ params }: { params: Params }) {
             <div className="grid shrink-0 grid-cols-2 gap-3">
               <div className="min-w-[128px] rounded-uf-xl border border-white/12 bg-white/[0.06] px-4 py-3 text-center backdrop-blur">
                 <div className="text-lg font-extrabold leading-tight text-white">
-                  {teacher.experience_years ? formatYearsCount(teacher.experience_years) : "غير محددة"}
+                  {teacher.experience_years
+                    ? formatYearsCount(teacher.experience_years)
+                    : "غير محددة"}
                 </div>
                 <div className="mt-0.5 text-[11.5px] font-semibold text-[#a9b8d0]">الخبرة</div>
               </div>
@@ -138,7 +153,9 @@ export default async function TeacherPage({ params }: { params: Params }) {
             <h2 className="mt-2 text-[clamp(1.4rem,2.6vw,1.85rem)] font-extrabold leading-[1.4] text-uf-ink">
               كورسات <bdi>{teacherName}</bdi>
             </h2>
-            <p className="mt-1 text-sm font-medium text-uf-ink-2">{formatCoursesCount(courses.length)}</p>
+            <p className="mt-1 text-sm font-medium text-uf-ink-2">
+              {formatCoursesCount(courses.length)}
+            </p>
           </div>
           <Link
             href="/teachers"
@@ -162,14 +179,27 @@ export default async function TeacherPage({ params }: { params: Params }) {
 
         {courses.length === 0 ? (
           <div className="rounded-uf-xl border border-dashed border-uf-border-strong bg-uf-surface p-10 text-center shadow-uf-xs">
-            <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+            <div
+              aria-hidden="true"
+              className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-6 w-6"
+              >
                 <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z" />
                 <path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20" />
               </svg>
             </div>
             <h3 className="mt-4 text-lg font-extrabold text-uf-ink">المدرس لسه منشرش كورسات</h3>
-            <p className="mt-1 text-sm font-medium text-uf-ink-2">أول ما ينشر كورس هيظهر هنا تلقائيًا.</p>
+            <p className="mt-1 text-sm font-medium text-uf-ink-2">
+              أول ما ينشر كورس هيظهر هنا تلقائيًا.
+            </p>
             <Link
               href="/courses"
               className="mt-5 inline-flex h-11 items-center rounded-[14px] bg-uf-brand px-6 text-sm font-bold text-white shadow-[0_12px_26px_-14px_rgba(36,107,253,.75)] transition-colors hover:bg-uf-brand-hover"

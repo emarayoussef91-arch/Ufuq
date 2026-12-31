@@ -26,7 +26,10 @@ export async function POST(request: Request) {
   }
 
   const root = (body ?? {}) as Record<string, unknown>;
-  const obj = ((root.obj as Record<string, unknown> | undefined) ?? root) as Record<string, unknown>;
+  const obj = ((root.obj as Record<string, unknown> | undefined) ?? root) as Record<
+    string,
+    unknown
+  >;
   const hmac = url.searchParams.get("hmac") ?? (typeof root.hmac === "string" ? root.hmac : null);
 
   const flat = flattenPaymobTransaction(obj);
@@ -62,7 +65,11 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "invalid amount" }, { status: 400 });
   }
 
-  const confirmed = await confirmPaymobOrder(String(flat.order ?? ""), String(flat.id ?? ""), amountCents);
+  const confirmed = await confirmPaymobOrder(
+    String(flat.order ?? ""),
+    String(flat.id ?? ""),
+    amountCents,
+  );
   if (!confirmed) {
     return Response.json({ ok: false, error: "order not confirmed" }, { status: 500 });
   }

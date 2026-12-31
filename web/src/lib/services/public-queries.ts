@@ -128,15 +128,17 @@ async function loadPublishedCourses(tenantId: string): Promise<CourseCardData[]>
 
 async function loadTeachers(tenantId: string): Promise<PublicTeacherItem[]> {
   if (!isSupabaseConfigured()) {
-    return demoTeachers.map(({ id, full_name, avatar_url, subject, bio, experience_years, courses_count }) => ({
-      id,
-      full_name,
-      avatar_url: avatar_url ?? null,
-      subject,
-      bio,
-      experience_years,
-      courses_count,
-    }));
+    return demoTeachers.map(
+      ({ id, full_name, avatar_url, subject, bio, experience_years, courses_count }) => ({
+        id,
+        full_name,
+        avatar_url: avatar_url ?? null,
+        subject,
+        bio,
+        experience_years,
+        courses_count,
+      }),
+    );
   }
   const supabase = createPublicAnonClient();
   if (!supabase) return [];
@@ -181,7 +183,9 @@ async function loadTeachers(tenantId: string): Promise<PublicTeacherItem[]> {
   // Fallback for databases where patch_public_courses_and_teachers.sql has not been run yet.
   const { data, error } = await supabase
     .from("teacher_profiles")
-    .select("subject, bio, experience_years, profiles!teacher_profiles_id_fkey(id, full_name, avatar_url)")
+    .select(
+      "subject, bio, experience_years, profiles!teacher_profiles_id_fkey(id, full_name, avatar_url)",
+    )
     .eq("tenant_id", tenantId)
     .eq("is_approved", true);
   if (error || !data) return [];

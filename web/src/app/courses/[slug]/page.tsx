@@ -197,22 +197,33 @@ export default async function CoursePage({ params }: { params: Params }) {
         <div className="relative mx-auto grid max-w-6xl items-start gap-8 px-4 py-9 sm:px-6 lg:grid-cols-12 lg:gap-9 lg:py-12">
           <div className="min-w-0 lg:col-span-7 xl:col-span-8">
             {/* Breadcrumbs */}
-            <nav aria-label="مسار التنقل" className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#a9b8d0]">
+            <nav
+              aria-label="مسار التنقل"
+              className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#a9b8d0]"
+            >
               <Link href="/" className="rounded transition-colors hover:text-white">
                 الرئيسية
               </Link>
-              <span aria-hidden="true" className="text-[#66799a]">/</span>
+              <span aria-hidden="true" className="text-[#66799a]">
+                /
+              </span>
               <Link href="/courses" className="rounded transition-colors hover:text-white">
                 الكورسات
               </Link>
               {category && (
                 <>
-                  <span aria-hidden="true" className="text-[#66799a]">/</span>
+                  <span aria-hidden="true" className="text-[#66799a]">
+                    /
+                  </span>
                   <Link
                     href={`/courses?category=${category.slug}`}
                     className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-[#dbe6fa] backdrop-blur transition-colors hover:border-white/30 hover:bg-white/[0.14] hover:text-white"
                   >
-                    <CategoryIcon icon={category.icon} slug={category.slug} className="h-3.5 w-3.5" />
+                    <CategoryIcon
+                      icon={category.icon}
+                      slug={category.slug}
+                      className="h-3.5 w-3.5"
+                    />
                     <span>{category.name}</span>
                   </Link>
                 </>
@@ -235,7 +246,9 @@ export default async function CoursePage({ params }: { params: Params }) {
 
             <div className="mt-6 flex flex-wrap items-center gap-2.5 text-xs font-bold text-[#dbe6fa] sm:text-[13px]">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.07] px-3.5 py-1.5 backdrop-blur">
-                {eligibility.lessonsCount > 0 ? formatLessonsCount(eligibility.lessonsCount) : "لا توجد دروس متاحة"}
+                {eligibility.lessonsCount > 0
+                  ? formatLessonsCount(eligibility.lessonsCount)
+                  : "لا توجد دروس متاحة"}
               </span>
               {publicSections.length > 0 && (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.07] px-3.5 py-1.5 backdrop-blur">
@@ -272,7 +285,9 @@ export default async function CoursePage({ params }: { params: Params }) {
                   </span>
                   <span className="block truncate text-xs font-semibold text-[#a9b8d0]">
                     {teacher.subject ?? "مدرس معتمد"}
-                    {teacher.experience_years ? ` • ${formatYearsCount(teacher.experience_years)}` : ""}
+                    {teacher.experience_years
+                      ? ` • ${formatYearsCount(teacher.experience_years)}`
+                      : ""}
                   </span>
                 </span>
               </Link>
@@ -309,13 +324,18 @@ export default async function CoursePage({ params }: { params: Params }) {
                   <>
                     <Link
                       href={`/checkout/${course.slug}`}
-                      className={buttonClasses({ size: "lg", fullWidth: true, className: "mt-4 min-h-[48px]" })}
+                      className={buttonClasses({
+                        size: "lg",
+                        fullWidth: true,
+                        className: "mt-4 min-h-[48px]",
+                      })}
                     >
                       {Number(course.price) > 0 ? "اشترِ الكورس الآن" : "اشترك في الكورس مجانًا"}
                     </Link>
 
                     <p className="mt-3 rounded-uf-lg border border-uf-border bg-uf-surface-muted px-3.5 py-2.5 text-center text-xs font-semibold leading-[1.8] text-uf-ink-2">
-                      بعد تحويل المبلغ ورفع الإيصال، فريق أُفُق هيراجع طلبك ويفعّل الكورس بعد تأكيد الدفع.
+                      بعد تحويل المبلغ ورفع الإيصال، فريق أُفُق هيراجع طلبك ويفعّل الكورس بعد تأكيد
+                      الدفع.
                     </p>
                   </>
                 ) : (
@@ -364,13 +384,17 @@ export default async function CoursePage({ params }: { params: Params }) {
               <div className="mt-5 rounded-uf-xl border border-dashed border-uf-border-strong bg-uf-canvas p-6 text-center">
                 <p className="text-sm font-extrabold text-uf-ink">الدروس قيد الإضافة حاليًا</p>
                 <p className="mt-1 text-xs leading-[1.8] text-uf-ink-2">
-                  سيظهر المنهج الكامل هنا فور نشر الدروس من قِبل المدرس. لا يمكنك شراء الكورس قبل توفر محتوى فعلي.
+                  سيظهر المنهج الكامل هنا فور نشر الدروس من قِبل المدرس. لا يمكنك شراء الكورس قبل
+                  توفر محتوى فعلي.
                 </p>
               </div>
             ) : (
               <div className="mt-5 space-y-3">
                 {publicSections.map((section, index) => {
-                  const sectionSeconds = section.lessons.reduce((sum, l) => sum + (l.duration_seconds ?? 0), 0);
+                  const sectionSeconds = section.lessons.reduce(
+                    (sum, l) => sum + (l.duration_seconds ?? 0),
+                    0,
+                  );
                   const sectionMinutes = Math.round(sectionSeconds / 60);
                   return (
                     <details
@@ -383,12 +407,16 @@ export default async function CoursePage({ params }: { params: Params }) {
                           <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px] bg-uf-brand-soft text-[11px] font-extrabold text-uf-brand-ink">
                             {String(index + 1).padStart(2, "0")}
                           </span>
-                          <span className="break-words"><bdi>{section.title}</bdi></span>
+                          <span className="break-words">
+                            <bdi>{section.title}</bdi>
+                          </span>
                         </h3>
                         <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-uf-ink-3">
                           <span>{formatLessonsCount(section.lessons.length)}</span>
                           {sectionMinutes > 0 && (
-                            <span className="hidden sm:inline">• {formatMinutes(sectionMinutes)}</span>
+                            <span className="hidden sm:inline">
+                              • {formatMinutes(sectionMinutes)}
+                            </span>
                           )}
                           <svg
                             className="h-4 w-4 text-uf-ink-3 transition-transform group-open:rotate-180"
@@ -404,10 +432,15 @@ export default async function CoursePage({ params }: { params: Params }) {
                       </summary>
                       <ul className="divide-y divide-uf-border">
                         {section.lessons.map((lesson) => (
-                          <li key={lesson.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                          <li
+                            key={lesson.id}
+                            className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
+                          >
                             <span className="flex min-w-0 items-center gap-2.5">
                               <LessonTypeIcon type={lesson.type} />
-                              <span className="break-words font-semibold text-uf-ink"><bdi>{lesson.title}</bdi></span>
+                              <span className="break-words font-semibold text-uf-ink">
+                                <bdi>{lesson.title}</bdi>
+                              </span>
                               {lesson.is_free_preview && (
                                 <span className="shrink-0 rounded-full bg-uf-teal-soft px-2 py-0.5 text-[11px] font-extrabold text-uf-teal-ink">
                                   معاينة مجانية
@@ -453,7 +486,9 @@ export default async function CoursePage({ params }: { params: Params }) {
                   </h3>
                   <p className="mt-0.5 text-xs font-bold text-uf-brand-ink">
                     {teacher.subject ?? "مدرس معتمد"}
-                    {teacher.experience_years ? ` • ${formatYearsCount(teacher.experience_years)}` : ""}
+                    {teacher.experience_years
+                      ? ` • ${formatYearsCount(teacher.experience_years)}`
+                      : ""}
                   </p>
                   <p className="mt-2 text-sm leading-[1.9] text-uf-ink-2">
                     {teacher.bio?.trim() || "مدرس معتمد على منصة أُفُق — لم تُضَف نبذة تعريفية بعد."}
@@ -494,7 +529,15 @@ export default async function CoursePage({ params }: { params: Params }) {
                       aria-hidden="true"
                       className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-uf-teal-soft text-uf-teal-ink"
                     >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.6}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-3 w-3"
+                      >
                         <path d="m5 12.5 4.5 4.5L19 7.5" />
                       </svg>
                     </span>
@@ -504,7 +547,8 @@ export default async function CoursePage({ params }: { params: Params }) {
               </ul>
               {freePreviewCount > 0 && (
                 <p className="mt-4 rounded-uf-lg bg-uf-teal-soft px-3.5 py-2.5 text-xs font-bold text-uf-teal-ink">
-                  متاح {formatNumber(freePreviewCount)} {freePreviewCount === 1 ? "درس" : "دروس"} للمعاينة المجانية داخل المنهج.
+                  متاح {formatNumber(freePreviewCount)} {freePreviewCount === 1 ? "درس" : "دروس"}{" "}
+                  للمعاينة المجانية داخل المنهج.
                 </p>
               )}
             </div>
@@ -512,9 +556,13 @@ export default async function CoursePage({ params }: { params: Params }) {
 
           {/* Transparent payment notice */}
           <div className="rounded-uf-2xl border border-uf-warning/25 bg-uf-warning-soft p-5 sm:p-6">
-            <h2 className="text-sm font-extrabold text-uf-warning">💡 كيف يتم الشراء وتفعيل الكورس؟</h2>
+            <h2 className="text-sm font-extrabold text-uf-warning">
+              💡 كيف يتم الشراء وتفعيل الكورس؟
+            </h2>
             <p className="mt-2 text-xs font-medium leading-[1.9] text-uf-ink-2">
-              يمكنك التحويل عبر فودافون كاش أو إنستاباي أو التحويل البنكي (حسب الطرق المفعّلة في صفحة الدفع). بعد رفع صورة الإيصال، فريق أُفُق بيراجع الطلب يدويًا ويفعّل الكورس في حسابك بعد تأكيد الدفع.
+              يمكنك التحويل عبر فودافون كاش أو إنستاباي أو التحويل البنكي (حسب الطرق المفعّلة في صفحة
+              الدفع). بعد رفع صورة الإيصال، فريق أُفُق بيراجع الطلب يدويًا ويفعّل الكورس في حسابك بعد
+              تأكيد الدفع.
             </p>
             <Link
               href="/refund-policy"

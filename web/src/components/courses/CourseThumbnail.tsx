@@ -32,7 +32,9 @@ export default function CourseThumbnail({
   const showImage = Boolean(src?.trim()) && !failed;
 
   return (
-    <div className={`relative aspect-video w-full overflow-hidden bg-gradient-to-br ${gradient} ${className}`}>
+    <div
+      className={`relative aspect-video w-full overflow-hidden bg-gradient-to-br ${gradient} ${className}`}
+    >
       {showImage ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -47,7 +49,10 @@ export default function CourseThumbnail({
           className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
         />
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-white/90" aria-hidden="true">
+        <div
+          className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-white/90"
+          aria-hidden="true"
+        >
           <span className="grid h-14 w-14 place-items-center rounded-uf-xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
             <CategoryIcon icon={categoryIcon} slug={categorySlug} className="h-7 w-7 text-white" />
           </span>

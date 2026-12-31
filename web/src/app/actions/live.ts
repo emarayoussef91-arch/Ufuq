@@ -27,7 +27,8 @@ const JOIN_ERRORS: Record<JoinFailReason, string> = {
   not_started: "البث لسه ما بدأش — انتظر الميعاد",
   ended: "البث خلص",
   no_link: "المدرس لسه مضافش رابط الزوم",
-  not_configured: "ميزة البث المباشر لسه مش متفعّلة — شغّل ملف patch_live_sessions.sql في Supabase الأول",
+  not_configured:
+    "ميزة البث المباشر لسه مش متفعّلة — شغّل ملف patch_live_sessions.sql في Supabase الأول",
   error: "تعذر جلب رابط البث، حاول تاني",
 };
 
@@ -68,9 +69,21 @@ export async function getLiveJoinLinkAction(sessionId: string): Promise<LiveJoin
     return { ok: false, reason: "error", error: JOIN_ERRORS.error };
   }
 
-  const res = data as { ok?: boolean; reason?: string; zoom_link?: string; passcode?: string | null };
+  const res = data as {
+    ok?: boolean;
+    reason?: string;
+    zoom_link?: string;
+    passcode?: string | null;
+  };
   if (!res.ok || typeof res.zoom_link !== "string" || !/^https:\/\//i.test(res.zoom_link)) {
-    const known: JoinFailReason[] = ["auth", "not_found", "forbidden", "not_started", "ended", "no_link"];
+    const known: JoinFailReason[] = [
+      "auth",
+      "not_found",
+      "forbidden",
+      "not_started",
+      "ended",
+      "no_link",
+    ];
     const reason: JoinFailReason = known.includes(res.reason as JoinFailReason)
       ? (res.reason as JoinFailReason)
       : "error";

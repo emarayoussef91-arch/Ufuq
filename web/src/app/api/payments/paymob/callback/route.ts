@@ -53,7 +53,11 @@ export async function GET(request: Request) {
   const amountCents = parsePaymobAmountCents(flat.amount_cents);
   if (amountCents === null) return fail("failed");
 
-  const confirmed = await confirmPaymobOrder(String(flat.order ?? ""), String(flat.id ?? ""), amountCents);
+  const confirmed = await confirmPaymobOrder(
+    String(flat.order ?? ""),
+    String(flat.id ?? ""),
+    amountCents,
+  );
   if (!confirmed) return fail("pending");
 
   return NextResponse.redirect(new URL(`/orders/${confirmed.id}?payment=success`, origin));

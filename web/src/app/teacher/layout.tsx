@@ -23,7 +23,10 @@ export default async function TeacherLayout({ children }: { children: React.Reac
     <div className="bg-uf-canvas">
       <section className="uf-band uf-grid-overlay relative overflow-hidden">
         <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-8 sm:px-6 sm:pb-10 sm:pt-10">
-          <nav aria-label="مسار التصفح" className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+          <nav
+            aria-label="مسار التصفح"
+            className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]"
+          >
             <Link href="/" className="rounded transition-colors hover:text-white">
               الرئيسية
             </Link>
@@ -36,7 +39,8 @@ export default async function TeacherLayout({ children }: { children: React.Reac
                 لوحة المدرس
               </h1>
               <p className="mt-2 text-sm font-medium text-[#b6c5db]">
-                أهلاً <bdi>{session.profile.full_name}</bdi> — أدر كورساتك ودروسك وأرباحك من مكان واحد.
+                أهلاً <bdi>{session.profile.full_name}</bdi> — أدر كورساتك ودروسك وأرباحك من مكان
+                واحد.
               </p>
             </div>
             <Link

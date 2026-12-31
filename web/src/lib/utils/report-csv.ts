@@ -63,7 +63,11 @@ function numberOrBlank(value: number | null): string {
   return value === null ? "" : String(value);
 }
 
-function metaLines(meta: ReportCsvMeta, reportTitle: string, extra: Array<[string, string | number]>): string[] {
+function metaLines(
+  meta: ReportCsvMeta,
+  reportTitle: string,
+  extra: Array<[string, string | number]>,
+): string[] {
   const lines: string[] = [
     csvRow(["تقرير", reportTitle]),
     csvRow(["الكورس", meta.courseTitle]),
@@ -77,7 +81,12 @@ function metaLines(meta: ReportCsvMeta, reportTitle: string, extra: Array<[strin
 
 export function buildQuizReportCsv(args: {
   meta: ReportCsvMeta;
-  quiz: { title: string; pass_percent: number; is_published: boolean; max_attempts?: number | null };
+  quiz: {
+    title: string;
+    pass_percent: number;
+    is_published: boolean;
+    max_attempts?: number | null;
+  };
   report: QuizReport;
 }): string {
   const { meta, quiz, report } = args;
@@ -88,7 +97,12 @@ export function buildQuizReportCsv(args: {
     ...metaLines(meta, `امتحان: ${quiz.title}`, [
       ["نوع التقرير", "تقرير امتحان"],
       ["حالة الامتحان", quiz.is_published ? "منشور للطلبة" : "مسودة (غير منشور)"],
-      ["حالة النتائج", report.isDraft ? "مبدئي — توجد نتائج مُسلّمة بانتظار الاعتماد" : "نهائي — النتائج المعروضة معتمدة"],
+      [
+        "حالة النتائج",
+        report.isDraft
+          ? "مبدئي — توجد نتائج مُسلّمة بانتظار الاعتماد"
+          : "نهائي — النتائج المعروضة معتمدة",
+      ],
       ["نسبة النجاح", `${quiz.pass_percent}%`],
       ["إجمالي الدرجات", report.totalPoints],
       ["عدد الأسئلة", report.questions.length],
@@ -104,7 +118,10 @@ export function buildQuizReportCsv(args: {
       ["أعلى نسبة معتمدة", percentOrBlank(summary.highestPercent)],
       ["أقل نسبة معتمدة", percentOrBlank(summary.lowestPercent)],
       ["نسبة النجاح بين المعتمدين", percentOrBlank(summary.passRate)],
-      ["ملاحظة", "الإحصائيات محسوبة على النتائج المعتمدة فقط. لو للطالب أكثر من محاولة مُسلّمة تُحتسب آخر محاولة."],
+      [
+        "ملاحظة",
+        "الإحصائيات محسوبة على النتائج المعتمدة فقط. لو للطالب أكثر من محاولة مُسلّمة تُحتسب آخر محاولة.",
+      ],
     ]),
   );
   lines.push("");
@@ -173,7 +190,12 @@ export function buildQuizReportCsv(args: {
       ]),
     );
     report.questions.forEach((q) => {
-      const typeLabel = q.questionType === "essay" ? "مقالي" : q.questionType === "true_false" ? "صح / خطأ" : "اختيار من متعدد";
+      const typeLabel =
+        q.questionType === "essay"
+          ? "مقالي"
+          : q.questionType === "true_false"
+            ? "صح / خطأ"
+            : "اختيار من متعدد";
       lines.push(
         csvRow([
           q.index,
@@ -210,7 +232,10 @@ export function buildAssignmentReportCsv(args: {
     ...metaLines(meta, `واجب: ${assignment.title}`, [
       ["نوع التقرير", "تقرير واجب"],
       ["حالة الواجب", assignment.is_published ? "منشور للطلبة" : "مسودة (غير منشور)"],
-      ["حالة التقرير", report.isDraft ? "مبدئي — توجد تسليمات بانتظار التصحيح" : "نهائي — كل التسليمات مُصححة"],
+      [
+        "حالة التقرير",
+        report.isDraft ? "مبدئي — توجد تسليمات بانتظار التصحيح" : "نهائي — كل التسليمات مُصححة",
+      ],
       ["الدرجة العظمى", assignment.max_grade],
       ["آخر موعد للتسليم", assignment.due_at ? csvDateTime(assignment.due_at) : "غير محدد"],
       ["عدد الطلبة المشتركين", summary.totalStudents],
@@ -281,7 +306,12 @@ export function buildCourseReportCsv(args: {
   lines.push(
     ...metaLines(meta, "تقرير الكورس الشامل", [
       ["نوع التقرير", "مصفوفة الطلبة × التقييمات المنشورة"],
-      ["حالة التقرير", report.isDraft ? "مبدئي — توجد نتائج بانتظار الاعتماد/التصحيح" : "نهائي — كل النتائج معتمدة"],
+      [
+        "حالة التقرير",
+        report.isDraft
+          ? "مبدئي — توجد نتائج بانتظار الاعتماد/التصحيح"
+          : "نهائي — كل النتائج معتمدة",
+      ],
       ["عدد الطلبة", summary.totalStudents],
       ["عدد الامتحانات المنشورة", quizzes.length],
       ["عدد الواجبات المنشورة", assignments.length],
@@ -291,7 +321,10 @@ export function buildCourseReportCsv(args: {
       ["طلبة بدون نتائج معتمدة", summary.noApprovedCount],
       ["خلية بانتظار الاعتماد/التصحيح", summary.pendingCount],
       ["خلية لم تبدأ/لم تسلّم", summary.missingCount],
-      ["ملاحظة", "المتوسط المعتمد = متوسط نسب النتائج المعتمدة فقط. الطالب يُعتبر «يحتاج متابعة» لو متوسطه المعتمد أقل من 50% أو راسب في امتحان معتمد أو ليس لديه نتائج معتمدة."],
+      [
+        "ملاحظة",
+        "المتوسط المعتمد = متوسط نسب النتائج المعتمدة فقط. الطالب يُعتبر «يحتاج متابعة» لو متوسطه المعتمد أقل من 50% أو راسب في امتحان معتمد أو ليس لديه نتائج معتمدة.",
+      ],
     ]),
   );
   lines.push("");
@@ -311,7 +344,11 @@ export function buildCourseReportCsv(args: {
   lines.push(csvRow(header));
 
   report.rows.forEach((row, i) => {
-    const values: Array<string | number | null | undefined> = [i + 1, row.student.full_name, row.student.email ?? ""];
+    const values: Array<string | number | null | undefined> = [
+      i + 1,
+      row.student.full_name,
+      row.student.email ?? "",
+    ];
     row.quizCells.forEach((c) => values.push(courseCellCsvValue(c)));
     row.assignmentCells.forEach((c) => values.push(courseCellCsvValue(c)));
     values.push(
@@ -329,7 +366,16 @@ export function buildCourseReportCsv(args: {
   if (report.rows.length > 0) {
     lines.push("");
     lines.push(csvRow(["# ملخص التقييمات"]));
-    lines.push(csvRow(["التقييم", "النوع", "متوسط المعتمدين %", "عدد المعتمدين", "بانتظار الاعتماد/التصحيح", "لم يبدأ/لم يسلّم"]));
+    lines.push(
+      csvRow([
+        "التقييم",
+        "النوع",
+        "متوسط المعتمدين %",
+        "عدد المعتمدين",
+        "بانتظار الاعتماد/التصحيح",
+        "لم يبدأ/لم يسلّم",
+      ]),
+    );
     quizzes.forEach((q, i) => {
       lines.push(
         csvRow([
@@ -357,7 +403,9 @@ export function buildCourseReportCsv(args: {
   }
 
   lines.push("");
-  lines.push(csvRow([`# حد المتابعة: متوسط معتمد أقل من ${FOLLOW_UP_PERCENT}% أو رسوب في امتحان معتمد`]));
+  lines.push(
+    csvRow([`# حد المتابعة: متوسط معتمد أقل من ${FOLLOW_UP_PERCENT}% أو رسوب في امتحان معتمد`]),
+  );
 
   return lines.join("\r\n");
 }

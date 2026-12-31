@@ -7,7 +7,12 @@ import { sendAnnouncementAction } from "@/app/admin/actions";
 
 type Search = Promise<{ msg?: string; err?: string }>;
 
-type RecentAnnouncement = { title: string; body: string | null; created_at: string; recipients: number };
+type RecentAnnouncement = {
+  title: string;
+  body: string | null;
+  created_at: string;
+  recipients: number;
+};
 
 export default async function AdminAnnouncementsPage({ searchParams }: { searchParams: Search }) {
   await connection();
@@ -31,9 +36,15 @@ export default async function AdminAnnouncementsPage({ searchParams }: { searchP
         const cur = map.get(key);
         if (cur) {
           cur.recipients += 1;
-          if (new Date(row.created_at).getTime() > new Date(cur.created_at).getTime()) cur.created_at = row.created_at;
+          if (new Date(row.created_at).getTime() > new Date(cur.created_at).getTime())
+            cur.created_at = row.created_at;
         } else {
-          map.set(key, { title: row.title, body: row.body, created_at: row.created_at, recipients: 1 });
+          map.set(key, {
+            title: row.title,
+            body: row.body,
+            created_at: row.created_at,
+            recipients: 1,
+          });
         }
       }
       recent = Array.from(map.values())
@@ -47,14 +58,26 @@ export default async function AdminAnnouncementsPage({ searchParams }: { searchP
       <div>
         <h2 className="text-xl font-black text-uf-ink">📢 إعلانات الإدارة</h2>
         <p className="mt-1 text-sm leading-6 text-uf-ink-3">
-          ابعت إعلان يظهر في مركز إشعارات كل الطلبة أو المدرسين أو الجميع. الإعلان بيوصل مرة واحدة لكل مستخدم ومش بيتكرر.
+          ابعت إعلان يظهر في مركز إشعارات كل الطلبة أو المدرسين أو الجميع. الإعلان بيوصل مرة واحدة
+          لكل مستخدم ومش بيتكرر.
         </p>
       </div>
 
-      {msg && <p className="rounded-xl bg-uf-teal-soft px-4 py-3 text-sm font-semibold text-uf-teal-ink">{msg}</p>}
-      {err && <p className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">{err}</p>}
+      {msg && (
+        <p className="rounded-xl bg-uf-teal-soft px-4 py-3 text-sm font-semibold text-uf-teal-ink">
+          {msg}
+        </p>
+      )}
+      {err && (
+        <p className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">
+          {err}
+        </p>
+      )}
 
-      <form action={sendAnnouncementAction} className="space-y-4 rounded-uf-xl border border-uf-border bg-uf-surface p-6">
+      <form
+        action={sendAnnouncementAction}
+        className="space-y-4 rounded-uf-xl border border-uf-border bg-uf-surface p-6"
+      >
         <div>
           <label className="mb-1 block text-xs font-bold text-uf-ink-2">عنوان الإعلان *</label>
           <input
@@ -115,7 +138,10 @@ export default async function AdminAnnouncementsPage({ searchParams }: { searchP
         ) : (
           <ul className="space-y-3">
             {recent.map((a) => (
-              <li key={`${a.title}|${a.body ?? ""}`} className="rounded-uf-xl border border-uf-border bg-uf-surface p-4">
+              <li
+                key={`${a.title}|${a.body ?? ""}`}
+                className="rounded-uf-xl border border-uf-border bg-uf-surface p-4"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="flex items-center gap-2 text-sm font-black text-uf-ink">
                     <span>📢</span> {a.title}
@@ -124,8 +150,14 @@ export default async function AdminAnnouncementsPage({ searchParams }: { searchP
                     {a.recipients} مستلم
                   </span>
                 </div>
-                {a.body && <p className="mt-1.5 whitespace-pre-wrap text-sm font-semibold leading-7 text-uf-ink-2">{a.body}</p>}
-                <div className="mt-1.5 text-[11px] font-semibold text-uf-ink-3">{formatCairoDateTime(a.created_at)}</div>
+                {a.body && (
+                  <p className="mt-1.5 whitespace-pre-wrap text-sm font-semibold leading-7 text-uf-ink-2">
+                    {a.body}
+                  </p>
+                )}
+                <div className="mt-1.5 text-[11px] font-semibold text-uf-ink-3">
+                  {formatCairoDateTime(a.created_at)}
+                </div>
               </li>
             ))}
           </ul>

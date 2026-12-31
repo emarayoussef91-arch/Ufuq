@@ -146,7 +146,10 @@ function formatMinutesUnit(m: number): string {
   });
 }
 
-export function formatMinutes(totalMinutes: number | null | undefined, emptyLabel = "غير محددة"): string {
+export function formatMinutes(
+  totalMinutes: number | null | undefined,
+  emptyLabel = "غير محددة",
+): string {
   const m = Math.round(totalMinutes ?? 0);
   if (m <= 0) return emptyLabel;
   const h = Math.floor(m / 60);
@@ -156,7 +159,10 @@ export function formatMinutes(totalMinutes: number | null | undefined, emptyLabe
   return `${formatHoursUnit(h)} و${formatMinutesUnit(rest)}`;
 }
 
-export function formatDuration(seconds: number | null | undefined, emptyLabel = "غير محددة"): string {
+export function formatDuration(
+  seconds: number | null | undefined,
+  emptyLabel = "غير محددة",
+): string {
   if (!seconds || seconds <= 0) return emptyLabel;
   const m = Math.max(1, Math.round(seconds / 60));
   return formatMinutes(m, emptyLabel);
@@ -165,7 +171,11 @@ export function formatDuration(seconds: number | null | undefined, emptyLabel = 
 export function formatDate(value: string | null | undefined): string {
   if (!value) return "غير متاح";
   try {
-    return new Date(value).toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" });
+    return new Date(value).toLocaleDateString("ar-EG", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
   } catch {
     return value;
   }
@@ -197,7 +207,11 @@ export function formatCairoTime(value: string | null | undefined): string {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "";
   try {
-    return d.toLocaleTimeString("ar-EG", { timeZone: CAIRO_TIME_ZONE, hour: "2-digit", minute: "2-digit" });
+    return d.toLocaleTimeString("ar-EG", {
+      timeZone: CAIRO_TIME_ZONE,
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   } catch {
     return "";
   }
@@ -222,7 +236,14 @@ function cairoWallParts(instantMs: number): Record<string, string> {
 function cairoOffsetMs(instantMs: number): number {
   const p = cairoWallParts(instantMs);
   const hour = Number(p.hour) === 24 ? 0 : Number(p.hour);
-  const asUtc = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), hour, Number(p.minute), Number(p.second));
+  const asUtc = Date.UTC(
+    Number(p.year),
+    Number(p.month) - 1,
+    Number(p.day),
+    hour,
+    Number(p.minute),
+    Number(p.second),
+  );
   return asUtc - instantMs;
 }
 
@@ -286,7 +307,8 @@ export function looksLikeEmailHandle(name: string | null | undefined): boolean {
   if (!trimmed) return true;
   if (trimmed.includes("@")) return true;
   // Latin-only single token containing digits, "+", or underscores (e.g., "yousef_1234", "emarayoussef91+teacher")
-  if (!trimmed.includes(" ") && /^[a-z0-9._+-]+$/i.test(trimmed) && /[+\d_]/.test(trimmed)) return true;
+  if (!trimmed.includes(" ") && /^[a-z0-9._+-]+$/i.test(trimmed) && /[+\d_]/.test(trimmed))
+    return true;
   return false;
 }
 
@@ -332,7 +354,8 @@ export function getCoursePurchaseEligibility(
   const pdfCount = lessons.filter((l) => l.type === "pdf").length;
   const textCount = lessons.filter((l) => l.type === "text").length;
   const previewCount = lessons.filter((l) => l.is_free_preview).length;
-  const hasKnownDuration = (course.total_minutes ?? 0) > 0 || lessons.some((l) => (l.duration_seconds ?? 0) > 0);
+  const hasKnownDuration =
+    (course.total_minutes ?? 0) > 0 || lessons.some((l) => (l.duration_seconds ?? 0) > 0);
 
   if (course.status !== "published") {
     return {
@@ -404,7 +427,10 @@ export function getCourseQualityIssues(params: {
   description?: string | null;
   thumbnail_url?: string | null;
   price?: number;
-  sections: Array<{ title: string; lessons: Array<{ duration_seconds?: number | null; type?: string }> }>;
+  sections: Array<{
+    title: string;
+    lessons: Array<{ duration_seconds?: number | null; type?: string }>;
+  }>;
   teacherName?: string | null;
 }): CourseQualityIssue[] {
   const issues: CourseQualityIssue[] = [];
@@ -443,7 +469,9 @@ export function getCourseQualityIssues(params: {
     });
   }
 
-  const videosWithoutDuration = allLessons.filter((l) => l.type === "video" && !(l.duration_seconds && l.duration_seconds > 0));
+  const videosWithoutDuration = allLessons.filter(
+    (l) => l.type === "video" && !(l.duration_seconds && l.duration_seconds > 0),
+  );
   if (videosWithoutDuration.length > 0) {
     issues.push({
       code: "missing_duration",
@@ -456,14 +484,17 @@ export function getCourseQualityIssues(params: {
     issues.push({
       code: "suspicious_instructor_name",
       severity: "warning",
-      message: "اسم المدرس يبدو كعنوان بريد إلكتروني أو اسم مستخدم — يُفضّل تحديث الاسم الظاهر في ملف المدرس.",
+      message:
+        "اسم المدرس يبدو كعنوان بريد إلكتروني أو اسم مستخدم — يُفضّل تحديث الاسم الظاهر في ملف المدرس.",
     });
   }
 
   return issues;
 }
 
-export function getCourseBenefitItems(course: Pick<CourseDetail, "sections" | "total_minutes">): string[] {
+export function getCourseBenefitItems(
+  course: Pick<CourseDetail, "sections" | "total_minutes">,
+): string[] {
   const lessons = course.sections.flatMap((s) => s.lessons);
   const videoCount = lessons.filter((l) => l.type === "video").length;
   const pdfCount = lessons.filter((l) => l.type === "pdf").length;
@@ -472,10 +503,20 @@ export function getCourseBenefitItems(course: Pick<CourseDetail, "sections" | "t
   const items: string[] = [];
 
   if (videoCount > 0) items.push(`${formatLessonsCount(videoCount)} فيديو مسجّلة`);
-  if (pdfCount > 0) items.push(`${formatNumber(pdfCount)} ${pdfCount === 1 ? "ملف PDF" : pdfCount === 2 ? "ملفا PDF" : pdfCount <= 10 ? "ملفات PDF" : "ملف PDF"}`);
-  if (textCount > 0) items.push(`${formatNumber(textCount)} ${textCount === 1 ? "درس نصي" : textCount === 2 ? "درسان نصيان" : textCount <= 10 ? "دروس نصية" : "درسًا نصيًا"}`);
-  if (previewCount > 0) items.push(`${formatNumber(previewCount)} ${previewCount === 1 ? "درس معاينة مجانية" : "دروس معاينة مجانية"}`);
-  if (course.total_minutes > 0) items.push(`إجمالي مدة المحتوى: ${formatMinutes(course.total_minutes)}`);
+  if (pdfCount > 0)
+    items.push(
+      `${formatNumber(pdfCount)} ${pdfCount === 1 ? "ملف PDF" : pdfCount === 2 ? "ملفا PDF" : pdfCount <= 10 ? "ملفات PDF" : "ملف PDF"}`,
+    );
+  if (textCount > 0)
+    items.push(
+      `${formatNumber(textCount)} ${textCount === 1 ? "درس نصي" : textCount === 2 ? "درسان نصيان" : textCount <= 10 ? "دروس نصية" : "درسًا نصيًا"}`,
+    );
+  if (previewCount > 0)
+    items.push(
+      `${formatNumber(previewCount)} ${previewCount === 1 ? "درس معاينة مجانية" : "دروس معاينة مجانية"}`,
+    );
+  if (course.total_minutes > 0)
+    items.push(`إجمالي مدة المحتوى: ${formatMinutes(course.total_minutes)}`);
 
   if (lessons.length > 0) {
     items.push("وصول دائم بعد تفعيل الاشتراك");

@@ -98,7 +98,13 @@ export function buildDistribution(percents: number[]): DistributionBucket[] {
     if (!Number.isFinite(p)) continue;
     counts[percentBucketIndex(p)] += 1;
   }
-  return GRADE_BUCKETS.map((b, i) => ({ key: b.key, label: b.label, min: b.min, max: b.max, count: counts[i] }));
+  return GRADE_BUCKETS.map((b, i) => ({
+    key: b.key,
+    label: b.label,
+    min: b.min,
+    max: b.max,
+    count: counts[i],
+  }));
 }
 
 export function compareNames(a: string, b: string): number {
@@ -112,8 +118,12 @@ function timeMs(value: string | null | undefined): number {
 }
 
 /** ترتيب المنافسة (1، 2، 2، 4...) على الصفوف المرتبة تنازليًا حسب النسبة */
-function assignCompetitionRanks<T extends { percent: number | null; rank: number | null }>(rows: T[]): void {
-  const eligible = rows.filter((r) => r.percent !== null).sort((a, b) => (b.percent as number) - (a.percent as number));
+function assignCompetitionRanks<T extends { percent: number | null; rank: number | null }>(
+  rows: T[],
+): void {
+  const eligible = rows
+    .filter((r) => r.percent !== null)
+    .sort((a, b) => (b.percent as number) - (a.percent as number));
   let lastPercent: number | null = null;
   let lastRank = 0;
   eligible.forEach((row, index) => {
@@ -310,7 +320,7 @@ export function analyzeQuizQuestions(
 ): QuestionAnalysisRow[] {
   const sorted = questions
     .map((q, i) => ({ q, i }))
-    .sort((a, b) => (toNumber(a.q.position) - toNumber(b.q.position)) || a.i - b.i)
+    .sort((a, b) => toNumber(a.q.position) - toNumber(b.q.position) || a.i - b.i)
     .map((x) => x.q);
 
   return sorted.map((q, index) => {
@@ -353,13 +363,16 @@ export function analyzeQuizQuestions(
     let successRate: number | null = null;
     if (type === "essay") {
       avgEarned = graded > 0 ? roundTo(essaySum / graded, 2) : null;
-      if (graded > 0) successRate = points > 0 ? roundTo(clampPercent(((avgEarned ?? 0) / points) * 100), 1) : 100;
+      if (graded > 0)
+        successRate =
+          points > 0 ? roundTo(clampPercent(((avgEarned ?? 0) / points) * 100), 1) : 100;
     } else {
       avgEarned = base > 0 ? roundTo((correctCount * points) / base, 2) : null;
       successRate = base > 0 ? roundTo(clampPercent((correctCount / base) * 100), 1) : null;
     }
 
-    const correctOptionText = type === "essay" ? null : correct >= 0 && correct < options.length ? options[correct] : null;
+    const correctOptionText =
+      type === "essay" ? null : correct >= 0 && correct < options.length ? options[correct] : null;
 
     return {
       questionId: q.id,
@@ -419,11 +432,12 @@ export function buildQuizReport(input: QuizReportInput): QuizReport {
     else if (!effective) status = "in_progress";
     else status = effective.results_released === true ? "released" : "pending_approval";
 
-    const attemptNumber = effective && effective.attempt_number !== undefined && effective.attempt_number !== null
-      ? Math.max(1, Math.trunc(toNumber(effective.attempt_number)))
-      : effective
-        ? 1
-        : null;
+    const attemptNumber =
+      effective && effective.attempt_number !== undefined && effective.attempt_number !== null
+        ? Math.max(1, Math.trunc(toNumber(effective.attempt_number)))
+        : effective
+          ? 1
+          : null;
 
     let score: number | null = null;
     let maxScore: number | null = null;
@@ -520,7 +534,8 @@ export function buildQuizReport(input: QuizReportInput): QuizReport {
     medianPercent: medianOf(releasedPercents),
     highestPercent: maxOf(releasedPercents),
     lowestPercent: minOf(releasedPercents),
-    passRate: releasedRows.length > 0 ? roundTo((passedCount / releasedRows.length) * 100, 2) : null,
+    passRate:
+      releasedRows.length > 0 ? roundTo((passedCount / releasedRows.length) * 100, 2) : null,
     participationRate: totalStudents > 0 ? roundTo((submittedCount / totalStudents) * 100, 2) : 0,
     distribution: buildDistribution(releasedPercents),
     isDraft: pendingRows.length > 0,
@@ -620,7 +635,8 @@ export function buildAssignmentReport(input: AssignmentReportInput): AssignmentR
   const byStudent = new Map<string, ReportAssignmentSubmission>();
   for (const s of input.submissions) {
     const existing = byStudent.get(s.student_id);
-    if (!existing || timeMs(s.submitted_at) >= timeMs(existing.submitted_at)) byStudent.set(s.student_id, s);
+    if (!existing || timeMs(s.submitted_at) >= timeMs(existing.submitted_at))
+      byStudent.set(s.student_id, s);
   }
 
   const seen = new Set<string>();
@@ -643,7 +659,13 @@ export function buildAssignmentReport(input: AssignmentReportInput): AssignmentR
     let grade: number | null = null;
     let percent: number | null = null;
     if (status === "graded" && sub) {
-      grade = roundTo(Math.max(0, Math.min(maxGrade > 0 ? maxGrade : Number.POSITIVE_INFINITY, toNumber(sub.grade))), 2);
+      grade = roundTo(
+        Math.max(
+          0,
+          Math.min(maxGrade > 0 ? maxGrade : Number.POSITIVE_INFINITY, toNumber(sub.grade)),
+        ),
+        2,
+      );
       percent = maxGrade > 0 ? roundTo(clampPercent((grade / maxGrade) * 100), 2) : 0;
     }
 
@@ -675,7 +697,11 @@ export function buildAssignmentReport(input: AssignmentReportInput): AssignmentR
 
   assignCompetitionRanks(rows);
 
-  const statusOrder: Record<AssignmentReportStatus, number> = { graded: 0, pending_grading: 1, not_submitted: 2 };
+  const statusOrder: Record<AssignmentReportStatus, number> = {
+    graded: 0,
+    pending_grading: 1,
+    not_submitted: 2,
+  };
   rows.sort((a, b) => {
     const s = statusOrder[a.status] - statusOrder[b.status];
     if (s !== 0) return s;
@@ -743,13 +769,7 @@ export type CourseReportInput = {
 };
 
 export type CourseCellStatus =
-  | "not_started"
-  | "in_progress"
-  | "not_submitted"
-  | "pending"
-  | "passed"
-  | "failed"
-  | "graded";
+  "not_started" | "in_progress" | "not_submitted" | "pending" | "passed" | "failed" | "graded";
 
 export type CourseMatrixCell = {
   kind: "quiz" | "assignment";
@@ -921,8 +941,12 @@ export function buildCourseReport(input: CourseReportInput): CourseReport {
   }
   const orderedStudents = [...students].sort((a, b) => compareNames(a.full_name, b.full_name));
 
-  const quizRowMaps = quizReports.map((rep) => new Map(rep.rows.map((r) => [r.student.student_id, r])));
-  const assignmentRowMaps = assignmentReports.map((rep) => new Map(rep.rows.map((r) => [r.student.student_id, r])));
+  const quizRowMaps = quizReports.map(
+    (rep) => new Map(rep.rows.map((r) => [r.student.student_id, r])),
+  );
+  const assignmentRowMaps = assignmentReports.map(
+    (rep) => new Map(rep.rows.map((r) => [r.student.student_id, r])),
+  );
 
   const rows: CourseMatrixRow[] = orderedStudents.map((student) => {
     const quizCells: CourseMatrixCell[] = quizzes.map((_q, qi) => {
@@ -974,7 +998,8 @@ export function buildCourseReport(input: CourseReportInput): CourseReport {
     const approvedAvg = averageOf(approvedPercents);
     const followUpReasons: string[] = [];
     if (approvedAvg === null) followUpReasons.push("لسه مفيش نتائج معتمدة");
-    else if (approvedAvg < FOLLOW_UP_PERCENT) followUpReasons.push(`متوسط النتائج المعتمدة أقل من ${FOLLOW_UP_PERCENT}٪`);
+    else if (approvedAvg < FOLLOW_UP_PERCENT)
+      followUpReasons.push(`متوسط النتائج المعتمدة أقل من ${FOLLOW_UP_PERCENT}٪`);
     if (failedQuizCount > 0) followUpReasons.push("راسب في امتحان معتمد");
 
     return {
@@ -1018,7 +1043,8 @@ export function buildCourseReport(input: CourseReportInput): CourseReport {
     followUpCount,
     noApprovedCount,
     pendingCount:
-      perQuiz.reduce((n, s) => n + s.pendingCount, 0) + perAssignment.reduce((n, s) => n + s.pendingCount, 0),
+      perQuiz.reduce((n, s) => n + s.pendingCount, 0) +
+      perAssignment.reduce((n, s) => n + s.pendingCount, 0),
     missingCount:
       perQuiz.reduce((n, s) => n + s.notStartedCount + s.inProgressCount, 0) +
       perAssignment.reduce((n, s) => n + s.notSubmittedCount, 0),
@@ -1031,7 +1057,8 @@ export function buildCourseReport(input: CourseReportInput): CourseReport {
     assignmentApprovedCounts: perAssignment.map((s) => s.gradedCount),
     assignmentPendingCounts: perAssignment.map((s) => s.pendingCount),
     assignmentMissingCounts: perAssignment.map((s) => s.notSubmittedCount),
-    isDraft: perQuiz.some((s) => s.pendingCount > 0) || perAssignment.some((s) => s.pendingCount > 0),
+    isDraft:
+      perQuiz.some((s) => s.pendingCount > 0) || perAssignment.some((s) => s.pendingCount > 0),
   };
 
   return { rows, summary, isDraft: summary.isDraft };

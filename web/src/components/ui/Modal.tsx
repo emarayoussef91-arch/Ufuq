@@ -41,7 +41,7 @@ export default function Modal({
   const mounted = useSyncExternalStore(
     NOOP_SUBSCRIBE,
     () => true,
-    () => false
+    () => false,
   );
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -59,7 +59,7 @@ export default function Modal({
       const panel = panelRef.current;
       if (!panel) return;
       const nodes = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-        (el) => el.offsetParent !== null
+        (el) => el.offsetParent !== null,
       );
 
       if (nodes.length === 0) {
@@ -80,7 +80,7 @@ export default function Modal({
         first.focus();
       }
     },
-    [onClose]
+    [onClose],
   );
 
   useEffect(() => {
@@ -129,7 +129,10 @@ export default function Modal({
               {title}
             </h2>
             {description && (
-              <p id={descId} className="mt-1.5 text-[13.5px] font-medium leading-relaxed text-uf-ink-2">
+              <p
+                id={descId}
+                className="mt-1.5 text-[13.5px] font-medium leading-relaxed text-uf-ink-2"
+              >
                 {description}
               </p>
             )}
@@ -159,6 +162,6 @@ export default function Modal({
         {footer && <div className="mt-6 flex flex-wrap justify-end gap-2">{footer}</div>}
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

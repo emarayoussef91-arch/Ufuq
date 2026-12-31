@@ -35,7 +35,9 @@ export default function RegisterClient({
   initialNext: string | null;
 }) {
   const router = useRouter();
-  const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  const configured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  );
   // مؤقتًا: التسجيل وكود التفعيل بالإيميل فقط (الواتساب مقفول لحد ما مزوّده يتظبط)
   const whatsappEnabled = WHATSAPP_OTP_ENABLED;
   const [role, setRole] = useState<AuthRoleOption>(initialRole);
@@ -58,7 +60,9 @@ export default function RegisterClient({
     if (nextRole === "teacher") {
       setGuardianPhone("");
     }
-    router.replace(buildAuthUrl("/register", { role: nextRole, next: initialNext }), { scroll: false });
+    router.replace(buildAuthUrl("/register", { role: nextRole, next: initialNext }), {
+      scroll: false,
+    });
   }
 
   function chooseIdentifier(next: Identifier) {
@@ -79,7 +83,10 @@ export default function RegisterClient({
       setError("اكتب اسمك الكامل");
       return;
     }
-    if ((!whatsappEnabled || identifier === "email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (
+      (!whatsappEnabled || identifier === "email") &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+    ) {
       setError("اكتب بريد إلكتروني صحيح");
       return;
     }
@@ -91,7 +98,11 @@ export default function RegisterClient({
       setError("اكتب رقم الموبايل بتاعك");
       return;
     }
-    const effectiveChannel: Channel = !whatsappEnabled ? "email" : identifier === "phone" ? "whatsapp" : channel;
+    const effectiveChannel: Channel = !whatsappEnabled
+      ? "email"
+      : identifier === "phone"
+        ? "whatsapp"
+        : channel;
     if (whatsappEnabled && effectiveChannel === "whatsapp" && !phone.trim()) {
       setError("عشان يوصلك الكود على واتساب اكتب رقم الموبايل الأول");
       return;
@@ -128,7 +139,8 @@ export default function RegisterClient({
         return;
       }
       if (res.needsConfirm) {
-        const target = res.verifyTarget ?? (identifier === "email" ? email.trim().toLowerCase() : phone.trim());
+        const target =
+          res.verifyTarget ?? (identifier === "email" ? email.trim().toLowerCase() : phone.trim());
         const ch = res.verifyChannel ?? effectiveChannel;
         const kind = res.verifyKind ?? identifier;
         setVerifyHref(
@@ -139,7 +151,11 @@ export default function RegisterClient({
             next: initialNext,
           }),
         );
-        setVerifyLabel(ch === "whatsapp" ? "اكتب كود التفعيل اللي وصلك على واتساب ←" : "اكتب كود التفعيل اللي وصلك على الإيميل ←");
+        setVerifyLabel(
+          ch === "whatsapp"
+            ? "اكتب كود التفعيل اللي وصلك على واتساب ←"
+            : "اكتب كود التفعيل اللي وصلك على الإيميل ←",
+        );
         setSuccess(
           ch === "whatsapp"
             ? `تم إنشاء حسابك ✅ — بعتنالك كود تفعيل من 6 أرقام على واتساب رقم ${phone.trim()}.`
@@ -154,7 +170,11 @@ export default function RegisterClient({
     });
   }
 
-  const effectiveChannel: Channel = !whatsappEnabled ? "email" : identifier === "phone" ? "whatsapp" : channel;
+  const effectiveChannel: Channel = !whatsappEnabled
+    ? "email"
+    : identifier === "phone"
+      ? "whatsapp"
+      : channel;
   const loginHref = buildAuthUrl("/login", { next: initialNext });
   const isCheckoutIntent = Boolean(initialNext?.startsWith("/checkout/"));
 
@@ -171,7 +191,10 @@ export default function RegisterClient({
       <div className="relative mx-auto -mt-36 max-w-lg px-4 pb-14">
         <div className="uf-enter rounded-uf-2xl border border-uf-border bg-uf-surface p-6 shadow-uf-lg sm:p-8">
           <div className="text-center">
-            <div aria-hidden="true" className="mx-auto mb-4 h-1 w-14 rounded-full bg-[linear-gradient(90deg,#246afd,#5eddd2,#f2b84b)]" />
+            <div
+              aria-hidden="true"
+              className="mx-auto mb-4 h-1 w-14 rounded-full bg-[linear-gradient(90deg,#246afd,#5eddd2,#f2b84b)]"
+            />
             <UfuqLogo size="lg" className="mx-auto" />
             <h1 className="mt-3.5 text-[26px] font-extrabold leading-[1.35] text-uf-ink">
               {role === "teacher" ? "سجّل كمدرس في أُفُق" : "اعمل حساب طالب في أُفُق"}
@@ -220,7 +243,8 @@ export default function RegisterClient({
 
           {!configured && (
             <p className="mt-4 rounded-uf-lg border border-uf-border bg-uf-canvas px-4 py-3 text-xs font-semibold leading-[1.8] text-uf-ink-2">
-              🧪 الوضع التجريبي: إنشاء الحسابات الجديدة بيتفعّل بعد ربط Supabase. تقدر دلوقتي تجرّب المنصة من{" "}
+              🧪 الوضع التجريبي: إنشاء الحسابات الجديدة بيتفعّل بعد ربط Supabase. تقدر دلوقتي تجرّب
+              المنصة من{" "}
               <Link href={loginHref} className="font-bold text-uf-brand-ink hover:underline">
                 صفحة الدخول
               </Link>{" "}
@@ -294,9 +318,13 @@ export default function RegisterClient({
 
             <div>
               <label htmlFor="reg-phone" className={labelCls}>
-                {whatsappEnabled && identifier === "phone" ? "رقم الموبايل (واتساب) *" : "رقم الموبايل (اختياري)"}
+                {whatsappEnabled && identifier === "phone"
+                  ? "رقم الموبايل (واتساب) *"
+                  : "رقم الموبايل (اختياري)"}
                 {whatsappEnabled && identifier === "email" && effectiveChannel === "email" && (
-                  <span className="ms-1 text-xs font-semibold text-uf-ink-3">(مطلوب لو عايز الكود على واتساب)</span>
+                  <span className="ms-1 text-xs font-semibold text-uf-ink-3">
+                    (مطلوب لو عايز الكود على واتساب)
+                  </span>
                 )}
               </label>
               <input
@@ -307,7 +335,9 @@ export default function RegisterClient({
                 placeholder="01xxxxxxxxx"
                 dir="ltr"
                 autoComplete="tel"
-                required={whatsappEnabled && (identifier === "phone" || effectiveChannel === "whatsapp")}
+                required={
+                  whatsappEnabled && (identifier === "phone" || effectiveChannel === "whatsapp")
+                }
                 className={inputCls}
               />
             </div>
@@ -367,7 +397,9 @@ export default function RegisterClient({
                   required
                   className={inputCls}
                 />
-                <p className={hintCls}>بنستخدمه للمتابعة والتواصل مع ولي الأمر بخصوص دراسة الطالب.</p>
+                <p className={hintCls}>
+                  بنستخدمه للمتابعة والتواصل مع ولي الأمر بخصوص دراسة الطالب.
+                </p>
               </div>
             )}
 
@@ -415,8 +447,19 @@ export default function RegisterClient({
               </Link>
             )}
 
-            <Button type="submit" size="lg" fullWidth loading={pending} disabled={pending} className="min-h-[48px]">
-              {pending ? "جاري إنشاء الحساب..." : role === "teacher" ? "إنشاء حساب مدرس" : "إنشاء حساب طالب"}
+            <Button
+              type="submit"
+              size="lg"
+              fullWidth
+              loading={pending}
+              disabled={pending}
+              className="min-h-[48px]"
+            >
+              {pending
+                ? "جاري إنشاء الحساب..."
+                : role === "teacher"
+                  ? "إنشاء حساب مدرس"
+                  : "إنشاء حساب طالب"}
             </Button>
           </form>
 

@@ -34,17 +34,26 @@ export default async function AdminAssignmentDetailPage({
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/assignments" className="text-xs font-bold text-uf-ink-3 hover:text-uf-brand-ink">
+      <Link
+        href="/admin/assignments"
+        className="text-xs font-bold text-uf-ink-3 hover:text-uf-brand-ink"
+      >
         ← رجوع لكل الواجبات
       </Link>
 
       {msg && (
-        <p role="status" className="rounded-xl bg-uf-teal-soft px-4 py-3 text-sm font-semibold text-uf-teal-ink">
+        <p
+          role="status"
+          className="rounded-xl bg-uf-teal-soft px-4 py-3 text-sm font-semibold text-uf-teal-ink"
+        >
           {msg}
         </p>
       )}
       {err && (
-        <p role="alert" className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">
+        <p
+          role="alert"
+          className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger"
+        >
           {err}
         </p>
       )}
@@ -56,7 +65,9 @@ export default async function AdminAssignmentDetailPage({
             <h2 className="text-xl font-black text-uf-ink">📋 {assignment.title}</h2>
             <span
               className={`rounded-lg px-2.5 py-1 text-xs font-extrabold ${
-                assignment.is_published ? "bg-uf-teal-soft text-uf-teal-ink" : "bg-uf-surface-muted text-uf-ink-2"
+                assignment.is_published
+                  ? "bg-uf-teal-soft text-uf-teal-ink"
+                  : "bg-uf-surface-muted text-uf-ink-2"
               }`}
             >
               {assignment.is_published ? "منشور للطلبة" : "مسودة"}
@@ -94,7 +105,8 @@ export default async function AdminAssignmentDetailPage({
 
       {!assignment.is_published && (
         <p className="rounded-xl border border-uf-warning/25 bg-uf-warning-soft px-4 py-3 text-xs font-semibold leading-6 text-uf-warning">
-          الواجب لسه مسودة — الطلبة مش هيشوفوه ولا هيقدروا يسلّموه لحد ما تعلّم «نشر الواجب للطلبة» من الإعدادات تحت.
+          الواجب لسه مسودة — الطلبة مش هيشوفوه ولا هيقدروا يسلّموه لحد ما تعلّم «نشر الواجب للطلبة» من
+          الإعدادات تحت.
         </p>
       )}
 
@@ -129,7 +141,9 @@ export default async function AdminAssignmentDetailPage({
       {/* تسليمات الطلبة */}
       <section className="rounded-uf-xl border border-uf-border bg-uf-surface p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-black text-uf-ink">تسليمات الطلبة ({submissions.length})</h3>
+          <h3 className="text-base font-black text-uf-ink">
+            تسليمات الطلبة ({submissions.length})
+          </h3>
           {waitingCount > 0 && (
             <span className="rounded-lg bg-uf-warning-soft px-2.5 py-1 text-[11px] font-extrabold text-uf-warning">
               ⏳ {waitingCount} تسليم مستني تصحيح
@@ -137,8 +151,8 @@ export default async function AdminAssignmentDetailPage({
           )}
         </div>
         <p className="mt-1 text-xs font-semibold leading-6 text-uf-ink-3">
-          افتح تسليم الطالب، شوف إجابته (المكتوبة و/أو الملف المرفوع)، اكتب الدرجة والتقييم، وبعدها اضغط «حفظ الدرجة والتقييم» —
-          الطالب هيشوف الدرجة والتقييم على طول.
+          افتح تسليم الطالب، شوف إجابته (المكتوبة و/أو الملف المرفوع)، اكتب الدرجة والتقييم، وبعدها
+          اضغط «حفظ الدرجة والتقييم» — الطالب هيشوف الدرجة والتقييم على طول.
         </p>
 
         {submissions.length === 0 ? (
@@ -151,12 +165,15 @@ export default async function AdminAssignmentDetailPage({
               const reviewed = Boolean(s.reviewed_at);
               const late =
                 Boolean(assignment.due_at) &&
-                new Date(s.submitted_at).getTime() > new Date(assignment.due_at as string).getTime();
+                new Date(s.submitted_at).getTime() >
+                  new Date(assignment.due_at as string).getTime();
               return (
                 <div
                   key={s.id}
                   className={`rounded-uf-xl border p-4 ${
-                    reviewed ? "border-uf-teal/30 bg-uf-teal-soft/30" : "border-uf-warning/25 bg-uf-warning-soft/30"
+                    reviewed
+                      ? "border-uf-teal/30 bg-uf-teal-soft/30"
+                      : "border-uf-warning/25 bg-uf-warning-soft/30"
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -179,7 +196,10 @@ export default async function AdminAssignmentDetailPage({
                     <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs font-extrabold">
                       {reviewed ? (
                         <>
-                          <span className="rounded-lg bg-uf-surface px-2.5 py-1 text-uf-ink-2" dir="ltr">
+                          <span
+                            className="rounded-lg bg-uf-surface px-2.5 py-1 text-uf-ink-2"
+                            dir="ltr"
+                          >
                             {formatNumber(Number(s.grade ?? 0))} / {formatNumber(maxGrade)}
                           </span>
                           <span className="rounded-lg bg-uf-teal-soft px-2.5 py-1 text-uf-teal-ink">
@@ -187,7 +207,9 @@ export default async function AdminAssignmentDetailPage({
                           </span>
                         </>
                       ) : (
-                        <span className="rounded-lg bg-uf-gold-soft px-2.5 py-1 text-uf-warning">مستني تصحيح ⏳</span>
+                        <span className="rounded-lg bg-uf-gold-soft px-2.5 py-1 text-uf-warning">
+                          مستني تصحيح ⏳
+                        </span>
                       )}
                     </div>
                   </div>
@@ -197,7 +219,9 @@ export default async function AdminAssignmentDetailPage({
                     <div className="space-y-2">
                       {s.answer_text ? (
                         <div className="rounded-xl border border-uf-border bg-uf-surface px-3 py-2.5">
-                          <div className="mb-1 text-[10px] font-extrabold text-uf-ink-3">إجابة الطالب المكتوبة</div>
+                          <div className="mb-1 text-[10px] font-extrabold text-uf-ink-3">
+                            إجابة الطالب المكتوبة
+                          </div>
                           <p className="whitespace-pre-wrap text-sm font-semibold leading-7 text-uf-ink-2">
                             {s.answer_text}
                           </p>
@@ -251,7 +275,9 @@ export default async function AdminAssignmentDetailPage({
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs font-bold text-uf-ink-2">التقييم / ملاحظات للطالب</label>
+                          <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                            التقييم / ملاحظات للطالب
+                          </label>
                           <textarea
                             name="feedback"
                             rows={3}

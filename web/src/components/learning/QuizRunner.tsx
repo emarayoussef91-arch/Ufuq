@@ -21,9 +21,7 @@ import type {
 const letters = ["أ", "ب", "ج", "د", "هـ", "و"];
 
 export type InitialAttempt =
-  | { status: "pending" }
-  | { status: "released"; result: QuizResult }
-  | null;
+  { status: "pending" } | { status: "released"; result: QuizResult } | null;
 
 function splitAttemptAnswers(attempt: ActiveQuizAttempt | null): {
   answers: Record<string, number>;
@@ -75,7 +73,9 @@ export default function QuizRunner({
   );
   const [pendingReview, setPendingReview] = useState(initialAttempt?.status === "pending");
   const [history, setHistory] = useState<QuizHistoryItem[]>(initialHistory);
-  const [remaining, setRemaining] = useState<number | null>(initialActive?.remaining_seconds ?? null);
+  const [remaining, setRemaining] = useState<number | null>(
+    initialActive?.remaining_seconds ?? null,
+  );
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -284,7 +284,9 @@ export default function QuizRunner({
               <div className="text-xs font-extrabold text-uf-ink-2">
                 المحاولة #{h.attempt_number}
                 {h.submitted_at && (
-                  <span className="mr-2 font-semibold text-uf-ink-3">{formatCairoDateTime(h.submitted_at)}</span>
+                  <span className="mr-2 font-semibold text-uf-ink-3">
+                    {formatCairoDateTime(h.submitted_at)}
+                  </span>
                 )}
               </div>
               <span
@@ -321,7 +323,11 @@ export default function QuizRunner({
               لسه ليك {attemptsLeft} محاولة من {maxAttempts} — تقدر تبدأ محاولة جديدة لو حبيت.
             </p>
           )}
-          {error && <p className="mx-auto mt-4 max-w-lg rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">{error}</p>}
+          {error && (
+            <p className="mx-auto mt-4 max-w-lg rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">
+              {error}
+            </p>
+          )}
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {attemptsLeft > 0 && (
               <button
@@ -357,7 +363,9 @@ export default function QuizRunner({
       <div className="space-y-5">
         <div
           className={`rounded-uf-2xl border p-7 text-center ${
-            result.passed ? "border-uf-teal/30 bg-uf-teal-soft/60" : "border-uf-warning/25 bg-uf-warning-soft/60"
+            result.passed
+              ? "border-uf-teal/30 bg-uf-teal-soft/60"
+              : "border-uf-warning/25 bg-uf-warning-soft/60"
           }`}
         >
           <div className="text-5xl">{result.passed ? "🎉" : "💪"}</div>
@@ -377,7 +385,8 @@ export default function QuizRunner({
             </div>
             <div className="rounded-uf-xl border border-white bg-white/80 p-3">
               <div className="text-2xl font-black text-uf-ink">
-                {Number(result.score).toLocaleString("ar-EG")}/{Number(result.max_score).toLocaleString("ar-EG")}
+                {Number(result.score).toLocaleString("ar-EG")}/
+                {Number(result.max_score).toLocaleString("ar-EG")}
               </div>
               <div className="mt-0.5 text-[11px] font-bold text-uf-ink-3">الدرجة</div>
             </div>
@@ -385,13 +394,19 @@ export default function QuizRunner({
               <div className="text-2xl font-black text-uf-ink">
                 {result.correct_count}/{result.total_questions}
               </div>
-              <div className="mt-0.5 text-[11px] font-bold text-uf-ink-3">إجابات صحيحة (موضوعي)</div>
+              <div className="mt-0.5 text-[11px] font-bold text-uf-ink-3">
+                إجابات صحيحة (موضوعي)
+              </div>
             </div>
           </div>
           <p className="mt-4 inline-block rounded-xl bg-white/70 px-3 py-1.5 text-[11px] font-bold text-uf-teal-ink">
             ✅ النتيجة دي راجعها المدرس واعتمدها
           </p>
-          {error && <p className="mx-auto mt-4 max-w-lg rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">{error}</p>}
+          {error && (
+            <p className="mx-auto mt-4 max-w-lg rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">
+              {error}
+            </p>
+          )}
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             {canRetry && (
               <button
@@ -400,7 +415,9 @@ export default function QuizRunner({
                 disabled={busy}
                 className="rounded-xl bg-uf-brand px-5 py-2.5 text-sm font-extrabold text-white hover:bg-uf-brand-hover disabled:opacity-60"
               >
-                {starting ? "جاري تجهيز المحاولة..." : `🔄 ابدأ محاولة جديدة (متبقي ${attemptsLeft})`}
+                {starting
+                  ? "جاري تجهيز المحاولة..."
+                  : `🔄 ابدأ محاولة جديدة (متبقي ${attemptsLeft})`}
               </button>
             )}
             <Link
@@ -456,8 +473,12 @@ export default function QuizRunner({
                     <div className="mt-3 space-y-2.5">
                       {r?.text_answer ? (
                         <div className="rounded-xl border border-uf-border bg-uf-surface-muted px-4 py-3">
-                          <div className="mb-1 text-[11px] font-extrabold text-uf-ink-3">إجابتك المكتوبة</div>
-                          <p className="whitespace-pre-wrap text-sm font-semibold leading-7 text-uf-ink-2">{r.text_answer}</p>
+                          <div className="mb-1 text-[11px] font-extrabold text-uf-ink-3">
+                            إجابتك المكتوبة
+                          </div>
+                          <p className="whitespace-pre-wrap text-sm font-semibold leading-7 text-uf-ink-2">
+                            {r.text_answer}
+                          </p>
                         </div>
                       ) : null}
                       {r?.file_url ? (
@@ -470,10 +491,14 @@ export default function QuizRunner({
                           📎 فتح ملف الإجابة المرفوع
                         </a>
                       ) : r?.file_path ? (
-                        <p className="text-xs font-semibold text-uf-ink-3">📎 تم رفع ملف الإجابة — راجعه المدرس.</p>
+                        <p className="text-xs font-semibold text-uf-ink-3">
+                          📎 تم رفع ملف الإجابة — راجعه المدرس.
+                        </p>
                       ) : null}
                       {!r?.text_answer && !r?.file_path && (
-                        <p className="text-xs font-semibold text-uf-ink-3">مفيش إجابة مسلّمة على السؤال ده.</p>
+                        <p className="text-xs font-semibold text-uf-ink-3">
+                          مفيش إجابة مسلّمة على السؤال ده.
+                        </p>
                       )}
                     </div>
                   ) : (
@@ -492,11 +517,21 @@ export default function QuizRunner({
                                   : "border-uf-border bg-uf-surface-muted text-uf-ink-2"
                             }`}
                           >
-                            <span className="font-extrabold">{q.question_type === "true_false" ? optionPrefix(q.question_type, oi) : `${letters[oi] ?? oi + 1})`}</span>
+                            <span className="font-extrabold">
+                              {q.question_type === "true_false"
+                                ? optionPrefix(q.question_type, oi)
+                                : `${letters[oi] ?? oi + 1})`}
+                            </span>
                             <span className="flex-1">{opt}</span>
-                            {isCorrect && <span className="text-[11px] font-extrabold text-uf-teal-ink">الإجابة الصحيحة</span>}
+                            {isCorrect && (
+                              <span className="text-[11px] font-extrabold text-uf-teal-ink">
+                                الإجابة الصحيحة
+                              </span>
+                            )}
                             {isSelected && !isCorrect && (
-                              <span className="text-[11px] font-extrabold text-uf-danger">إجابتك</span>
+                              <span className="text-[11px] font-extrabold text-uf-danger">
+                                إجابتك
+                              </span>
                             )}
                           </li>
                         );
@@ -534,7 +569,9 @@ export default function QuizRunner({
           <div className="text-5xl">📝</div>
           <h2 className="mt-3 text-xl font-black text-uf-ink">{quiz.title}</h2>
           {quiz.description && (
-            <p className="mx-auto mt-2 max-w-lg text-sm font-semibold leading-7 text-uf-ink-2">{quiz.description}</p>
+            <p className="mx-auto mt-2 max-w-lg text-sm font-semibold leading-7 text-uf-ink-2">
+              {quiz.description}
+            </p>
           )}
           <div className="mx-auto mt-5 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-uf-xl border border-uf-border bg-uf-surface-muted p-3">
@@ -546,7 +583,9 @@ export default function QuizRunner({
               <div className="mt-0.5 text-[11px] font-bold text-uf-ink-3">نسبة النجاح</div>
             </div>
             <div className="rounded-uf-xl border border-uf-border bg-uf-surface-muted p-3">
-              <div className="text-lg font-black text-uf-ink">{limitMinutes ? `${limitMinutes} د` : "مفتوح"}</div>
+              <div className="text-lg font-black text-uf-ink">
+                {limitMinutes ? `${limitMinutes} د` : "مفتوح"}
+              </div>
               <div className="mt-0.5 text-[11px] font-bold text-uf-ink-3">وقت الامتحان</div>
             </div>
             <div className="rounded-uf-xl border border-uf-border bg-uf-surface-muted p-3">
@@ -557,14 +596,21 @@ export default function QuizRunner({
             </div>
           </div>
           {bestPercent !== null && (
-            <p className="mt-3 text-xs font-bold text-uf-ink-3">أفضل نتيجة ليك: {Math.round(bestPercent)}%</p>
+            <p className="mt-3 text-xs font-bold text-uf-ink-3">
+              أفضل نتيجة ليك: {Math.round(bestPercent)}%
+            </p>
           )}
           <p className="mx-auto mt-4 max-w-lg rounded-xl border border-uf-brand/25 bg-uf-brand-soft/60 px-4 py-3 text-xs font-semibold leading-6 text-uf-ink-2">
-            ⏱ أول ما تضغط «ابدأ الامتحان» المؤقّت هيشتغل من السيرفر، وإجاباتك بتتحفظ تلقائيًا كل ما تغيّر إجابة — لو قفلت الصفحة ورجعت هتكمّل من نفس المكان.
+            ⏱ أول ما تضغط «ابدأ الامتحان» المؤقّت هيشتغل من السيرفر، وإجاباتك بتتحفظ تلقائيًا كل ما
+            تغيّر إجابة — لو قفلت الصفحة ورجعت هتكمّل من نفس المكان.
             <br />
             📤 بعد التسليم النتيجة مش بتظهر فورًا — المدرس هيراجعها ويعتمدها.
           </p>
-          {error && <p className="mx-auto mt-4 max-w-lg rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">{error}</p>}
+          {error && (
+            <p className="mx-auto mt-4 max-w-lg rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">
+              {error}
+            </p>
+          )}
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {attemptsLeft > 0 ? (
               <button
@@ -573,7 +619,11 @@ export default function QuizRunner({
                 disabled={starting}
                 className="rounded-xl bg-uf-brand px-7 py-3 text-sm font-extrabold text-white shadow-uf-md transition hover:bg-uf-brand-hover disabled:opacity-60"
               >
-                {starting ? "جاري تجهيز المحاولة..." : history.length > 0 ? `🔄 ابدأ محاولة جديدة (متبقي ${attemptsLeft})` : "ابدأ الامتحان"}
+                {starting
+                  ? "جاري تجهيز المحاولة..."
+                  : history.length > 0
+                    ? `🔄 ابدأ محاولة جديدة (متبقي ${attemptsLeft})`
+                    : "ابدأ الامتحان"}
               </button>
             ) : (
               <span className="rounded-xl bg-uf-surface-muted px-5 py-2.5 text-xs font-extrabold text-uf-ink-2">
@@ -613,7 +663,8 @@ export default function QuizRunner({
             ✅ جاوبت على {answeredCount} من {quiz.questions.length}
           </span>
           <span>
-            🔁 المحاولة {activeAttempt.attempt_number} من {Math.max(activeAttempt.max_attempts, maxAttempts)}
+            🔁 المحاولة {activeAttempt.attempt_number} من{" "}
+            {Math.max(activeAttempt.max_attempts, maxAttempts)}
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -654,12 +705,15 @@ export default function QuizRunner({
       </div>
 
       {notice && (
-        <p className="rounded-xl border border-uf-brand/25 bg-uf-brand-soft/60 px-4 py-3 text-xs font-semibold text-uf-ink-2">{notice}</p>
+        <p className="rounded-xl border border-uf-brand/25 bg-uf-brand-soft/60 px-4 py-3 text-xs font-semibold text-uf-ink-2">
+          {notice}
+        </p>
       )}
 
       {timeUp && (
         <p className="rounded-xl border border-uf-danger/25 bg-uf-danger-soft px-4 py-3 text-xs font-bold text-uf-danger">
-          ⏰ انتهى وقت الامتحان — بنسلّم إجاباتك المحفوظة تلقائيًا... لو مظهرتش رسالة التسليم اضغط زر التسليم تحت.
+          ⏰ انتهى وقت الامتحان — بنسلّم إجاباتك المحفوظة تلقائيًا... لو مظهرتش رسالة التسليم اضغط زر
+          التسليم تحت.
         </p>
       )}
 
@@ -676,10 +730,14 @@ export default function QuizRunner({
               </h3>
               <div className="flex shrink-0 items-center gap-1.5">
                 {isEssay && (
-                  <span className="rounded-lg bg-uf-brand-soft px-2 py-0.5 text-[11px] font-extrabold text-uf-brand-ink">مقالي ✍️</span>
+                  <span className="rounded-lg bg-uf-brand-soft px-2 py-0.5 text-[11px] font-extrabold text-uf-brand-ink">
+                    مقالي ✍️
+                  </span>
                 )}
                 {isTrueFalse && (
-                  <span className="rounded-lg bg-uf-teal-soft px-2 py-0.5 text-[11px] font-extrabold text-uf-teal-ink">صح / خطأ</span>
+                  <span className="rounded-lg bg-uf-teal-soft px-2 py-0.5 text-[11px] font-extrabold text-uf-teal-ink">
+                    صح / خطأ
+                  </span>
                 )}
                 <span className="rounded-lg bg-uf-surface-muted px-2 py-0.5 text-[11px] font-extrabold text-uf-ink-3">
                   {Number(q.points).toLocaleString("ar-EG")} درجة
@@ -699,20 +757,28 @@ export default function QuizRunner({
                   className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-4 py-3 text-sm font-semibold leading-7 text-uf-ink outline-none transition focus:border-uf-brand focus:bg-uf-surface disabled:opacity-60"
                 />
                 <div className="rounded-xl border border-dashed border-uf-border bg-uf-surface-muted/70 px-4 py-3">
-                  <label className="block text-xs font-extrabold text-uf-ink-2">📎 أو ارفع صورة الحل / ملف PDF (اختياري)</label>
+                  <label className="block text-xs font-extrabold text-uf-ink-2">
+                    📎 أو ارفع صورة الحل / ملف PDF (اختياري)
+                  </label>
                   <input
                     type="file"
                     accept=".pdf,application/pdf,image/jpeg,image/png,image/webp"
                     disabled={pending || timeUp}
                     onChange={(e) =>
-                      setFiles((prev) => ({ ...prev, [q.id]: e.target.files && e.target.files[0] ? e.target.files[0] : null }))
+                      setFiles((prev) => ({
+                        ...prev,
+                        [q.id]: e.target.files && e.target.files[0] ? e.target.files[0] : null,
+                      }))
                     }
                     className="mt-2 block w-full cursor-pointer text-xs font-semibold text-uf-ink-2 file:mr-3 file:rounded-lg file:border-0 file:bg-uf-brand file:px-3 file:py-2 file:text-xs file:font-extrabold file:text-white hover:file:bg-uf-brand-hover disabled:opacity-60"
                   />
                   {chosenFile && (
                     <p className="mt-2 text-[11px] font-bold text-uf-teal-ink">
                       ✅ هيرفع مع الإجابة: {chosenFile.name} (
-                      {(chosenFile.size / (1024 * 1024)).toLocaleString("ar-EG", { maximumFractionDigits: 1 })} ميجا)
+                      {(chosenFile.size / (1024 * 1024)).toLocaleString("ar-EG", {
+                        maximumFractionDigits: 1,
+                      })}{" "}
+                      ميجا)
                     </p>
                   )}
                   <p className="mt-1.5 text-[11px] font-semibold text-uf-ink-3">
@@ -741,7 +807,11 @@ export default function QuizRunner({
                         disabled={pending || timeUp}
                         className="h-4 w-4 accent-indigo-600"
                       />
-                      <span className="font-extrabold">{isTrueFalse ? optionPrefix(q.question_type, oi) : `${letters[oi] ?? oi + 1})`}</span>
+                      <span className="font-extrabold">
+                        {isTrueFalse
+                          ? optionPrefix(q.question_type, oi)
+                          : `${letters[oi] ?? oi + 1})`}
+                      </span>
                       <span className="flex-1">{opt}</span>
                     </label>
                   );
@@ -752,7 +822,11 @@ export default function QuizRunner({
         );
       })}
 
-      {error && <p className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">{error}</p>}
+      {error && (
+        <p className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">
+          {error}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <button
@@ -762,7 +836,10 @@ export default function QuizRunner({
         >
           {pending ? "جاري التسليم..." : timeUp ? "تسليم الإجابات (انتهى الوقت)" : "تسليم الإجابات"}
         </button>
-        <Link href={`/learn/${courseId}`} className="text-xs font-bold text-uf-ink-3 hover:text-uf-brand-ink">
+        <Link
+          href={`/learn/${courseId}`}
+          className="text-xs font-bold text-uf-ink-3 hover:text-uf-brand-ink"
+        >
           ← رجوع للكورس
         </Link>
       </div>

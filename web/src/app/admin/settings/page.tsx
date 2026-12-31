@@ -24,16 +24,30 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
       <div>
         <h2 className="text-xl font-black text-uf-ink">💳 بيانات الدفع اليدوي</h2>
         <p className="mt-1 text-sm leading-7 text-uf-ink-3">
-          الأرقام والعناوين اللي بتظهر للطالب في صفحة الشراء عشان يحوّل عليها. أي تعديل هنا بيظهر للطلبة فورًا.
+          الأرقام والعناوين اللي بتظهر للطالب في صفحة الشراء عشان يحوّل عليها. أي تعديل هنا بيظهر
+          للطلبة فورًا.
         </p>
       </div>
 
-      {msg && <p className="rounded-xl bg-uf-teal-soft px-4 py-3 text-sm font-semibold text-uf-teal-ink">{msg}</p>}
-      {err && <p className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">{err}</p>}
+      {msg && (
+        <p className="rounded-xl bg-uf-teal-soft px-4 py-3 text-sm font-semibold text-uf-teal-ink">
+          {msg}
+        </p>
+      )}
+      {err && (
+        <p className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">
+          {err}
+        </p>
+      )}
 
-      <form action={updatePaymentSettingsAction} className="space-y-5 rounded-uf-xl border border-uf-border bg-uf-surface p-6">
+      <form
+        action={updatePaymentSettingsAction}
+        className="space-y-5 rounded-uf-xl border border-uf-border bg-uf-surface p-6"
+      >
         <div>
-          <h3 className="flex items-center gap-2 text-base font-black text-uf-ink">📱 فودافون كاش / محفظة إلكترونية</h3>
+          <h3 className="flex items-center gap-2 text-base font-black text-uf-ink">
+            📱 فودافون كاش / محفظة إلكترونية
+          </h3>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-bold text-uf-ink-2">رقم المحفظة</label>
@@ -47,7 +61,9 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-uf-ink-2">اسم صاحب المحفظة (اختياري)</label>
+              <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                اسم صاحب المحفظة (اختياري)
+              </label>
               <input
                 name="walletName"
                 defaultValue={settings.wallet_name}
@@ -62,7 +78,9 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
           <h3 className="flex items-center gap-2 text-base font-black text-uf-ink">🏦 إنستاباي</h3>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-bold text-uf-ink-2">عنوان إنستاباي (IPA)</label>
+              <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                عنوان إنستاباي (IPA)
+              </label>
               <input
                 name="instapayAddress"
                 defaultValue={settings.instapay_address}
@@ -72,14 +90,22 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-uf-ink-2">اسم صاحب الحساب (اختياري)</label>
-              <input name="instapayName" defaultValue={settings.instapay_name} className={inputClass} />
+              <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                اسم صاحب الحساب (اختياري)
+              </label>
+              <input
+                name="instapayName"
+                defaultValue={settings.instapay_name}
+                className={inputClass}
+              />
             </div>
           </div>
         </div>
 
         <div className="border-t border-uf-border pt-5">
-          <h3 className="flex items-center gap-2 text-base font-black text-uf-ink">🏧 تحويل بنكي</h3>
+          <h3 className="flex items-center gap-2 text-base font-black text-uf-ink">
+            🏧 تحويل بنكي
+          </h3>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-bold text-uf-ink-2">اسم البنك</label>
@@ -92,7 +118,11 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
             </div>
             <div>
               <label className="mb-1 block text-xs font-bold text-uf-ink-2">اسم صاحب الحساب</label>
-              <input name="bankAccountName" defaultValue={settings.bank_account_name} className={inputClass} />
+              <input
+                name="bankAccountName"
+                defaultValue={settings.bank_account_name}
+                className={inputClass}
+              />
             </div>
             <div>
               <label className="mb-1 block text-xs font-bold text-uf-ink-2">رقم الحساب</label>
@@ -105,7 +135,13 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
             </div>
             <div>
               <label className="mb-1 block text-xs font-bold text-uf-ink-2">IBAN (اختياري)</label>
-              <input name="bankIban" defaultValue={settings.bank_iban} placeholder="EG..." dir="ltr" className={inputClass} />
+              <input
+                name="bankIban"
+                defaultValue={settings.bank_iban}
+                placeholder="EG..."
+                dir="ltr"
+                className={inputClass}
+              />
             </div>
           </div>
         </div>

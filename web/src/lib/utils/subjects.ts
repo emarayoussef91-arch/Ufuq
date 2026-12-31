@@ -270,7 +270,9 @@ export function getSubjectAccent(slug: string | null | undefined, index = 0): Su
   return FALLBACK_ACCENTS[safeIndex];
 }
 
-export function isSubjectGroupFilter(value: string | null | undefined): value is SubjectGroupFilter {
+export function isSubjectGroupFilter(
+  value: string | null | undefined,
+): value is SubjectGroupFilter {
   if (!value) return false;
   if (value === "all") return true;
   return SUBJECT_GROUPS.some((group) => group.id === value);
@@ -280,7 +282,10 @@ export function isSubjectGroupFilter(value: string | null | undefined): value is
  * Builds subject cards from the real categories + published courses data.
  * Course and lesson counts are derived only from published courses, never hardcoded.
  */
-export function buildSubjectEntries(categories: Category[], courses: CourseCardData[]): SubjectEntry[] {
+export function buildSubjectEntries(
+  categories: Category[],
+  courses: CourseCardData[],
+): SubjectEntry[] {
   const stats = new Map<number, { courses: number; lessons: number }>();
 
   for (const course of courses) {
@@ -333,10 +338,12 @@ export function subjectMatchesQuery(
 ): boolean {
   const normalized = normalizeSubjectSearch(query);
   if (!normalized) return true;
-  const withoutAl = normalized.startsWith("ال") && normalized.length > 3 ? normalized.slice(2) : normalized;
+  const withoutAl =
+    normalized.startsWith("ال") && normalized.length > 3 ? normalized.slice(2) : normalized;
   const haystacks = [subject.name, subject.nameEn ?? "", subject.slug].map(normalizeSubjectSearch);
   return haystacks.some(
-    (haystack) => haystack.includes(normalized) || (withoutAl !== normalized && haystack.includes(withoutAl)),
+    (haystack) =>
+      haystack.includes(normalized) || (withoutAl !== normalized && haystack.includes(withoutAl)),
   );
 }
 
@@ -347,7 +354,8 @@ export function filterSubjects(
   const group = options.group && options.group !== "all" ? options.group : "all";
   const query = options.q ?? "";
   return subjects.filter(
-    (subject) => (group === "all" || subject.group === group) && subjectMatchesQuery(subject, query),
+    (subject) =>
+      (group === "all" || subject.group === group) && subjectMatchesQuery(subject, query),
   );
 }
 

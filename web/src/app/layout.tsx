@@ -22,11 +22,16 @@ function HeaderFallback() {
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
-          <span aria-hidden="true" className="h-11 w-11 shrink-0 rounded-xl bg-uf-surface-muted md:hidden" />
+          <span
+            aria-hidden="true"
+            className="h-11 w-11 shrink-0 rounded-xl bg-uf-surface-muted md:hidden"
+          />
           <UfuqLogo size="sm" />
           <span className="flex flex-col leading-none">
             <span className="text-lg font-extrabold text-uf-ink sm:text-xl">أُفُق</span>
-            <span className="mt-0.5 hidden text-[10.5px] font-semibold text-uf-ink-3 sm:block">منصة تعليمية</span>
+            <span className="mt-0.5 hidden text-[10.5px] font-semibold text-uf-ink-3 sm:block">
+              منصة تعليمية
+            </span>
           </span>
         </div>
         <div className="flex items-center gap-1.5">

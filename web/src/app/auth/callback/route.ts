@@ -16,7 +16,10 @@ export async function GET(request: Request) {
   const isRecovery = type === "recovery" || rawNext === "/reset-password";
   const safeNext = isRecovery ? "/reset-password" : sanitizeNextPath(rawNext);
 
-  const failUrl = new URL(isRecovery ? "/forgot-password?error=link" : "/login?error=verify", origin);
+  const failUrl = new URL(
+    isRecovery ? "/forgot-password?error=link" : "/login?error=verify",
+    origin,
+  );
 
   if (!isSupabaseConfigured()) return NextResponse.redirect(new URL("/login", origin));
 
@@ -41,7 +44,11 @@ export async function GET(request: Request) {
     } = await supabase.auth.getUser();
     let role = "student";
     if (user) {
-      const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .maybeSingle();
       role = (profile?.role as string | undefined) ?? "student";
     }
     const destination = resolvePostAuthDestination(role, safeNext, roleHome(role));

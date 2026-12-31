@@ -26,7 +26,10 @@ import { deleteCourseWithCleanup } from "@/lib/services/course-delete";
 const DEMO_MSG = "ده وضع تجريبي — اربط Supabase عشان تنفّذ إجراءات الإدارة.";
 
 type AdminCtx =
-  | { session: NonNullable<Awaited<ReturnType<typeof getSession>>>; supabase: Awaited<ReturnType<typeof createClient>> }
+  | {
+      session: NonNullable<Awaited<ReturnType<typeof getSession>>>;
+      supabase: Awaited<ReturnType<typeof createClient>>;
+    }
   | { error: string };
 
 async function adminClient(): Promise<AdminCtx> {
@@ -63,7 +66,8 @@ export async function approveTeacherAction(formData: FormData): Promise<void> {
   const { supabase } = ctx;
 
   if (!teacherId) back(path, "err", "المدرس غير محدد");
-  if (!Number.isFinite(rate) || rate < 0 || rate > 100) back(path, "err", "نسبة العمولة لازم تكون بين 0 و 100");
+  if (!Number.isFinite(rate) || rate < 0 || rate > 100)
+    back(path, "err", "نسبة العمولة لازم تكون بين 0 و 100");
 
   const { error } = await supabase
     .from("teacher_profiles")
@@ -84,9 +88,13 @@ export async function updateCommissionAction(formData: FormData): Promise<void> 
   const { supabase } = ctx;
 
   if (!teacherId) back(path, "err", "المدرس غير محدد");
-  if (!Number.isFinite(rate) || rate < 0 || rate > 100) back(path, "err", "نسبة العمولة لازم تكون بين 0 و 100");
+  if (!Number.isFinite(rate) || rate < 0 || rate > 100)
+    back(path, "err", "نسبة العمولة لازم تكون بين 0 و 100");
 
-  const { error } = await supabase.from("teacher_profiles").update({ commission_rate: rate }).eq("id", teacherId);
+  const { error } = await supabase
+    .from("teacher_profiles")
+    .update({ commission_rate: rate })
+    .eq("id", teacherId);
   if (error) back(path, "err", "تعذر تحديث النسبة");
   revalidatePath(path);
   back(path, "msg", "تم تحديث نسبة العمولة ✅");
@@ -153,16 +161,22 @@ export async function reviewOrderAction(formData: FormData): Promise<void> {
 
   const { data: infoRaw } = await supabase
     .from("orders")
-    .select("amount, student:profiles!orders_student_id_fkey(email, full_name), course:courses(id, title, slug)")
+    .select(
+      "amount, student:profiles!orders_student_id_fkey(email, full_name), course:courses(id, title, slug)",
+    )
     .eq("id", orderId)
     .maybeSingle();
-  const info = infoRaw as unknown as
-    | {
-        amount: number;
-        student: { email: string | null; full_name: string } | { email: string | null; full_name: string }[] | null;
-        course: { id: string; title: string; slug: string } | { id: string; title: string; slug: string }[] | null;
-      }
-    | null;
+  const info = infoRaw as unknown as {
+    amount: number;
+    student:
+      | { email: string | null; full_name: string }
+      | { email: string | null; full_name: string }[]
+      | null;
+    course:
+      | { id: string; title: string; slug: string }
+      | { id: string; title: string; slug: string }[]
+      | null;
+  } | null;
   const studentInfo = Array.isArray(info?.student) ? info?.student[0] : info?.student;
   const courseInfo = Array.isArray(info?.course) ? info?.course[0] : info?.course;
 
@@ -176,11 +190,17 @@ export async function reviewOrderAction(formData: FormData): Promise<void> {
     });
     rpcErr = withReason.error;
     if (rpcErr && (rpcErr.message ?? "").toLowerCase().includes("function")) {
-      const legacy = await supabase.rpc("admin_review_order", { p_order_id: orderId, p_decision: decision });
+      const legacy = await supabase.rpc("admin_review_order", {
+        p_order_id: orderId,
+        p_decision: decision,
+      });
       rpcErr = legacy.error;
     }
   } else {
-    const res = await supabase.rpc("admin_review_order", { p_order_id: orderId, p_decision: decision });
+    const res = await supabase.rpc("admin_review_order", {
+      p_order_id: orderId,
+      p_decision: decision,
+    });
     rpcErr = res.error;
   }
   if (rpcErr) back(path, "err", "تعذر مراجعة الطلب — يمكن الطلب اتعالج قبل كده");
@@ -192,7 +212,10 @@ export async function reviewOrderAction(formData: FormData): Promise<void> {
       .update({ rejection_reason: reason })
       .eq("id", orderId);
     if (reasonColErr) {
-      await supabase.from("orders").update({ notes: `سبب الرفض: ${reason}` }).eq("id", orderId);
+      await supabase
+        .from("orders")
+        .update({ notes: `سبب الرفض: ${reason}` })
+        .eq("id", orderId);
     }
   }
 
@@ -234,7 +257,11 @@ export async function reviewOrderAction(formData: FormData): Promise<void> {
 
   revalidatePath(path);
   revalidatePath("/admin");
-  back(path, "msg", decision === "paid" ? "تم تأكيد الدفع وتفعيل الكورس للطالب ✅" : "تم رفض الطلب");
+  back(
+    path,
+    "msg",
+    decision === "paid" ? "تم تأكيد الدفع وتفعيل الكورس للطالب ✅" : "تم رفض الطلب",
+  );
 }
 
 // ---------- التحويلات ----------
@@ -275,7 +302,9 @@ export async function recordPayoutAction(formData: FormData): Promise<void> {
     const email = teacherProfile?.email as string | null | undefined;
     if (email) {
       const origin = await getSiteOrigin();
-      const teacherName = escapeHtml((teacherProfile?.full_name as string | undefined) ?? "أستاذنا");
+      const teacherName = escapeHtml(
+        (teacherProfile?.full_name as string | undefined) ?? "أستاذنا",
+      );
       const methodText = method ? ` عن طريق <b>${escapeHtml(method)}</b>` : "";
       const refText = reference ? ` (رقم مرجعي: <b>${escapeHtml(reference)}</b>)` : "";
       await sendEmail({
@@ -317,7 +346,12 @@ export async function approvePayoutAction(formData: FormData): Promise<void> {
   if ((existing as { status?: string }).status !== "pending") {
     back(path, "err", "الطلب ده اتعالج قبل كده — حدّث الصفحة");
   }
-  const pay = existing as { teacher_id: string; amount: number; method: string | null; reference: string | null };
+  const pay = existing as {
+    teacher_id: string;
+    amount: number;
+    method: string | null;
+    reference: string | null;
+  };
 
   const { data: updated, error } = await supabase
     .from("payouts")
@@ -334,7 +368,12 @@ export async function approvePayoutAction(formData: FormData): Promise<void> {
     back(path, "err", "تعذر تأكيد التحويل — يمكن الطلب اتعالج قبل كده");
   }
 
-  await notifyTeacherPayout(pay.teacher_id, Number(pay.amount) || 0, pay.method, reference || pay.reference || null);
+  await notifyTeacherPayout(
+    pay.teacher_id,
+    Number(pay.amount) || 0,
+    pay.method,
+    reference || pay.reference || null,
+  );
 
   revalidatePath(path);
   revalidatePath("/teacher/earnings");
@@ -427,8 +466,16 @@ export async function sendAnnouncementAction(formData: FormData): Promise<void> 
 
   if (error) {
     const msg = (error.message ?? "").toLowerCase();
-    if (msg.includes("could not find") || msg.includes("schema cache") || msg.includes("does not exist")) {
-      back(path, "err", "نظام الإشعارات لسه مش متفعّل — شغّل ملف patch_full_platform.sql في Supabase الأول");
+    if (
+      msg.includes("could not find") ||
+      msg.includes("schema cache") ||
+      msg.includes("does not exist")
+    ) {
+      back(
+        path,
+        "err",
+        "نظام الإشعارات لسه مش متفعّل — شغّل ملف patch_full_platform.sql في Supabase الأول",
+      );
     }
     if (msg.includes("admins only")) back(path, "err", "الإعلانات للإدارة فقط");
     if (msg.includes("title is required")) back(path, "err", "اكتب عنوان الإعلان");
@@ -445,7 +492,9 @@ export async function sendAnnouncementAction(formData: FormData): Promise<void> 
 
 export async function createCouponAction(formData: FormData): Promise<void> {
   const path = "/admin/coupons";
-  const code = String(formData.get("code") ?? "").trim().toUpperCase();
+  const code = String(formData.get("code") ?? "")
+    .trim()
+    .toUpperCase();
   const discount = Number(formData.get("discountPercent") ?? 0);
   const courseId = String(formData.get("courseId") ?? "").trim();
   const maxUsesRaw = String(formData.get("maxUses") ?? "").trim();
@@ -455,10 +504,12 @@ export async function createCouponAction(formData: FormData): Promise<void> {
   const { session, supabase } = ctx;
 
   if (!code) back(path, "err", "اكتب كود الكوبون");
-  if (!Number.isFinite(discount) || discount <= 0 || discount > 100) back(path, "err", "نسبة الخصم لازم تكون بين 1 و 100");
+  if (!Number.isFinite(discount) || discount <= 0 || discount > 100)
+    back(path, "err", "نسبة الخصم لازم تكون بين 1 و 100");
 
   const maxUses = maxUsesRaw ? Number(maxUsesRaw) : null;
-  if (maxUses !== null && (!Number.isFinite(maxUses) || maxUses <= 0)) back(path, "err", "حد الاستخدام غير صحيح");
+  if (maxUses !== null && (!Number.isFinite(maxUses) || maxUses <= 0))
+    back(path, "err", "حد الاستخدام غير صحيح");
 
   let expiresAt: string | null = null;
   if (expiresRaw) {
@@ -477,7 +528,8 @@ export async function createCouponAction(formData: FormData): Promise<void> {
     is_active: true,
   });
   if (error) {
-    if ((error.message ?? "").toLowerCase().includes("duplicate")) back(path, "err", "الكود ده موجود بالفعل");
+    if ((error.message ?? "").toLowerCase().includes("duplicate"))
+      back(path, "err", "الكود ده موجود بالفعل");
     back(path, "err", "تعذر إنشاء الكوبون");
   }
   revalidatePath(path);
@@ -491,7 +543,10 @@ export async function toggleCouponAction(formData: FormData): Promise<void> {
   const ctx = await adminClient();
   if ("error" in ctx) back(path, "err", ctx.error);
   const { supabase } = ctx;
-  const { error } = await supabase.from("coupons").update({ is_active: active }).eq("id", Number(id));
+  const { error } = await supabase
+    .from("coupons")
+    .update({ is_active: active })
+    .eq("id", Number(id));
   if (error) back(path, "err", "تعذر تحديث الكوبون");
   revalidatePath(path);
   back(path, "msg", active ? "تم تفعيل الكوبون" : "تم تعطيل الكوبون");
@@ -533,11 +588,17 @@ export async function updatePaymentSettingsAction(formData: FormData): Promise<v
     bank_iban: val("bankIban"),
   };
 
-  const { error } = await supabase.from("site_settings").upsert({ id: 1, ...payload }, { onConflict: "id" });
+  const { error } = await supabase
+    .from("site_settings")
+    .upsert({ id: 1, ...payload }, { onConflict: "id" });
   if (error) {
     const msg = (error.message ?? "").toLowerCase();
     if (msg.includes("does not exist") || msg.includes("schema cache")) {
-      back(path, "err", "جدول إعدادات الدفع لسه مش متفعّل — شغّل ملف patch_settings.sql في Supabase الأول");
+      back(
+        path,
+        "err",
+        "جدول إعدادات الدفع لسه مش متفعّل — شغّل ملف patch_settings.sql في Supabase الأول",
+      );
     }
     back(path, "err", "تعذر حفظ بيانات الدفع، حاول تاني");
   }
@@ -716,13 +777,16 @@ export async function adminUpdateAssignmentAction(formData: FormData): Promise<v
       if (assignmentSchemaMissing(gradedErr)) back(path, "err", ASSIGN_PATCH_MSG);
       back(path, "err", "تعذر التحقق من الدرجات الموجودة، حاول تاني");
     }
-    const grades = ((gradedRows ?? []) as Array<{ grade: number | string | null }>).map((r) => r.grade);
+    const grades = ((gradedRows ?? []) as Array<{ grade: number | string | null }>).map(
+      (r) => r.grade,
+    );
     if (hasGradeAboveMax(grades, v.maxGrade)) back(path, "err", MAX_GRADE_BELOW_GRADES_MSG);
   }
 
   const oldAttachment = assignment.attachment_url;
   let attachmentUrl: string | null = oldAttachment;
-  const removeAttachment = formData.get("removeAttachment") === "on" || formData.get("removeAttachment") === "1";
+  const removeAttachment =
+    formData.get("removeAttachment") === "on" || formData.get("removeAttachment") === "1";
   if (removeAttachment) attachmentUrl = null;
   if (attachmentLink) attachmentUrl = attachmentLink;
 

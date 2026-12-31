@@ -7,8 +7,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { eligibilityReasonLabel } from "@/lib/utils/certificate-utils";
 
 export type ClaimCertificateResult =
-  | { ok: true; certificateId: string; alreadyIssued?: boolean }
-  | { ok: false; error: string };
+  { ok: true; certificateId: string; alreadyIssued?: boolean } | { ok: false; error: string };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -22,17 +21,23 @@ export async function claimCertificateAction(courseId: string): Promise<ClaimCer
 
   const session = await getSession();
   if (!session) return { ok: false, error: "لازم تسجّل الدخول الأول" };
-  if (session.isDemo) return { ok: false, error: "ده وضع تجريبي — الشهادات بتتفعّل بعد ربط Supabase." };
+  if (session.isDemo)
+    return { ok: false, error: "ده وضع تجريبي — الشهادات بتتفعّل بعد ربط Supabase." };
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("claim_certificate", { p_course_id: id });
 
   if (error) {
     const msg = (error.message ?? "").toLowerCase();
-    if (msg.includes("could not find") || msg.includes("schema cache") || msg.includes("does not exist")) {
+    if (
+      msg.includes("could not find") ||
+      msg.includes("schema cache") ||
+      msg.includes("does not exist")
+    ) {
       return {
         ok: false,
-        error: "نظام الشهادات لسه مش متفعّل — الإدارة لازم تشغّل ملف patch_full_platform.sql في Supabase الأول",
+        error:
+          "نظام الشهادات لسه مش متفعّل — الإدارة لازم تشغّل ملف patch_full_platform.sql في Supabase الأول",
       };
     }
     if (msg.includes("logged in")) return { ok: false, error: "لازم تسجّل الدخول الأول" };

@@ -34,8 +34,10 @@ function newestTime(course: CourseCardData): number {
 
 function sortCourses(courses: CourseCardData[], sort: SortKey): CourseCardData[] {
   const list = [...courses];
-  if (sort === "price-asc") return list.sort((a, b) => Number(a.price) - Number(b.price) || newestTime(b) - newestTime(a));
-  if (sort === "price-desc") return list.sort((a, b) => Number(b.price) - Number(a.price) || newestTime(b) - newestTime(a));
+  if (sort === "price-asc")
+    return list.sort((a, b) => Number(a.price) - Number(b.price) || newestTime(b) - newestTime(a));
+  if (sort === "price-desc")
+    return list.sort((a, b) => Number(b.price) - Number(a.price) || newestTime(b) - newestTime(a));
   if (sort === "lessons-desc") {
     return list.sort((a, b) => b.lessons_count - a.lessons_count || newestTime(b) - newestTime(a));
   }
@@ -51,7 +53,11 @@ function coursesHref(params: { q?: string; category?: string; sort?: SortKey }):
   return qs ? `/courses?${qs}` : "/courses";
 }
 
-export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}): Promise<Metadata> {
   const { category = "", q = "" } = await searchParams;
   const categories = category ? await getPublicCategories() : [];
   const activeCat = categories.find((c) => c.slug === category);
@@ -69,7 +75,9 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   return {
     title,
     description,
-    alternates: { canonical: activeCat ? `/courses?category=${encodeURIComponent(activeCat.slug)}` : "/courses" },
+    alternates: {
+      canonical: activeCat ? `/courses?category=${encodeURIComponent(activeCat.slug)}` : "/courses",
+    },
     robots: q.trim() ? { index: false, follow: true } : undefined,
   };
 }
@@ -97,7 +105,10 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
       {/* Compact navy header band */}
       <section className="uf-band uf-grid-overlay relative overflow-hidden">
         <div className="relative mx-auto max-w-6xl px-4 pb-9 pt-9 sm:px-6 sm:pb-11 sm:pt-11">
-          <nav aria-label="مسار التصفح" className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]">
+          <nav
+            aria-label="مسار التصفح"
+            className="flex items-center gap-2 text-xs font-semibold text-[#a9b8d0]"
+          >
             <Link href="/" className="rounded transition-colors hover:text-white">
               الرئيسية
             </Link>
@@ -136,7 +147,14 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
               ابحث بالاسم أو الوصف
             </label>
             <span aria-hidden="true" className="ps-2 text-uf-ink-3">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" className="h-[18px] w-[18px]">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.9}
+                strokeLinecap="round"
+                className="h-[18px] w-[18px]"
+              >
                 <circle cx="11" cy="11" r="6.5" />
                 <path d="m16 16 4.5 4.5" />
               </svg>
@@ -201,7 +219,11 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
                   return (
                     <Link
                       key={option.value}
-                      href={coursesHref({ q: cleanQuery, category: category || undefined, sort: option.value })}
+                      href={coursesHref({
+                        q: cleanQuery,
+                        category: category || undefined,
+                        sort: option.value,
+                      })}
                       aria-current={active ? "true" : undefined}
                       className={`inline-flex min-h-[36px] items-center rounded-full px-3 py-1 text-xs font-bold transition-[border-color,background-color,color] duration-200 ${
                         active
@@ -243,7 +265,10 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
                   <span aria-hidden="true">×</span>
                 </Link>
               )}
-              <Link href="/courses" className="ms-auto text-uf-ink-3 underline decoration-uf-border-strong underline-offset-4 transition-colors hover:text-uf-ink">
+              <Link
+                href="/courses"
+                className="ms-auto text-uf-ink-3 underline decoration-uf-border-strong underline-offset-4 transition-colors hover:text-uf-ink"
+              >
                 مسح الكل
               </Link>
             </div>
@@ -252,14 +277,26 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
 
         {filtered.length === 0 ? (
           <div className="rounded-uf-xl border border-dashed border-uf-border-strong bg-uf-surface p-12 text-center shadow-uf-xs">
-            <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" className="h-6 w-6">
+            <div
+              aria-hidden="true"
+              className="mx-auto grid h-14 w-14 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                className="h-6 w-6"
+              >
                 <circle cx="11" cy="11" r="6.5" />
                 <path d="m16 16 4.5 4.5" />
               </svg>
             </div>
             <h2 className="mt-4 text-lg font-extrabold text-uf-ink">مفيش كورسات مطابقة</h2>
-            <p className="mt-1 text-sm font-medium text-uf-ink-2">جرّب كلمة بحث تانية أو اختار تصنيف مختلف</p>
+            <p className="mt-1 text-sm font-medium text-uf-ink-2">
+              جرّب كلمة بحث تانية أو اختار تصنيف مختلف
+            </p>
             <Link
               href="/courses"
               className="mt-5 inline-flex h-11 items-center rounded-[14px] bg-uf-brand px-6 text-sm font-bold text-white shadow-[0_12px_26px_-14px_rgba(36,107,253,.75)] transition-colors hover:bg-uf-brand-hover"

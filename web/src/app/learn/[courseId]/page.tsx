@@ -7,7 +7,13 @@ import CoursePlayer from "@/components/courses/CoursePlayer";
 type Params = Promise<{ courseId: string }>;
 type Search = Promise<{ lesson?: string }>;
 
-export default async function LearnPage({ params, searchParams }: { params: Params; searchParams: Search }) {
+export default async function LearnPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: Search;
+}) {
   await connection();
   const { courseId } = await params;
   const { lesson } = await searchParams;

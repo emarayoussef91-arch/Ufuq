@@ -39,7 +39,13 @@ import {
 type Params = Promise<{ id: string }>;
 type Search = Promise<{ msg?: string; err?: string }>;
 
-export default async function TeacherCoursePage({ params, searchParams }: { params: Params; searchParams: Search }) {
+export default async function TeacherCoursePage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: Search;
+}) {
   await connection();
   const { id } = await params;
   const { msg, err } = await searchParams;
@@ -76,17 +82,28 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
         ← رجوع لكورساتي
       </Link>
 
-      {msg && <p className="rounded-xl bg-uf-teal-soft px-4 py-3 text-sm font-semibold text-uf-teal-ink">{msg}</p>}
-      {err && <p className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">{err}</p>}
+      {msg && (
+        <p className="rounded-xl bg-uf-teal-soft px-4 py-3 text-sm font-semibold text-uf-teal-ink">
+          {msg}
+        </p>
+      )}
+      {err && (
+        <p className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">
+          {err}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-xl font-black text-uf-ink">{course.title}</h2>
-            <span className={`rounded-lg px-2.5 py-1 text-xs font-extrabold ${st.cls}`}>{st.label}</span>
+            <span className={`rounded-lg px-2.5 py-1 text-xs font-extrabold ${st.cls}`}>
+              {st.label}
+            </span>
           </div>
           <p className="mt-1 text-xs font-semibold text-uf-ink-2">
-            {formatPrice(Number(course.price))} • {formatSectionsCount(sections.length)} • {formatLessonsCount(allLessons.length)}
+            {formatPrice(Number(course.price))} • {formatSectionsCount(sections.length)} •{" "}
+            {formatLessonsCount(allLessons.length)}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -128,7 +145,10 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
             </form>
           )}
           {course.status === "published" && (
-            <Link href={`/courses/${course.slug}`} className="rounded-xl border border-uf-teal/30 bg-uf-teal-soft px-4 py-2 text-xs font-extrabold text-uf-teal-ink hover:bg-uf-teal-soft">
+            <Link
+              href={`/courses/${course.slug}`}
+              className="rounded-xl border border-uf-teal/30 bg-uf-teal-soft px-4 py-2 text-xs font-extrabold text-uf-teal-ink hover:bg-uf-teal-soft"
+            >
               عرض الصفحة العامة ←
             </Link>
           )}
@@ -160,7 +180,10 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
         </div>
       )}
 
-      <CourseForm categories={categories.map((c) => ({ id: c.id, name: c.name }))} course={course} />
+      <CourseForm
+        categories={categories.map((c) => ({ id: c.id, name: c.name }))}
+        course={course}
+      />
 
       {/* Sections & lessons */}
       <div className="rounded-uf-xl border border-uf-border bg-uf-surface p-6">
@@ -168,14 +191,17 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
           <div>
             <h2 className="text-lg font-black text-uf-ink">الأقسام والدروس</h2>
             <p className="mt-1 text-xs font-semibold text-uf-ink-3">
-              نظّم الكورس لأقسام، وضيف جوه كل قسم دروس (فيديو / PDF / نص). تقدر تعدّل بيانات الكورس وتضيف أو تحذف
-              أقسام ودروس في أي وقت — حتى بعد نشر الكورس، والتعديلات بتظهر للطلبة المشتركين على طول.
+              نظّم الكورس لأقسام، وضيف جوه كل قسم دروس (فيديو / PDF / نص). تقدر تعدّل بيانات الكورس
+              وتضيف أو تحذف أقسام ودروس في أي وقت — حتى بعد نشر الكورس، والتعديلات بتظهر للطلبة
+              المشتركين على طول.
             </p>
           </div>
         </div>
 
         {sections.length === 0 && (
-          <p className="mt-4 rounded-xl bg-uf-surface-muted px-4 py-3 text-sm text-uf-ink-3">لسه مفيش أقسام — ابدأ بإضافة أول قسم.</p>
+          <p className="mt-4 rounded-xl bg-uf-surface-muted px-4 py-3 text-sm text-uf-ink-3">
+            لسه مفيش أقسام — ابدأ بإضافة أول قسم.
+          </p>
         )}
 
         <div className="mt-5 space-y-4">
@@ -183,13 +209,17 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
             <div key={sec.id} className="overflow-hidden rounded-uf-xl border border-uf-border">
               <div className="flex flex-wrap items-center justify-between gap-2 bg-uf-surface-muted px-4 py-3">
                 <h3 className="text-sm font-extrabold text-uf-ink">
-                  <span className="ml-1 text-uf-brand-ink">{String(si + 1).padStart(2, "0")}</span> {sec.title}
+                  <span className="ml-1 text-uf-brand-ink">{String(si + 1).padStart(2, "0")}</span>{" "}
+                  {sec.title}
                 </h3>
                 {canEditContent && (
                   <form action={deleteSectionAction}>
                     <input type="hidden" name="courseId" value={course.id} />
                     <input type="hidden" name="sectionId" value={sec.id} />
-                    <button type="submit" className="text-xs font-bold text-uf-danger hover:underline">
+                    <button
+                      type="submit"
+                      className="text-xs font-bold text-uf-danger hover:underline"
+                    >
                       حذف القسم
                     </button>
                   </form>
@@ -199,22 +229,34 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
               {sec.lessons.length > 0 && (
                 <ul className="divide-y divide-uf-border">
                   {sec.lessons.map((l) => (
-                    <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                    <li
+                      key={l.id}
+                      className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
+                    >
                       <span className="flex min-w-0 items-center gap-2">
                         <span>{l.type === "video" ? "▶️" : l.type === "pdf" ? "📄" : "📝"}</span>
                         <span className="truncate font-semibold text-uf-ink-2">{l.title}</span>
-                        <span className="rounded bg-uf-surface-muted px-1.5 py-0.5 text-[10px] font-bold text-uf-ink-3">{lessonTypeLabels[l.type]}</span>
+                        <span className="rounded bg-uf-surface-muted px-1.5 py-0.5 text-[10px] font-bold text-uf-ink-3">
+                          {lessonTypeLabels[l.type]}
+                        </span>
                         {l.is_free_preview && (
-                          <span className="rounded bg-uf-teal-soft px-1.5 py-0.5 text-[10px] font-extrabold text-uf-teal-ink">معاينة مجانية</span>
+                          <span className="rounded bg-uf-teal-soft px-1.5 py-0.5 text-[10px] font-extrabold text-uf-teal-ink">
+                            معاينة مجانية
+                          </span>
                         )}
                       </span>
                       <span className="flex shrink-0 items-center gap-3">
-                        <span className="text-xs font-semibold text-uf-ink-3">{l.duration_seconds ? formatDuration(l.duration_seconds) : ""}</span>
+                        <span className="text-xs font-semibold text-uf-ink-3">
+                          {l.duration_seconds ? formatDuration(l.duration_seconds) : ""}
+                        </span>
                         {canEditContent && (
                           <form action={deleteLessonAction}>
                             <input type="hidden" name="courseId" value={course.id} />
                             <input type="hidden" name="lessonId" value={l.id} />
-                            <button type="submit" className="text-xs font-bold text-uf-danger hover:underline">
+                            <button
+                              type="submit"
+                              className="text-xs font-bold text-uf-danger hover:underline"
+                            >
                               حذف
                             </button>
                           </form>
@@ -234,46 +276,97 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
                     <input type="hidden" name="courseId" value={course.id} />
                     <input type="hidden" name="sectionId" value={sec.id} />
                     <div className="sm:col-span-2">
-                      <label className="mb-1 block text-xs font-bold text-uf-ink-2">عنوان الدرس *</label>
-                      <input name="title" required placeholder="مثال: مقدمة في النهايات" className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2.5 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface" />
+                      <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                        عنوان الدرس *
+                      </label>
+                      <input
+                        name="title"
+                        required
+                        placeholder="مثال: مقدمة في النهايات"
+                        className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2.5 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface"
+                      />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-uf-ink-2">نوع الدرس</label>
-                      <select name="type" className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2.5 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface">
+                      <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                        نوع الدرس
+                      </label>
+                      <select
+                        name="type"
+                        className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2.5 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface"
+                      >
                         <option value="video">فيديو</option>
                         <option value="pdf">ملف PDF</option>
                         <option value="text">نص</option>
                       </select>
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-uf-ink-2">المدة (بالدقائق)</label>
-                      <input name="durationMinutes" type="number" min={0} placeholder="مثال: 25" dir="ltr" className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2.5 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface" />
+                      <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                        المدة (بالدقائق)
+                      </label>
+                      <input
+                        name="durationMinutes"
+                        type="number"
+                        min={0}
+                        placeholder="مثال: 25"
+                        dir="ltr"
+                        className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2.5 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface"
+                      />
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="mb-1 block text-xs font-bold text-uf-ink-2">رابط الفيديو (لو النوع فيديو) — YouTube / Vimeo / رابط mp4</label>
-                      <input name="videoUrl" placeholder="https://www.youtube.com/watch?v=..." dir="ltr" className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2.5 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface" />
+                      <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                        رابط الفيديو (لو النوع فيديو) — YouTube / Vimeo / رابط mp4
+                      </label>
+                      <input
+                        name="videoUrl"
+                        placeholder="https://www.youtube.com/watch?v=..."
+                        dir="ltr"
+                        className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2.5 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface"
+                      />
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="mb-1 block text-xs font-bold text-uf-ink-2">ملف PDF (لو النوع PDF) — ارفع ملف من جهازك أو حط رابط</label>
+                      <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                        ملف PDF (لو النوع PDF) — ارفع ملف من جهازك أو حط رابط
+                      </label>
                       <input
                         type="file"
                         name="pdfFile"
                         accept="application/pdf,.pdf"
                         className="mb-2 block w-full cursor-pointer rounded-xl border border-uf-border bg-uf-surface-muted text-xs font-semibold text-uf-ink-3 file:ml-0 file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:bg-uf-brand-soft file:px-4 file:py-2.5 file:text-xs file:font-extrabold file:text-uf-brand-ink hover:file:bg-uf-brand-soft"
                       />
-                      <input name="contentUrl" placeholder="أو الصق رابط ملف PDF https://..." dir="ltr" className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2.5 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface" />
-                      <p className="mt-1 text-[11px] font-semibold text-uf-ink-3">أقصى حجم للملف المرفوع 20 ميجا — والملف المرفوع بيظهر للطلبة المشتركين بس.</p>
+                      <input
+                        name="contentUrl"
+                        placeholder="أو الصق رابط ملف PDF https://..."
+                        dir="ltr"
+                        className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2.5 text-sm outline-none focus:border-uf-brand focus:bg-uf-surface"
+                      />
+                      <p className="mt-1 text-[11px] font-semibold text-uf-ink-3">
+                        أقصى حجم للملف المرفوع 20 ميجا — والملف المرفوع بيظهر للطلبة المشتركين بس.
+                      </p>
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="mb-1 block text-xs font-bold text-uf-ink-2">محتوى الدرس النصي (لو النوع نص)</label>
-                      <textarea name="textContent" rows={3} placeholder="اكتب شرح الدرس أو الملخص..." className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2.5 text-sm leading-6 outline-none focus:border-uf-brand focus:bg-uf-surface" />
+                      <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                        محتوى الدرس النصي (لو النوع نص)
+                      </label>
+                      <textarea
+                        name="textContent"
+                        rows={3}
+                        placeholder="اكتب شرح الدرس أو الملخص..."
+                        className="w-full rounded-xl border border-uf-border bg-uf-surface-muted px-3 py-2.5 text-sm leading-6 outline-none focus:border-uf-brand focus:bg-uf-surface"
+                      />
                     </div>
                     <label className="flex items-center gap-2 text-xs font-bold text-uf-ink-2 sm:col-span-2">
-                      <input type="checkbox" name="isFreePreview" className="h-4 w-4 accent-uf-brand" />
+                      <input
+                        type="checkbox"
+                        name="isFreePreview"
+                        className="h-4 w-4 accent-uf-brand"
+                      />
                       اعمل الدرس ده معاينة مجانية للطلبة قبل الشراء
                     </label>
                     <div className="sm:col-span-2">
-                      <button type="submit" className="rounded-xl bg-uf-brand px-5 py-2.5 text-xs font-extrabold text-white hover:bg-uf-brand-hover">
+                      <button
+                        type="submit"
+                        className="rounded-xl bg-uf-brand px-5 py-2.5 text-xs font-extrabold text-white hover:bg-uf-brand-hover"
+                      >
                         إضافة الدرس
                       </button>
                     </div>
@@ -285,13 +378,26 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
         </div>
 
         {canEditContent && (
-          <form action={addSectionAction} className="mt-5 flex flex-wrap items-end gap-2 rounded-uf-xl border border-dashed border-uf-border bg-uf-surface-muted p-4">
+          <form
+            action={addSectionAction}
+            className="mt-5 flex flex-wrap items-end gap-2 rounded-uf-xl border border-dashed border-uf-border bg-uf-surface-muted p-4"
+          >
             <input type="hidden" name="courseId" value={course.id} />
             <div className="min-w-[220px] flex-1">
-              <label className="mb-1 block text-xs font-bold text-uf-ink-2">عنوان القسم الجديد *</label>
-              <input name="title" required placeholder="مثال: الوحدة الأولى — المقدمة" className="w-full rounded-xl border border-uf-border bg-uf-surface px-3 py-2.5 text-sm outline-none focus:border-uf-brand" />
+              <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                عنوان القسم الجديد *
+              </label>
+              <input
+                name="title"
+                required
+                placeholder="مثال: الوحدة الأولى — المقدمة"
+                className="w-full rounded-xl border border-uf-border bg-uf-surface px-3 py-2.5 text-sm outline-none focus:border-uf-brand"
+              />
             </div>
-            <button type="submit" className="rounded-xl bg-uf-navy-950 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-uf-navy-800">
+            <button
+              type="submit"
+              className="rounded-xl bg-uf-navy-950 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-uf-navy-800"
+            >
               + إضافة القسم
             </button>
           </form>
@@ -299,15 +405,19 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
       </div>
 
       {/* البث المباشر (جلسات Zoom) */}
-      <LiveSessionsManager courseId={course.id} sessions={liveSessions} serverNow={new Date().toISOString()} />
+      <LiveSessionsManager
+        courseId={course.id}
+        sessions={liveSessions}
+        serverNow={new Date().toISOString()}
+      />
 
       {/* الواجبات والتاسكات */}
       <div className="rounded-uf-xl border border-uf-border bg-uf-surface p-6">
         <div>
           <h2 className="text-lg font-black text-uf-ink">📋 الواجبات والتاسكات</h2>
           <p className="mt-1 text-xs font-semibold leading-6 text-uf-ink-3">
-            ضيف واجبات/تاسكات لطلبة الكورس (تعليمات + موعد تسليم اختياري + مرفق). الطالب يسلّم إجابة مكتوبة و/أو صورة/PDF،
-            وإنت تراجع وتكتب الدرجة والتقييم.
+            ضيف واجبات/تاسكات لطلبة الكورس (تعليمات + موعد تسليم اختياري + مرفق). الطالب يسلّم إجابة
+            مكتوبة و/أو صورة/PDF، وإنت تراجع وتكتب الدرجة والتقييم.
           </p>
         </div>
 
@@ -318,13 +428,18 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
         ) : (
           <ul className="mt-5 space-y-3">
             {assignments.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-uf-xl border border-uf-border p-4">
+              <li
+                key={a.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-uf-xl border border-uf-border p-4"
+              >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-extrabold text-uf-ink">{a.title}</span>
                     <span
                       className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${
-                        a.is_published ? "bg-uf-teal-soft text-uf-teal-ink" : "bg-uf-surface-muted text-uf-ink-2"
+                        a.is_published
+                          ? "bg-uf-teal-soft text-uf-teal-ink"
+                          : "bg-uf-surface-muted text-uf-ink-2"
                       }`}
                     >
                       {a.is_published ? "منشور للطلبة" : "مسودة"}
@@ -333,7 +448,11 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
                   <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-uf-ink-3">
                     <span>الدرجة من {formatNumber(Number(a.max_grade))}</span>
                     <span>•</span>
-                    <span>{a.due_at ? `آخر موعد: ${formatCairoDateTime(a.due_at)}` : "من غير موعد تسليم"}</span>
+                    <span>
+                      {a.due_at
+                        ? `آخر موعد: ${formatCairoDateTime(a.due_at)}`
+                        : "من غير موعد تسليم"}
+                    </span>
                     <span>•</span>
                     <span>
                       {a.submissions_count} تسليم ({a.reviewed_count} متصحح)
@@ -388,7 +507,9 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-bold text-uf-ink-2">تعليمات / وصف الواجب</label>
+              <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                تعليمات / وصف الواجب
+              </label>
               <textarea
                 name="description"
                 rows={3}
@@ -398,7 +519,9 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-uf-ink-2">آخر موعد للتسليم — بتوقيت القاهرة (اختياري)</label>
+              <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                آخر موعد للتسليم — بتوقيت القاهرة (اختياري)
+              </label>
               <input
                 name="dueAt"
                 type="datetime-local"
@@ -407,7 +530,9 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-uf-ink-2">الدرجة العظمى (من كام) *</label>
+              <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                الدرجة العظمى (من كام) *
+              </label>
               <input
                 name="maxGrade"
                 type="number"
@@ -443,7 +568,12 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
               </p>
             </div>
             <label className="flex items-center gap-2 text-xs font-bold text-uf-ink-2 sm:col-span-2">
-              <input type="checkbox" name="isPublished" defaultChecked className="h-4 w-4 accent-uf-brand" />
+              <input
+                type="checkbox"
+                name="isPublished"
+                defaultChecked
+                className="h-4 w-4 accent-uf-brand"
+              />
               نشر الواجب للطلبة فورًا (سيبه فاضي لو لسه بتجهز التعليمات)
             </label>
             <div className="sm:col-span-2">
@@ -463,7 +593,9 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
         <div>
           <h2 className="text-lg font-black text-uf-ink">📝 الامتحانات والكويزات</h2>
           <p className="mt-1 text-xs font-semibold leading-6 text-uf-ink-3">
-            اعمل امتحانات لطلبة الكورس (اختيار من متعدد / صح أو خطأ / مقالي) — حدد عدد المحاولات والوقت ونسبة النجاح، والتصحيح التلقائي بيحصل على السيرفر، والنتيجة متظهرلوش غير لما تراجعها وتعتمدها من هنا.
+            اعمل امتحانات لطلبة الكورس (اختيار من متعدد / صح أو خطأ / مقالي) — حدد عدد المحاولات
+            والوقت ونسبة النجاح، والتصحيح التلقائي بيحصل على السيرفر، والنتيجة متظهرلوش غير لما
+            تراجعها وتعتمدها من هنا.
           </p>
         </div>
 
@@ -474,13 +606,18 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
         ) : (
           <ul className="mt-5 space-y-3">
             {quizzes.map((q) => (
-              <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 rounded-uf-xl border border-uf-border p-4">
+              <li
+                key={q.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-uf-xl border border-uf-border p-4"
+              >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-extrabold text-uf-ink">{q.title}</span>
                     <span
                       className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${
-                        q.is_published ? "bg-uf-teal-soft text-uf-teal-ink" : "bg-uf-surface-muted text-uf-ink-2"
+                        q.is_published
+                          ? "bg-uf-teal-soft text-uf-teal-ink"
+                          : "bg-uf-surface-muted text-uf-ink-2"
                       }`}
                     >
                       {q.is_published ? "منشور للطلبة" : "مسودة"}
@@ -497,12 +634,16 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
                       </>
                     ) : null}
                     <span>•</span>
-                    <span>{q.attempts_count} محاولة ({q.pass_count} ناجح)</span>
+                    <span>
+                      {q.attempts_count} محاولة ({q.pass_count} ناجح)
+                    </span>
                     <span>•</span>
                     <span>{q.max_attempts ?? 1} محاولة/طالب</span>
                   </div>
                   {q.questions_count === 0 && (
-                    <p className="mt-1.5 text-[11px] font-bold text-uf-warning">ضيف أسئلة للامتحان عشان الطلبة يقدروا يحلوه.</p>
+                    <p className="mt-1.5 text-[11px] font-bold text-uf-warning">
+                      ضيف أسئلة للامتحان عشان الطلبة يقدروا يحلوه.
+                    </p>
                   )}
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -532,7 +673,10 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
           <summary className="cursor-pointer select-none text-xs font-extrabold text-uf-brand-ink hover:underline">
             + إنشاء امتحان جديد
           </summary>
-          <form action={createQuizAction} className="mt-4 grid gap-3 rounded-uf-xl border border-uf-border bg-uf-surface-muted p-4 sm:grid-cols-2">
+          <form
+            action={createQuizAction}
+            className="mt-4 grid gap-3 rounded-uf-xl border border-uf-border bg-uf-surface-muted p-4 sm:grid-cols-2"
+          >
             <input type="hidden" name="courseId" value={course.id} />
             <div className="sm:col-span-2">
               <label className="mb-1 block text-xs font-bold text-uf-ink-2">عنوان الامتحان *</label>
@@ -544,7 +688,9 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-bold text-uf-ink-2">وصف قصير (اختياري)</label>
+              <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                وصف قصير (اختياري)
+              </label>
               <textarea
                 name="description"
                 rows={2}
@@ -566,7 +712,9 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-uf-ink-2">وقت الامتحان بالدقائق (اختياري)</label>
+              <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                وقت الامتحان بالدقائق (اختياري)
+              </label>
               <input
                 name="timeLimit"
                 type="number"
@@ -577,7 +725,9 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-uf-ink-2">أقصى عدد محاولات للطالب *</label>
+              <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                أقصى عدد محاولات للطالب *
+              </label>
               <input
                 name="maxAttempts"
                 type="number"
@@ -590,7 +740,9 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-bold text-uf-ink-2">ربط بدرس معين (اختياري)</label>
+              <label className="mb-1 block text-xs font-bold text-uf-ink-2">
+                ربط بدرس معين (اختياري)
+              </label>
               <select
                 name="lessonId"
                 className="w-full rounded-xl border border-uf-border bg-uf-surface px-3 py-2.5 text-sm outline-none focus:border-uf-brand"
@@ -612,7 +764,10 @@ export default async function TeacherCoursePage({ params, searchParams }: { para
               نشر الامتحان للطلبة فورًا (سيبه فاضي لو لسه بتجهز الأسئلة)
             </label>
             <div className="sm:col-span-2">
-              <button type="submit" className="rounded-xl bg-uf-brand px-5 py-2.5 text-xs font-extrabold text-white hover:bg-uf-brand-hover">
+              <button
+                type="submit"
+                className="rounded-xl bg-uf-brand px-5 py-2.5 text-xs font-extrabold text-white hover:bg-uf-brand-hover"
+              >
                 إنشاء الامتحان
               </button>
             </div>

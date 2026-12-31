@@ -61,7 +61,10 @@ export async function markLessonProgressAction(input: {
 
   if (selectError) {
     if (isMissingSchema(selectError.message)) {
-      return { ok: false, error: "متابعة التقدم محتاجة تشغيل patch_platform_updates.sql في Supabase الأول" };
+      return {
+        ok: false,
+        error: "متابعة التقدم محتاجة تشغيل patch_platform_updates.sql في Supabase الأول",
+      };
     }
     return { ok: false, error: "تعذر حفظ تقدمك، حاول تاني" };
   }
@@ -72,7 +75,10 @@ export async function markLessonProgressAction(input: {
     const { error } = await supabase.from("lesson_progress").update(update).eq("id", existing.id);
     if (error) {
       if (isMissingSchema(error.message)) {
-        return { ok: false, error: "متابعة التقدم محتاجة تشغيل patch_platform_updates.sql في Supabase الأول" };
+        return {
+          ok: false,
+          error: "متابعة التقدم محتاجة تشغيل patch_platform_updates.sql في Supabase الأول",
+        };
       }
       return { ok: false, error: "تعذر حفظ تقدمك، حاول تاني" };
     }
@@ -90,7 +96,10 @@ export async function markLessonProgressAction(input: {
     // لو اتحفظ في نفس اللحظة من تاب تاني — مش مشكلة
     if (insertError.code === "23505") return { ok: true };
     if (isMissingSchema(insertError.message)) {
-      return { ok: false, error: "متابعة التقدم محتاجة تشغيل patch_platform_updates.sql في Supabase الأول" };
+      return {
+        ok: false,
+        error: "متابعة التقدم محتاجة تشغيل patch_platform_updates.sql في Supabase الأول",
+      };
     }
     return { ok: false, error: "تعذر حفظ تقدمك، حاول تاني" };
   }

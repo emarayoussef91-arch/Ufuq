@@ -18,7 +18,13 @@ type Props = {
  * - المحطة الحالية مميّزة بإطار أزرق/بنفسجي ويتم عمل scroll تلقائي لها
  * موبايل أولاً وRTL بدون أي مكتبات خارجية.
  */
-export default function StudyPath({ lessons, completedMap, activeLessonId, onSelect, canOpen = true }: Props) {
+export default function StudyPath({
+  lessons,
+  completedMap,
+  activeLessonId,
+  onSelect,
+  canOpen = true,
+}: Props) {
   const activeRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -44,7 +50,10 @@ export default function StudyPath({ lessons, completedMap, activeLessonId, onSel
             {completedCount} / {lessons.length} • {percent}%
           </span>
         </div>
-        <div className="h-2 w-28 overflow-hidden rounded-full bg-uf-surface-muted sm:w-40" aria-hidden="true">
+        <div
+          className="h-2 w-28 overflow-hidden rounded-full bg-uf-surface-muted sm:w-40"
+          aria-hidden="true"
+        >
           <div
             className="h-full rounded-full bg-gradient-to-l from-[#21b8a6] to-uf-teal transition-all duration-300"
             style={{ width: `${percent}%` }}

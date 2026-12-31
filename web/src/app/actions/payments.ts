@@ -16,8 +16,10 @@ function translateOrderError(raw: string): string {
   if (msg.includes("coupon has expired")) return "انتهت صلاحية الكوبون";
   if (msg.includes("usage limit")) return "الكوبون ده وصل لحد الاستخدام";
   if (msg.includes("already own")) return "انت مشترك في الكورس ده بالفعل";
-  if (msg.includes("already have an order")) return "عندك طلب بالفعل على الكورس ده — تابع حالته من «طلباتي»";
-  if (msg.includes("no lessons")) return "الكورس ده قيد التجهيز ولا توجد به دروس منشورة بعد، لذلك الشراء غير متاح حاليًا.";
+  if (msg.includes("already have an order"))
+    return "عندك طلب بالفعل على الكورس ده — تابع حالته من «طلباتي»";
+  if (msg.includes("no lessons"))
+    return "الكورس ده قيد التجهيز ولا توجد به دروس منشورة بعد، لذلك الشراء غير متاح حاليًا.";
   if (msg.includes("only students")) return "الشراء متاح لحسابات الطلبة فقط";
   if (msg.includes("not available")) return "الكورس ده مش متاح للشراء حاليًا";
   return "تعذر إنشاء الطلب، حاول تاني";
@@ -25,7 +27,9 @@ function translateOrderError(raw: string): string {
 
 export async function startPaymobPaymentAction(formData: FormData): Promise<StartPaymentResult> {
   const courseId = String(formData.get("courseId") ?? "");
-  const coupon = String(formData.get("coupon") ?? "").trim().toUpperCase();
+  const coupon = String(formData.get("coupon") ?? "")
+    .trim()
+    .toUpperCase();
 
   if (!courseId) return { ok: false, error: "الكورس غير محدد" };
   if (!isPaymobConfigured()) {
@@ -34,7 +38,8 @@ export async function startPaymobPaymentAction(formData: FormData): Promise<Star
 
   const session = await getSession();
   if (!session) return { ok: false, error: "لازم تسجّل الدخول الأول" };
-  if (session.profile.role !== "student") return { ok: false, error: "الشراء متاح لحسابات الطلبة فقط" };
+  if (session.profile.role !== "student")
+    return { ok: false, error: "الشراء متاح لحسابات الطلبة فقط" };
   if (!isSupabaseConfigured() || session.isDemo) {
     return { ok: false, error: "ده وضع تجريبي — الدفع الإلكتروني بيتفعّل بعد ربط Supabase." };
   }
@@ -92,7 +97,8 @@ export async function startPaymobPaymentAction(formData: FormData): Promise<Star
     if (existing.payment_method !== "paymob") {
       return {
         ok: false,
-        error: "عندك طلب قيد المراجعة بالفعل على الكورس ده — تابع حالته من «طلباتي» أو كمّل تأكيد الإيصال",
+        error:
+          "عندك طلب قيد المراجعة بالفعل على الكورس ده — تابع حالته من «طلباتي» أو كمّل تأكيد الإيصال",
       };
     }
     orderId = String(existing.id);

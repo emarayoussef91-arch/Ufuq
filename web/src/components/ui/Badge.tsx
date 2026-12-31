@@ -1,14 +1,7 @@
 import type { HTMLAttributes } from "react";
 
 export type BadgeVariant =
-  | "neutral"
-  | "brand"
-  | "teal"
-  | "gold"
-  | "success"
-  | "warning"
-  | "danger"
-  | "outline";
+  "neutral" | "brand" | "teal" | "gold" | "success" | "warning" | "danger" | "outline";
 
 type BadgeProps = HTMLAttributes<HTMLSpanElement> & {
   variant?: BadgeVariant;

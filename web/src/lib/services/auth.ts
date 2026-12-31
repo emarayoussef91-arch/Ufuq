@@ -6,7 +6,13 @@ import { DEMO_COOKIE, DEMO_USERS, isDemoRole } from "../demo/demo-auth.ts";
 import { DEFAULT_TENANT_ID, resolveSessionTenantId } from "../utils/tenant.ts";
 import type { Profile } from "../types/index.ts";
 
-export type SessionInfo = { userId: string; tenantId: string; email: string | null; profile: Profile; isDemo: boolean };
+export type SessionInfo = {
+  userId: string;
+  tenantId: string;
+  email: string | null;
+  profile: Profile;
+  isDemo: boolean;
+};
 
 async function loadSession(): Promise<SessionInfo | null> {
   // وضع تجريبي بدون Supabase: الجلسة بتتقرأ من كوكي الدور
@@ -15,7 +21,13 @@ async function loadSession(): Promise<SessionInfo | null> {
     const role = store.get(DEMO_COOKIE)?.value;
     if (!isDemoRole(role)) return null;
     const u = DEMO_USERS[role];
-    return { userId: u.userId, tenantId: DEFAULT_TENANT_ID, email: u.email, profile: u.profile, isDemo: true };
+    return {
+      userId: u.userId,
+      tenantId: DEFAULT_TENANT_ID,
+      email: u.email,
+      profile: u.profile,
+      isDemo: true,
+    };
   }
 
   const supabase = await createClient();
@@ -24,7 +36,11 @@ async function loadSession(): Promise<SessionInfo | null> {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
   const typedProfile = (profile as Profile | null) ?? {
     id: user.id,
     tenant_id: DEFAULT_TENANT_ID,

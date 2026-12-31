@@ -48,7 +48,10 @@ function FollowUpTable({ rows }: { rows: AssignmentStudentReportRow[] }) {
             const badge = assignmentRowBadge(row);
             const contact = studentContactLine(row.student);
             return (
-              <tr key={row.student.student_id} className={row.status === "pending_grading" ? "rpt-row-amber" : ""}>
+              <tr
+                key={row.student.student_id}
+                className={row.status === "pending_grading" ? "rpt-row-amber" : ""}
+              >
                 <td className="rpt-center rpt-num">{fmtNum(i + 1)}</td>
                 <td>
                   <div className="rpt-name">{row.student.full_name}</div>
@@ -63,7 +66,9 @@ function FollowUpTable({ rows }: { rows: AssignmentStudentReportRow[] }) {
                 </td>
                 <td className="rpt-center">
                   {row.percent !== null ? (
-                    <span className={pctClass(percentToneOf(row.percent))}>{fmtPercent(row.percent)}</span>
+                    <span className={pctClass(percentToneOf(row.percent))}>
+                      {fmtPercent(row.percent)}
+                    </span>
                   ) : (
                     <span className="rpt-muted">—</span>
                   )}
@@ -133,11 +138,17 @@ function StudentsTable({ rows }: { rows: AssignmentStudentReportRow[] }) {
                   <span className={badge.cls}>{badge.label}</span>
                 </td>
                 <td className="rpt-center rpt-num">
-                  {row.status === "graded" ? fmtScore(row.grade, row.maxGrade) : <span className="rpt-muted">—</span>}
+                  {row.status === "graded" ? (
+                    fmtScore(row.grade, row.maxGrade)
+                  ) : (
+                    <span className="rpt-muted">—</span>
+                  )}
                 </td>
                 <td className="rpt-center">
                   {row.percent !== null ? (
-                    <span className={pctClass(percentToneOf(row.percent))}>{fmtPercent(row.percent)}</span>
+                    <span className={pctClass(percentToneOf(row.percent))}>
+                      {fmtPercent(row.percent)}
+                    </span>
                   ) : (
                     <span className="rpt-muted">—</span>
                   )}
@@ -152,14 +163,26 @@ function StudentsTable({ rows }: { rows: AssignmentStudentReportRow[] }) {
                   )}
                 </td>
                 <td className="rpt-center rpt-nowrap">
-                  {row.submittedAt ? fmtDateTime(row.submittedAt) : <span className="rpt-muted">—</span>}
+                  {row.submittedAt ? (
+                    fmtDateTime(row.submittedAt)
+                  ) : (
+                    <span className="rpt-muted">—</span>
+                  )}
                 </td>
                 <td className="rpt-center rpt-nowrap">
-                  {row.reviewedAt ? fmtDateTime(row.reviewedAt) : <span className="rpt-muted">—</span>}
+                  {row.reviewedAt ? (
+                    fmtDateTime(row.reviewedAt)
+                  ) : (
+                    <span className="rpt-muted">—</span>
+                  )}
                 </td>
                 <td style={{ maxWidth: 190 }}>
                   {row.feedback ? (
-                    <span className="rpt-subline" style={{ fontSize: 10, color: "#475569" }} title={row.feedback}>
+                    <span
+                      className="rpt-subline"
+                      style={{ fontSize: 10, color: "#475569" }}
+                      title={row.feedback}
+                    >
                       {truncate(row.feedback)}
                     </span>
                   ) : (
@@ -188,8 +211,9 @@ function StudentsTable({ rows }: { rows: AssignmentStudentReportRow[] }) {
         <tfoot>
           <tr>
             <td colSpan={11}>
-              الإجمالي: {fmtNum(rows.length)} طالب — سلّموا: {fmtNum(rows.filter((r) => r.status !== "not_submitted").length)} •
-              مُصحح ومعتمد: {fmtNum(rows.filter((r) => r.status === "graded").length)} • قيد التصحيح:{" "}
+              الإجمالي: {fmtNum(rows.length)} طالب — سلّموا:{" "}
+              {fmtNum(rows.filter((r) => r.status !== "not_submitted").length)} • مُصحح ومعتمد:{" "}
+              {fmtNum(rows.filter((r) => r.status === "graded").length)} • قيد التصحيح:{" "}
               {fmtNum(rows.filter((r) => r.status === "pending_grading").length)} • لم يسلّم:{" "}
               {fmtNum(rows.filter((r) => r.status === "not_submitted").length)}
             </td>
@@ -218,7 +242,14 @@ export default function AssignmentReportView({
   const followUpRows = rows.filter((r) => r.needsFollowUp);
   const csvHref = `${basePath}/reports/export?type=assignment&id=${encodeURIComponent(assignment.id)}`;
 
-  const avgTone: KpiTone = summary.avgPercent === null ? "slate" : summary.avgPercent >= 65 ? "green" : summary.avgPercent >= 50 ? "amber" : "rose";
+  const avgTone: KpiTone =
+    summary.avgPercent === null
+      ? "slate"
+      : summary.avgPercent >= 65
+        ? "green"
+        : summary.avgPercent >= 50
+          ? "amber"
+          : "rose";
   const lowTone: KpiTone = summary.belowFollowUpCount > 0 ? "rose" : "green";
   const deadlineValue = !assignment.due_at
     ? "غير محدد"
@@ -245,7 +276,12 @@ export default function AssignmentReportView({
         subtitle={course.title}
         chips={[
           { label: `الدرجة العظمى: ${fmtNum(maxGrade, 2)}`, tone: "indigo" },
-          { label: assignment.due_at ? `آخر موعد: ${fmtDateTime(assignment.due_at)}` : "من غير موعد تسليم", tone: "indigo" },
+          {
+            label: assignment.due_at
+              ? `آخر موعد: ${fmtDateTime(assignment.due_at)}`
+              : "من غير موعد تسليم",
+            tone: "indigo",
+          },
           { label: `حد المتابعة: أقل من ${fmtPercent(FOLLOW_UP_PERCENT, 0)}`, tone: "indigo" },
           assignment.is_published
             ? { label: "منشور للطلبة", tone: "green" as const }
@@ -262,26 +298,25 @@ export default function AssignmentReportView({
         audience={audience}
       />
 
-      {warnings.length > 0 && (
-        <ReportBanner tone="rose">
-          ⚠️ {warnings.join(" — ")}
-        </ReportBanner>
-      )}
+      {warnings.length > 0 && <ReportBanner tone="rose">⚠️ {warnings.join(" — ")}</ReportBanner>}
 
       {!assignment.is_published && (
         <ReportBanner tone="amber">
-          ⚠️ الواجب نفسه لسه مسودة (مش منشور للطلبة) — الطلبة مش هيشوفوه ولا يقدروا يسلّموه لحد ما تنشره.
+          ⚠️ الواجب نفسه لسه مسودة (مش منشور للطلبة) — الطلبة مش هيشوفوه ولا يقدروا يسلّموه لحد ما
+          تنشره.
         </ReportBanner>
       )}
 
       {report.isDraft ? (
         <ReportBanner tone="amber">
-          ⚠️ <b>تقرير مبدئي:</b> فيه {fmtNum(summary.pendingCount)} تسليم لسه <b>قيد التصحيح</b> — الدرجات دي مش داخلة في الإحصائيات والتوزيع
-          والترتيب. صحّح التسليمات من صفحة الواجب، وبعدين حدّث التقرير ده تاني.
+          ⚠️ <b>تقرير مبدئي:</b> فيه {fmtNum(summary.pendingCount)} تسليم لسه <b>قيد التصحيح</b> —
+          الدرجات دي مش داخلة في الإحصائيات والتوزيع والترتيب. صحّح التسليمات من صفحة الواجب، وبعدين
+          حدّث التقرير ده تاني.
         </ReportBanner>
       ) : summary.gradedCount > 0 ? (
         <ReportBanner tone="green">
-          ✅ <b>تقرير نهائي:</b> كل التسليمات ({fmtNum(summary.gradedCount)}) اتصححت ودرجاتها معتمدة وظاهرة للطلبة.
+          ✅ <b>تقرير نهائي:</b> كل التسليمات ({fmtNum(summary.gradedCount)}) اتصححت ودرجاتها معتمدة
+          وظاهرة للطلبة.
         </ReportBanner>
       ) : (
         <ReportBanner tone="slate">
@@ -289,7 +324,10 @@ export default function AssignmentReportView({
         </ReportBanner>
       )}
 
-      <ReportSection title="ملخص الأداء" sub="الإحصائيات محسوبة على الدرجات المعتمدة (بعد التصحيح) فقط">
+      <ReportSection
+        title="ملخص الأداء"
+        sub="الإحصائيات محسوبة على الدرجات المعتمدة (بعد التصحيح) فقط"
+      >
         <KpiGrid
           items={[
             {
@@ -363,7 +401,8 @@ export default function AssignmentReportView({
           <FollowUpTable rows={followUpRows} />
         ) : (
           <ReportBanner tone="green">
-            ✅ مفيش طلبة محتاجين متابعة — كل الطلبة سلّموا ودرجاتهم معتمدة ومستواهم {fmtPercent(FOLLOW_UP_PERCENT, 0)} أو أكتر.
+            ✅ مفيش طلبة محتاجين متابعة — كل الطلبة سلّموا ودرجاتهم معتمدة ومستواهم{" "}
+            {fmtPercent(FOLLOW_UP_PERCENT, 0)} أو أكتر.
           </ReportBanner>
         )}
       </ReportSection>

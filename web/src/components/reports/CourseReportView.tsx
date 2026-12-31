@@ -1,4 +1,8 @@
-import type { CourseReportPayload, CourseReportQuizRef, CourseReportAssignmentRef } from "@/lib/types/report-types";
+import type {
+  CourseReportPayload,
+  CourseReportQuizRef,
+  CourseReportAssignmentRef,
+} from "@/lib/types/report-types";
 import type { CourseMatrixCell, CourseMatrixRow } from "@/lib/utils/report-utils";
 import { FOLLOW_UP_PERCENT } from "@/lib/utils/report-utils";
 import ReportShell from "./ReportShell";
@@ -55,7 +59,9 @@ function MatrixLegend() {
     <div className="rpt-legend">
       <span className="rpt-badge rpt-badge-green">أخضر: نسبة معتمدة (ناجح / واجب مُصحح)</span>
       <span className="rpt-badge rpt-badge-rose">أحمر: راسب في امتحان معتمد</span>
-      <span className="rpt-badge rpt-badge-amber">أصفر: بانتظار الاعتماد / قيد التصحيح (مش داخل في المتوسط)</span>
+      <span className="rpt-badge rpt-badge-amber">
+        أصفر: بانتظار الاعتماد / قيد التصحيح (مش داخل في المتوسط)
+      </span>
       <span className="rpt-badge rpt-badge-slate">رمادي: لم يبدأ / لم يسلّم</span>
     </div>
   );
@@ -102,17 +108,33 @@ function MatrixTable({
           </tr>
           <tr>
             {quizzes.map((q, i) => (
-              <th key={q.id} className="rpt-col-quiz rpt-center" title={`${q.title} — النجاح من ${q.pass_percent}%`}>
+              <th
+                key={q.id}
+                className="rpt-col-quiz rpt-center"
+                title={`${q.title} — النجاح من ${q.pass_percent}%`}
+              >
                 <span className="rpt-code is-quiz">امتحان {fmtNum(i + 1)}</span>
-                <div style={{ fontSize: 8, fontWeight: 700, marginTop: 2 }}>{truncate(q.title)}</div>
-                <div style={{ fontSize: 7.5, fontWeight: 600, color: "#4338ca" }}>النجاح {fmtPercent(q.pass_percent, 0)}</div>
+                <div style={{ fontSize: 8, fontWeight: 700, marginTop: 2 }}>
+                  {truncate(q.title)}
+                </div>
+                <div style={{ fontSize: 7.5, fontWeight: 600, color: "#4338ca" }}>
+                  النجاح {fmtPercent(q.pass_percent, 0)}
+                </div>
               </th>
             ))}
             {assignments.map((a, i) => (
-              <th key={a.id} className="rpt-col-asg rpt-center" title={`${a.title} — من ${a.max_grade}`}>
+              <th
+                key={a.id}
+                className="rpt-col-asg rpt-center"
+                title={`${a.title} — من ${a.max_grade}`}
+              >
                 <span className="rpt-code is-asg">واجب {fmtNum(i + 1)}</span>
-                <div style={{ fontSize: 8, fontWeight: 700, marginTop: 2 }}>{truncate(a.title)}</div>
-                <div style={{ fontSize: 7.5, fontWeight: 600, color: "#0f766e" }}>من {fmtNum(a.max_grade, 2)}</div>
+                <div style={{ fontSize: 8, fontWeight: 700, marginTop: 2 }}>
+                  {truncate(a.title)}
+                </div>
+                <div style={{ fontSize: 7.5, fontWeight: 600, color: "#0f766e" }}>
+                  من {fmtNum(a.max_grade, 2)}
+                </div>
               </th>
             ))}
             <th className="rpt-center">المعتمد</th>
@@ -142,19 +164,31 @@ function MatrixTable({
               ))}
               <td className="rpt-center rpt-num">{fmtNum(row.approvedCount)}</td>
               <td className="rpt-center rpt-num">
-                {row.pendingCount > 0 ? <span style={{ color: "#b45309" }}>{fmtNum(row.pendingCount)}</span> : fmtNum(0)}
+                {row.pendingCount > 0 ? (
+                  <span style={{ color: "#b45309" }}>{fmtNum(row.pendingCount)}</span>
+                ) : (
+                  fmtNum(0)
+                )}
               </td>
               <td className="rpt-center rpt-num">
-                {row.missingCount > 0 ? <span style={{ color: "#64748b" }}>{fmtNum(row.missingCount)}</span> : fmtNum(0)}
+                {row.missingCount > 0 ? (
+                  <span style={{ color: "#64748b" }}>{fmtNum(row.missingCount)}</span>
+                ) : (
+                  fmtNum(0)
+                )}
               </td>
               <td className="rpt-center">
                 {row.approvedAvg !== null ? (
-                  <span className={pctClass(percentToneOf(row.approvedAvg))}>{fmtPercent(row.approvedAvg)}</span>
+                  <span className={pctClass(percentToneOf(row.approvedAvg))}>
+                    {fmtPercent(row.approvedAvg)}
+                  </span>
                 ) : (
                   <span className="rpt-muted">—</span>
                 )}
               </td>
-              <td className="rpt-center rpt-num">{row.rank !== null ? fmtNum(row.rank) : <span className="rpt-muted">—</span>}</td>
+              <td className="rpt-center rpt-num">
+                {row.rank !== null ? fmtNum(row.rank) : <span className="rpt-muted">—</span>}
+              </td>
               <td className="rpt-center">
                 {row.needsFollowUp ? (
                   <span className="rpt-badge rpt-badge-rose">يحتاج متابعة</span>
@@ -168,8 +202,9 @@ function MatrixTable({
         <tfoot>
           <tr>
             <td colSpan={fixedCols}>
-              الإجمالي: {fmtNum(rows.length)} طالب — في المسار: {fmtNum(rows.filter((r) => !r.needsFollowUp).length)} • يحتاجون
-              متابعة: {fmtNum(rows.filter((r) => r.needsFollowUp).length)} • بدون نتائج معتمدة:{" "}
+              الإجمالي: {fmtNum(rows.length)} طالب — في المسار:{" "}
+              {fmtNum(rows.filter((r) => !r.needsFollowUp).length)} • يحتاجون متابعة:{" "}
+              {fmtNum(rows.filter((r) => r.needsFollowUp).length)} • بدون نتائج معتمدة:{" "}
               {fmtNum(rows.filter((r) => r.approvedCount === 0).length)}
             </td>
           </tr>
@@ -210,14 +245,18 @@ function AssessmentSummaryTable({
               <td className="rpt-center rpt-num">{fmtNum(i + 1)}</td>
               <td>
                 <div className="rpt-name">{q.title}</div>
-                <span className="rpt-subline">نسبة النجاح المطلوبة: {fmtPercent(q.pass_percent, 0)}</span>
+                <span className="rpt-subline">
+                  نسبة النجاح المطلوبة: {fmtPercent(q.pass_percent, 0)}
+                </span>
               </td>
               <td className="rpt-center rpt-nowrap">
                 <span className="rpt-badge rpt-badge-indigo">امتحان</span>
               </td>
               <td className="rpt-center">
                 {summary.quizAverages[i] !== null && summary.quizAverages[i] !== undefined ? (
-                  <span className={pctClass(percentToneOf(summary.quizAverages[i] ?? null))}>{fmtPercent(summary.quizAverages[i])}</span>
+                  <span className={pctClass(percentToneOf(summary.quizAverages[i] ?? null))}>
+                    {fmtPercent(summary.quizAverages[i])}
+                  </span>
                 ) : (
                   <span className="rpt-muted">—</span>
                 )}
@@ -225,7 +264,9 @@ function AssessmentSummaryTable({
               <td className="rpt-center rpt-num">{fmtNum(summary.quizApprovedCounts[i] ?? 0)}</td>
               <td className="rpt-center rpt-num">
                 {(summary.quizPendingCounts[i] ?? 0) > 0 ? (
-                  <span style={{ color: "#b45309", fontWeight: 900 }}>{fmtNum(summary.quizPendingCounts[i] ?? 0)}</span>
+                  <span style={{ color: "#b45309", fontWeight: 900 }}>
+                    {fmtNum(summary.quizPendingCounts[i] ?? 0)}
+                  </span>
                 ) : (
                   fmtNum(0)
                 )}
@@ -247,7 +288,8 @@ function AssessmentSummaryTable({
                 <span className="rpt-badge rpt-badge-green">واجب</span>
               </td>
               <td className="rpt-center">
-                {summary.assignmentAverages[i] !== null && summary.assignmentAverages[i] !== undefined ? (
+                {summary.assignmentAverages[i] !== null &&
+                summary.assignmentAverages[i] !== undefined ? (
                   <span className={pctClass(percentToneOf(summary.assignmentAverages[i] ?? null))}>
                     {fmtPercent(summary.assignmentAverages[i])}
                   </span>
@@ -255,15 +297,21 @@ function AssessmentSummaryTable({
                   <span className="rpt-muted">—</span>
                 )}
               </td>
-              <td className="rpt-center rpt-num">{fmtNum(summary.assignmentApprovedCounts[i] ?? 0)}</td>
+              <td className="rpt-center rpt-num">
+                {fmtNum(summary.assignmentApprovedCounts[i] ?? 0)}
+              </td>
               <td className="rpt-center rpt-num">
                 {(summary.assignmentPendingCounts[i] ?? 0) > 0 ? (
-                  <span style={{ color: "#b45309", fontWeight: 900 }}>{fmtNum(summary.assignmentPendingCounts[i] ?? 0)}</span>
+                  <span style={{ color: "#b45309", fontWeight: 900 }}>
+                    {fmtNum(summary.assignmentPendingCounts[i] ?? 0)}
+                  </span>
                 ) : (
                   fmtNum(0)
                 )}
               </td>
-              <td className="rpt-center rpt-num">{fmtNum(summary.assignmentMissingCounts[i] ?? 0)}</td>
+              <td className="rpt-center rpt-num">
+                {fmtNum(summary.assignmentMissingCounts[i] ?? 0)}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -303,13 +351,16 @@ function FollowUpTable({ rows }: { rows: CourseMatrixRow[] }) {
                 </td>
                 <td className="rpt-center">
                   {row.approvedAvg !== null ? (
-                    <span className={pctClass(percentToneOf(row.approvedAvg))}>{fmtPercent(row.approvedAvg)}</span>
+                    <span className={pctClass(percentToneOf(row.approvedAvg))}>
+                      {fmtPercent(row.approvedAvg)}
+                    </span>
                   ) : (
                     <span className="rpt-muted">—</span>
                   )}
                 </td>
                 <td className="rpt-center rpt-num rpt-nowrap">
-                  {fmtNum(row.approvedCount)} / {fmtNum(row.pendingCount)} / {fmtNum(row.missingCount)}
+                  {fmtNum(row.approvedCount)} / {fmtNum(row.pendingCount)} /{" "}
+                  {fmtNum(row.missingCount)}
                 </td>
                 <td className="rpt-reasons">
                   {row.followUpReasons.map((reason, ri) => (
@@ -360,7 +411,13 @@ export default function CourseReportView({
     });
 
   const classAvgTone: KpiTone =
-    summary.classAvg === null ? "slate" : summary.classAvg >= 65 ? "green" : summary.classAvg >= 50 ? "amber" : "rose";
+    summary.classAvg === null
+      ? "slate"
+      : summary.classAvg >= 65
+        ? "green"
+        : summary.classAvg >= 50
+          ? "amber"
+          : "rose";
 
   return (
     <ReportShell
@@ -382,7 +439,10 @@ export default function CourseReportView({
           { label: `متوسط الصف: ${fmtPercent(summary.classAvg)}`, tone: "indigo" },
           { label: `حد المتابعة: أقل من ${fmtPercent(FOLLOW_UP_PERCENT, 0)}`, tone: "indigo" },
           summary.followUpCount > 0
-            ? { label: `${fmtNum(summary.followUpCount)} طالب يحتاجون متابعة`, tone: "rose" as const }
+            ? {
+                label: `${fmtNum(summary.followUpCount)} طالب يحتاجون متابعة`,
+                tone: "rose" as const,
+              }
             : { label: "مفيش طلبة محتاجين متابعة", tone: "green" as const },
         ]}
         isDraft={report.isDraft}
@@ -397,30 +457,31 @@ export default function CourseReportView({
         audience={audience}
       />
 
-      {warnings.length > 0 && (
-        <ReportBanner tone="rose">
-          ⚠️ {warnings.join(" — ")}
-        </ReportBanner>
-      )}
+      {warnings.length > 0 && <ReportBanner tone="rose">⚠️ {warnings.join(" — ")}</ReportBanner>}
 
       {!hasAssessments ? (
         <ReportBanner tone="amber">
-          ⚠️ مفيش امتحانات أو واجبات <b>منشورة</b> في الكورس ده لسه — المصفوفة هتظهر أول ما تنشر تقييمات. (المسودات مش بتظهر في
-          التقرير الشامل.)
+          ⚠️ مفيش امتحانات أو واجبات <b>منشورة</b> في الكورس ده لسه — المصفوفة هتظهر أول ما تنشر
+          تقييمات. (المسودات مش بتظهر في التقرير الشامل.)
         </ReportBanner>
       ) : report.isDraft ? (
         <ReportBanner tone="amber">
-          ⚠️ <b>تقرير مبدئي:</b> فيه {fmtNum(summary.pendingCount)} خلية <b>بانتظار الاعتماد / قيد التصحيح</b> (نتائج امتحانات مستنية
-          اعتمادك أو تسليمات واجبات مستنية تصحيحك) — الخلايا دي مش داخلة في المتوسطات ولا الترتيب ولا حالة «في المسار»، ولسه مش ظاهرة
-          للطالب. اعتمد النتائج والتصحيح وبعدين حدّث التقرير.
+          ⚠️ <b>تقرير مبدئي:</b> فيه {fmtNum(summary.pendingCount)} خلية{" "}
+          <b>بانتظار الاعتماد / قيد التصحيح</b> (نتائج امتحانات مستنية اعتمادك أو تسليمات واجبات
+          مستنية تصحيحك) — الخلايا دي مش داخلة في المتوسطات ولا الترتيب ولا حالة «في المسار»، ولسه
+          مش ظاهرة للطالب. اعتمد النتائج والتصحيح وبعدين حدّث التقرير.
         </ReportBanner>
       ) : (
         <ReportBanner tone="green">
-          ✅ <b>تقرير نهائي:</b> مفيش أي نتائج معلّقة — كل الخلايا إما معتمدة أو الطالب لسه ما بدأش / ما سلّمش.
+          ✅ <b>تقرير نهائي:</b> مفيش أي نتائج معلّقة — كل الخلايا إما معتمدة أو الطالب لسه ما بدأش /
+          ما سلّمش.
         </ReportBanner>
       )}
 
-      <ReportSection title="ملخص الكورس" sub={`${fmtNum(summary.totalStudents)} طالب • ${fmtNum(assessmentsCount)} تقييم منشور`}>
+      <ReportSection
+        title="ملخص الكورس"
+        sub={`${fmtNum(summary.totalStudents)} طالب • ${fmtNum(assessmentsCount)} تقييم منشور`}
+      >
         <KpiGrid
           items={[
             {
@@ -484,7 +545,9 @@ export default function CourseReportView({
         }
       >
         {!hasAssessments ? (
-          <EmptyBox>لسه مفيش امتحانات أو واجبات منشورة — انشر أول تقييم وبعدين ارجع للتقرير.</EmptyBox>
+          <EmptyBox>
+            لسه مفيش امتحانات أو واجبات منشورة — انشر أول تقييم وبعدين ارجع للتقرير.
+          </EmptyBox>
         ) : rows.length === 0 ? (
           <EmptyBox>لسه مفيش طلبة مشتركين في الكورس — التقرير هيتحدّث أول ما يشترك طلبة.</EmptyBox>
         ) : (
@@ -515,7 +578,10 @@ export default function CourseReportView({
         {followUpRows.length > 0 ? (
           <FollowUpTable rows={followUpRows} />
         ) : hasAssessments ? (
-          <ReportBanner tone="green">✅ مفيش طلبة محتاجين متابعة — كل الطلبة عندهم نتائج معتمدة بمتوسط 50% أو أكتر ومفيش رسوب في امتحان معتمد.</ReportBanner>
+          <ReportBanner tone="green">
+            ✅ مفيش طلبة محتاجين متابعة — كل الطلبة عندهم نتائج معتمدة بمتوسط 50% أو أكتر ومفيش رسوب
+            في امتحان معتمد.
+          </ReportBanner>
         ) : (
           <EmptyBox>مفيش بيانات كفاية لتحديد طلبة محتاجين متابعة.</EmptyBox>
         )}

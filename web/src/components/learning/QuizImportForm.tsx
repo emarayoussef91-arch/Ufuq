@@ -72,7 +72,8 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
     let options: string[] = [];
     if (next === "mcq") options = ["", "", "", ""];
     else if (next === "true_false") options = ["صح", "خطأ"];
-    const points = row.points === DEFAULT_POINTS[row.question_type] ? DEFAULT_POINTS[next] : row.points;
+    const points =
+      row.points === DEFAULT_POINTS[row.question_type] ? DEFAULT_POINTS[next] : row.points;
     updateDraft(row.key, {
       question_type: next,
       options,
@@ -93,12 +94,16 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
     if (!file) return;
 
     if (!importFileExtension(file.name)) {
-      setError("نوع الملف مش مدعوم — استخدم Word (.docx) أو Excel (.xlsx/.xls/.csv) أو PDF أو نص (.txt).");
+      setError(
+        "نوع الملف مش مدعوم — استخدم Word (.docx) أو Excel (.xlsx/.xls/.csv) أو PDF أو نص (.txt).",
+      );
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
     if (file.size > MAX_IMPORT_FILE_BYTES) {
-      setError(`حجم الملف أكبر من ${Math.round(MAX_IMPORT_FILE_BYTES / (1024 * 1024))} ميجا — قسّمه على أكتر من ملف.`);
+      setError(
+        `حجم الملف أكبر من ${Math.round(MAX_IMPORT_FILE_BYTES / (1024 * 1024))} ميجا — قسّمه على أكتر من ملف.`,
+      );
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
@@ -120,7 +125,9 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
           "مقدرناش نطلع أسئلة من الملف ده — اتأكد إن الأسئلة مكتوبة بصيغة واضحة (شوف تعليمات الصيغ تحت) أو الصقهم كنص.",
         );
       } else {
-        setNotice(`تم قراءة ${res.drafts.length} سؤال من «${res.fileName}» — راجعهم وعدّل اللي محتاج تعديل قبل الحفظ.`);
+        setNotice(
+          `تم قراءة ${res.drafts.length} سؤال من «${res.fileName}» — راجعهم وعدّل اللي محتاج تعديل قبل الحفظ.`,
+        );
       }
     } catch (err) {
       console.error("parse import file failed:", err);
@@ -143,11 +150,15 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
     setParseErrors(res.errors);
     appendDrafts(res.drafts);
     if (res.drafts.length === 0) {
-      setError("مقدرناش نطلع أسئلة من النص ده — اتأكد من الصيغة أو استخدم الجدول (نوع السؤال | السؤال | الاختيارات | الإجابة | الدرجة).");
+      setError(
+        "مقدرناش نطلع أسئلة من النص ده — اتأكد من الصيغة أو استخدم الجدول (نوع السؤال | السؤال | الاختيارات | الإجابة | الدرجة).",
+      );
       return;
     }
     setPasteText("");
-    setNotice(`تم قراءة ${res.drafts.length} سؤال من النص — راجعهم وعدّل اللي محتاج تعديل قبل الحفظ.`);
+    setNotice(
+      `تم قراءة ${res.drafts.length} سؤال من النص — راجعهم وعدّل اللي محتاج تعديل قبل الحفظ.`,
+    );
   }
 
   function handleSave() {
@@ -179,7 +190,10 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
   const validations = drafts.map((d) => validateImportDraft(d));
   const invalidCount = validations.filter((v) => !v.ok).length;
   const validCount = drafts.length - invalidCount;
-  const totalPoints = drafts.reduce((sum, d) => (Number.isFinite(Number(d.points)) ? sum + Number(d.points) : sum), 0);
+  const totalPoints = drafts.reduce(
+    (sum, d) => (Number.isFinite(Number(d.points)) ? sum + Number(d.points) : sum),
+    0,
+  );
   const busy = parsing || saving;
 
   return (
@@ -187,7 +201,10 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
       {/* رفع الملف + القالب */}
       <div className="grid gap-3 rounded-uf-xl border border-uf-border bg-uf-surface-muted p-4 md:grid-cols-[1fr_auto]">
         <div>
-          <label htmlFor={`import-file-${quizId}`} className="mb-1.5 block text-xs font-bold text-uf-ink-2">
+          <label
+            htmlFor={`import-file-${quizId}`}
+            className="mb-1.5 block text-xs font-bold text-uf-ink-2"
+          >
             ارفع ملف أسئلة (Word .docx / Excel .xlsx أو .xls أو .csv / PDF / نص .txt)
           </label>
           <input
@@ -214,7 +231,8 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
             ⬇️ تحميل قالب Excel جاهز
           </a>
           <span className="text-center text-[10px] font-semibold text-uf-ink-3">
-            الأعمدة: نوع السؤال | نص السؤال | اختيار أ | اختيار ب | اختيار ج | اختيار د | الإجابة الصحيحة | الدرجة
+            الأعمدة: نوع السؤال | نص السؤال | اختيار أ | اختيار ب | اختيار ج | اختيار د | الإجابة
+            الصحيحة | الدرجة
           </span>
         </div>
       </div>
@@ -254,14 +272,19 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
               تحليل النص وإضافته للمعاينة
             </button>
             <span className="text-[11px] font-semibold text-uf-ink-3">
-              الأسئلة ممكن تكون مرقّمة 1) / 2. أو تبدأ بـ «س:» — والاختيارات أ) ب) ج) د) أو - — والإجابة «الإجابة: أ» — والدرجة «الدرجة: 2».
+              الأسئلة ممكن تكون مرقّمة 1) / 2. أو تبدأ بـ «س:» — والاختيارات أ) ب) ج) د) أو - —
+              والإجابة «الإجابة: أ» — والدرجة «الدرجة: 2».
             </span>
           </div>
         </div>
       </details>
 
       {notice && (
-        <p role="status" aria-live="polite" className="rounded-xl bg-uf-teal-soft px-4 py-3 text-xs font-bold leading-6 text-uf-teal-ink">
+        <p
+          role="status"
+          aria-live="polite"
+          className="rounded-xl bg-uf-teal-soft px-4 py-3 text-xs font-bold leading-6 text-uf-teal-ink"
+        >
           {notice}
         </p>
       )}
@@ -273,11 +296,16 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
               <li key={i}>{msg}</li>
             ))}
           </ul>
-          {parseErrors.length > 8 && <p className="mt-1">و{parseErrors.length - 8} ملاحظة كمان...</p>}
+          {parseErrors.length > 8 && (
+            <p className="mt-1">و{parseErrors.length - 8} ملاحظة كمان...</p>
+          )}
         </div>
       )}
       {error && (
-        <p role="alert" className="rounded-xl bg-uf-danger-soft px-4 py-3 text-xs font-bold leading-6 text-uf-danger">
+        <p
+          role="alert"
+          className="rounded-xl bg-uf-danger-soft px-4 py-3 text-xs font-bold leading-6 text-uf-danger"
+        >
           ⚠️ {error}
         </p>
       )}
@@ -289,8 +317,10 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
             <div className="text-xs font-extrabold leading-6 text-uf-ink-2">
               👀 معاينة قبل الحفظ: {drafts.length} سؤال • جاهز للحفظ:{" "}
               <span className="text-uf-teal-ink">{validCount}</span> • محتاج تعديل:{" "}
-              <span className={invalidCount > 0 ? "text-uf-danger" : "text-uf-ink-3"}>{invalidCount}</span> • إجمالي الدرجات:{" "}
-              {totalPoints.toLocaleString("ar-EG")}
+              <span className={invalidCount > 0 ? "text-uf-danger" : "text-uf-ink-3"}>
+                {invalidCount}
+              </span>{" "}
+              • إجمالي الدرجات: {totalPoints.toLocaleString("ar-EG")}
             </div>
             <button
               type="button"
@@ -317,7 +347,9 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
                 <li
                   key={row.key}
                   className={`rounded-uf-xl border p-4 ${
-                    invalid ? "border-uf-danger/25 bg-uf-danger-soft/40" : "border-uf-border bg-uf-surface"
+                    invalid
+                      ? "border-uf-danger/25 bg-uf-danger-soft/40"
+                      : "border-uf-border bg-uf-surface"
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -352,7 +384,10 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
 
                   <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_160px]">
                     <div>
-                      <label htmlFor={`qtype-${row.key}`} className="mb-1 block text-[11px] font-bold text-uf-ink-2">
+                      <label
+                        htmlFor={`qtype-${row.key}`}
+                        className="mb-1 block text-[11px] font-bold text-uf-ink-2"
+                      >
                         نوع السؤال
                       </label>
                       <select
@@ -369,7 +404,10 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
                       </select>
                     </div>
                     <div>
-                      <label htmlFor={`points-${row.key}`} className="mb-1 block text-[11px] font-bold text-uf-ink-2">
+                      <label
+                        htmlFor={`points-${row.key}`}
+                        className="mb-1 block text-[11px] font-bold text-uf-ink-2"
+                      >
                         درجة السؤال
                       </label>
                       <input
@@ -379,7 +417,11 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
                         max={100}
                         step={0.5}
                         value={Number.isFinite(row.points) ? row.points : ""}
-                        onChange={(e) => updateDraft(row.key, { points: e.target.value === "" ? 0 : Number(e.target.value) })}
+                        onChange={(e) =>
+                          updateDraft(row.key, {
+                            points: e.target.value === "" ? 0 : Number(e.target.value),
+                          })
+                        }
                         dir="ltr"
                         className={inputCls}
                       />
@@ -387,7 +429,10 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
                   </div>
 
                   <div className="mt-3">
-                    <label htmlFor={`qtext-${row.key}`} className="mb-1 block text-[11px] font-bold text-uf-ink-2">
+                    <label
+                      htmlFor={`qtext-${row.key}`}
+                      className="mb-1 block text-[11px] font-bold text-uf-ink-2"
+                    >
                       نص السؤال *
                     </label>
                     <textarea
@@ -404,7 +449,9 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
                   {row.question_type === "mcq" && (
                     <div className="mt-3">
                       <div className="mb-1 flex flex-wrap items-center gap-2 text-[11px] font-bold text-uf-ink-2">
-                        <span>الاختيارات * (2 على الأقل — علّم الدايرة اللي جنب الإجابة الصحيحة)</span>
+                        <span>
+                          الاختيارات * (2 على الأقل — علّم الدايرة اللي جنب الإجابة الصحيحة)
+                        </span>
                       </div>
                       <div className="grid gap-2 sm:grid-cols-2">
                         {[0, 1, 2, 3].map((i) => (
@@ -443,7 +490,9 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
 
                   {row.question_type === "true_false" && (
                     <div className="mt-3">
-                      <div className="mb-1 text-[11px] font-bold text-uf-ink-2">الإجابة الصحيحة *</div>
+                      <div className="mb-1 text-[11px] font-bold text-uf-ink-2">
+                        الإجابة الصحيحة *
+                      </div>
                       <div className="grid gap-2 sm:grid-cols-2">
                         <label
                           className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-extrabold transition ${
@@ -485,7 +534,8 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
 
                   {row.question_type === "essay" && (
                     <p className="mt-3 rounded-xl border border-uf-brand/25 bg-uf-brand-soft/60 px-3 py-2 text-[11px] font-semibold leading-6 text-uf-brand-ink">
-                      ✍️ سؤال مقالي — الطالب يكتب الإجابة و/أو يرفع ملف، وإنت تصححه يدويًا من «نتائج الطلبة».
+                      ✍️ سؤال مقالي — الطالب يكتب الإجابة و/أو يرفع ملف، وإنت تصححه يدويًا من «نتائج
+                      الطلبة».
                     </p>
                   )}
 
@@ -517,7 +567,8 @@ export default function QuizImportForm({ quizId }: { quizId: string }) {
             </span>
           ) : (
             <span className="text-[11px] font-semibold text-uf-ink-3">
-              الحفظ بيضيف كل الأسئلة مرة واحدة لامتحان «{quizId.slice(0, 8)}...» — مش هيتم حفظ حاجة قبل ما تضغط الزرار ده.
+              الحفظ بيضيف كل الأسئلة مرة واحدة لامتحان «{quizId.slice(0, 8)}...» — مش هيتم حفظ حاجة
+              قبل ما تضغط الزرار ده.
             </span>
           )}
         </div>

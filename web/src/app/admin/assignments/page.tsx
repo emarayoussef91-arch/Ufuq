@@ -15,7 +15,9 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
   const { assignments, courses } = await getAdminAssignmentsData();
   const configured = isSupabaseConfigured();
 
-  const filtered = courseFilter ? assignments.filter((a) => a.course_id === courseFilter) : assignments;
+  const filtered = courseFilter
+    ? assignments.filter((a) => a.course_id === courseFilter)
+    : assignments;
   const courseTitle = new Map(courses.map((c) => [c.id, c.title]));
 
   return (
@@ -23,18 +25,24 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
       <div>
         <h2 className="text-xl font-black text-uf-ink">📋 الواجبات والتسليمات</h2>
         <p className="mt-1 text-sm leading-6 text-uf-ink-2">
-          إدارة كاملة لكل واجبات المنصة: أنشئ واجب لأي كورس، عدّل المواعيد والدرجات والمرفقات، صحّح تسليمات الطلبة، أو احذف
-          واجب نهائيًا. المدرس بيشوف نفس الواجبات في لوحته.
+          إدارة كاملة لكل واجبات المنصة: أنشئ واجب لأي كورس، عدّل المواعيد والدرجات والمرفقات، صحّح
+          تسليمات الطلبة، أو احذف واجب نهائيًا. المدرس بيشوف نفس الواجبات في لوحته.
         </p>
       </div>
 
       {msg && (
-        <p role="status" className="rounded-xl bg-uf-teal-soft px-4 py-3 text-sm font-semibold text-uf-teal-ink">
+        <p
+          role="status"
+          className="rounded-xl bg-uf-teal-soft px-4 py-3 text-sm font-semibold text-uf-teal-ink"
+        >
           {msg}
         </p>
       )}
       {err && (
-        <p role="alert" className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger">
+        <p
+          role="alert"
+          className="rounded-xl bg-uf-danger-soft px-4 py-3 text-sm font-semibold text-uf-danger"
+        >
           {err}
         </p>
       )}
@@ -43,7 +51,8 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
       <section className="rounded-uf-xl border border-uf-border bg-uf-surface p-6">
         <h3 className="text-base font-black text-uf-ink">+ إنشاء واجب جديد</h3>
         <p className="mt-1 text-xs font-semibold leading-6 text-uf-ink-3">
-          اختار الكورس واملأ بيانات الواجب. الواجب المنشور بيظهر للطلبة المشتركين في الكورس على طول، وبيوصلهم إشعار بيه.
+          اختار الكورس واملأ بيانات الواجب. الواجب المنشور بيظهر للطلبة المشتركين في الكورس على طول،
+          وبيوصلهم إشعار بيه.
         </p>
         <form action={adminCreateAssignmentAction} className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
@@ -88,7 +97,11 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
               اضغط على أي واجب عشان تفتح تسليمات الطلبة وتصححها.
             </p>
           </div>
-          <form action="/admin/assignments" method="get" className="flex flex-wrap items-center gap-2">
+          <form
+            action="/admin/assignments"
+            method="get"
+            className="flex flex-wrap items-center gap-2"
+          >
             <select
               name="course"
               defaultValue={courseFilter ?? ""}
@@ -114,7 +127,9 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
           <div className="mt-4 rounded-uf-xl border border-dashed border-uf-border bg-uf-surface p-10 text-center">
             <div className="text-3xl">📭</div>
             <p className="mt-2 text-sm font-semibold text-uf-ink-3">
-              {courseFilter ? "مفيش واجبات في الكورس ده." : "لسه مفيش واجبات على المنصة — أنشئ أول واجب من الفورم فوق."}
+              {courseFilter
+                ? "مفيش واجبات في الكورس ده."
+                : "لسه مفيش واجبات على المنصة — أنشئ أول واجب من الفورم فوق."}
             </p>
           </div>
         ) : (
@@ -134,7 +149,9 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
                         </Link>
                         <span
                           className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${
-                            a.is_published ? "bg-uf-teal-soft text-uf-teal-ink" : "bg-uf-surface-muted text-uf-ink-2"
+                            a.is_published
+                              ? "bg-uf-teal-soft text-uf-teal-ink"
+                              : "bg-uf-surface-muted text-uf-ink-2"
                           }`}
                         >
                           {a.is_published ? "منشور للطلبة" : "مسودة"}
@@ -150,7 +167,11 @@ export default async function AdminAssignmentsPage({ searchParams }: { searchPar
                         <span>•</span>
                         <span>الدرجة من {formatNumber(a.max_grade)}</span>
                         <span>•</span>
-                        <span>{a.due_at ? `آخر موعد: ${formatCairoDateTime(a.due_at)}` : "من غير موعد تسليم"}</span>
+                        <span>
+                          {a.due_at
+                            ? `آخر موعد: ${formatCairoDateTime(a.due_at)}`
+                            : "من غير موعد تسليم"}
+                        </span>
                       </div>
                       <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs font-semibold text-uf-ink-3">
                         <span>

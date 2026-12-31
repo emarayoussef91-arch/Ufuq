@@ -19,11 +19,15 @@ export async function getMyCertificates(): Promise<MyCertificateRow[]> {
   }
 }
 
-export async function getCertificateDetail(certificateId: string): Promise<CertificateDetail | null> {
+export async function getCertificateDetail(
+  certificateId: string,
+): Promise<CertificateDetail | null> {
   if (!isSupabaseConfigured()) return null;
   try {
     const supabase = await createClient();
-    const { data, error } = await supabase.rpc("get_certificate_detail", { p_certificate_id: certificateId });
+    const { data, error } = await supabase.rpc("get_certificate_detail", {
+      p_certificate_id: certificateId,
+    });
     if (error || !data) return null;
     return data as CertificateDetail;
   } catch {

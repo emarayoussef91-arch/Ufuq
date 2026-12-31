@@ -9,7 +9,11 @@ export const ASSIGNMENT_FILE_TYPES = ["pdf", "jpg", "png", "webp"] as const;
 
 export function assignmentSchemaMissing(error: { message?: string } | null | undefined): boolean {
   const msg = (error?.message ?? "").toLowerCase();
-  return msg.includes("does not exist") || msg.includes("schema cache") || msg.includes("could not find the table");
+  return (
+    msg.includes("does not exist") ||
+    msg.includes("schema cache") ||
+    msg.includes("could not find the table")
+  );
 }
 
 export function assignmentFileExt(file: Pick<File, "name" | "type">): string {
@@ -51,7 +55,8 @@ export function parseAssignmentFields(
 
   if (!title) return { ok: false, error: "اكتب عنوان الواجب" };
   if (title.length > 200) return { ok: false, error: "عنوان الواجب طويل جدًا (200 حرف كحد أقصى)" };
-  if (description.length > 5000) return { ok: false, error: "تعليمات الواجب طويلة جدًا (5000 حرف كحد أقصى)" };
+  if (description.length > 5000)
+    return { ok: false, error: "تعليمات الواجب طويلة جدًا (5000 حرف كحد أقصى)" };
   if (!Number.isFinite(maxGradeRaw) || maxGradeRaw <= 0) {
     return { ok: false, error: "الدرجة العظمى لازم تكون أكبر من صفر" };
   }
@@ -95,14 +100,18 @@ export function validateAssignmentGrade(
 ): { ok: true; grade: number } | { ok: false; error: string } {
   const trimmed = String(gradeRaw ?? "").trim();
   const grade = Number(trimmed);
-  if (trimmed === "" || !Number.isFinite(grade)) return { ok: false, error: "اكتب درجة الطالب (رقم)" };
+  if (trimmed === "" || !Number.isFinite(grade))
+    return { ok: false, error: "اكتب درجة الطالب (رقم)" };
   if (grade < 0) return { ok: false, error: "الدرجة لازم تكون صفر أو أكبر" };
   if (grade > maxGrade) return { ok: false, error: `الدرجة أكبر من الدرجة العظمى (${maxGrade})` };
   return { ok: true, grade: Math.round(grade * 100) / 100 };
 }
 
 /** هل فيه تسليم متصحح بدرجة أكبر من الدرجة العظمى الجديدة؟ */
-export function hasGradeAboveMax(grades: Array<number | string | null | undefined>, newMaxGrade: number): boolean {
+export function hasGradeAboveMax(
+  grades: Array<number | string | null | undefined>,
+  newMaxGrade: number,
+): boolean {
   for (const g of grades) {
     if (g === null || g === undefined || g === "") continue;
     const n = Number(g);

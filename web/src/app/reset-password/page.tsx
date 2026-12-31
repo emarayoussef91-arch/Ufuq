@@ -13,8 +13,19 @@ export default async function ResetPasswordPage() {
       <div aria-hidden="true" className="uf-band uf-grid-overlay relative h-36 overflow-hidden" />
       <div className="relative mx-auto -mt-28 max-w-md px-4 pb-14">
         <div className="rounded-uf-2xl border border-uf-border bg-uf-surface p-6 shadow-uf-lg sm:p-8">
-          <div aria-hidden="true" className="mb-4 grid h-12 w-12 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+          <div
+            aria-hidden="true"
+            className="mb-4 grid h-12 w-12 place-items-center rounded-uf-lg bg-uf-brand-soft text-uf-brand-ink"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.8}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-6 w-6"
+            >
               <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
               <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
               <circle cx="12" cy="15.5" r="1.3" fill="currentColor" stroke="none" />
@@ -36,7 +47,11 @@ export default async function ResetPasswordPage() {
               </p>
               <Link
                 href="/forgot-password"
-                className={buttonClasses({ size: "lg", fullWidth: true, className: "mt-6 min-h-[48px]" })}
+                className={buttonClasses({
+                  size: "lg",
+                  fullWidth: true,
+                  className: "mt-6 min-h-[48px]",
+                })}
               >
                 طلب لينك جديد
               </Link>

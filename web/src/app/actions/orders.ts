@@ -15,8 +15,10 @@ function translateOrderError(raw: string): string {
   if (msg.includes("coupon has expired")) return "انتهت صلاحية الكوبون";
   if (msg.includes("usage limit")) return "الكوبون ده وصل لحد الاستخدام";
   if (msg.includes("already own")) return "انت مشترك في الكورس ده بالفعل";
-  if (msg.includes("already have an order")) return "عندك طلب بالفعل على الكورس ده — تابع حالته من «طلباتي»";
-  if (msg.includes("no lessons")) return "الكورس ده قيد التجهيز ولا توجد به دروس منشورة بعد، لذلك الشراء غير متاح حاليًا.";
+  if (msg.includes("already have an order"))
+    return "عندك طلب بالفعل على الكورس ده — تابع حالته من «طلباتي»";
+  if (msg.includes("no lessons"))
+    return "الكورس ده قيد التجهيز ولا توجد به دروس منشورة بعد، لذلك الشراء غير متاح حاليًا.";
   if (msg.includes("only students")) return "الشراء متاح لحسابات الطلبة فقط";
   if (msg.includes("not available")) return "الكورس ده مش متاح للشراء حاليًا";
   if (msg.includes("logged in")) return "لازم تسجّل الدخول الأول";
@@ -27,11 +29,14 @@ export async function submitOrderAction(formData: FormData): Promise<SubmitOrder
   const courseId = String(formData.get("courseId") ?? "");
   const paymentMethod = String(formData.get("paymentMethod") ?? "vodafone_cash");
   const reference = String(formData.get("reference") ?? "").trim();
-  const coupon = String(formData.get("coupon") ?? "").trim().toUpperCase();
+  const coupon = String(formData.get("coupon") ?? "")
+    .trim()
+    .toUpperCase();
   const receipt = formData.get("receipt");
 
   if (!courseId) return { ok: false, error: "الكورس غير محدد" };
-  if (!reference) return { ok: false, error: "اكتب رقم العملية أو آخر أرقام المحفظة اللي حوّلت منها" };
+  if (!reference)
+    return { ok: false, error: "اكتب رقم العملية أو آخر أرقام المحفظة اللي حوّلت منها" };
   if (!(receipt instanceof File) || receipt.size === 0) {
     return { ok: false, error: "ارفع صورة الإيصال عشان الإدارة تراجعها" };
   }
@@ -39,7 +44,8 @@ export async function submitOrderAction(formData: FormData): Promise<SubmitOrder
 
   const session = await getSession();
   if (!session) return { ok: false, error: "لازم تسجّل الدخول الأول" };
-  if (session.profile.role !== "student") return { ok: false, error: "الشراء متاح لحسابات الطلبة فقط" };
+  if (session.profile.role !== "student")
+    return { ok: false, error: "الشراء متاح لحسابات الطلبة فقط" };
 
   // وضع تجريبي: نقبل الطلب من غير قاعدة بيانات
   if (!isSupabaseConfigured() || session.isDemo) {
@@ -70,7 +76,8 @@ export async function submitOrderAction(formData: FormData): Promise<SubmitOrder
   if ((lessonCount ?? 0) <= 0) {
     return {
       ok: false,
-      error: "هذا الكورس قيد التجهيز حاليًا ولا توجد به دروس منشورة بعد، لذلك لا يمكن إتمام الشراء الآن.",
+      error:
+        "هذا الكورس قيد التجهيز حاليًا ولا توجد به دروس منشورة بعد، لذلك لا يمكن إتمام الشراء الآن.",
     };
   }
 
@@ -142,7 +149,8 @@ export async function submitOrderAction(formData: FormData): Promise<SubmitOrder
     const courseTitle = escapeHtml((courseCheck.title as string | undefined) ?? "الكورس");
     const studentName = escapeHtml(session.profile.full_name);
     const amount = order && order.amount !== undefined ? Number(order.amount) : null;
-    const amountText = amount !== null && Number.isFinite(amount) ? ` بمبلغ <b>${amount} ج.م</b>` : "";
+    const amountText =
+      amount !== null && Number.isFinite(amount) ? ` بمبلغ <b>${amount} ج.م</b>` : "";
 
     await Promise.all([
       sendEmail({

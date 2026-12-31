@@ -26,7 +26,9 @@ function normalizeOrigin(raw: string | undefined | null): string | null {
 function isLocalhostOrigin(origin: string): boolean {
   try {
     const host = new URL(origin).hostname.toLowerCase();
-    return host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host.endsWith(".local");
+    return (
+      host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host.endsWith(".local")
+    );
   } catch {
     return false;
   }
@@ -65,7 +67,8 @@ export function absoluteUrl(pathOrUrl: string): string {
   if (/^https?:\/\//i.test(pathOrUrl)) {
     try {
       const parsed = new URL(pathOrUrl);
-      const isProd = process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production";
+      const isProd =
+        process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production";
       if (isProd && isLocalhostOrigin(parsed.origin)) {
         return `${getSiteUrl()}${parsed.pathname}${parsed.search}${parsed.hash}`;
       }

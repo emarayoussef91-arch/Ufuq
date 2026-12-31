@@ -13,7 +13,8 @@ function subscribe(callback: () => void) {
 
   // Keep every open tab in sync when the preference changes elsewhere.
   function handleStorage(event: StorageEvent) {
-    if (event.key !== "ufuq-theme" || (event.newValue !== "dark" && event.newValue !== "light")) return;
+    if (event.key !== "ufuq-theme" || (event.newValue !== "dark" && event.newValue !== "light"))
+      return;
     applyTheme(event.newValue === "dark");
     callback();
   }
