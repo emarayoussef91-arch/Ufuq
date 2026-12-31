@@ -134,6 +134,19 @@ npm run dev
   يبدأ خدمة PostgreSQL (مع تهيئة أولية من `docker/postgres-init/`) وتطبيق Next.js على `http://127.0.0.1:3000`. الفحص الصحي: `/api/health`.
 - **اختبارات التحميل (k6):** موجودة في `tests/load/load.js` وتعمل في Demo Mode فقط؛ راجع [docs/STAGING_DEPLOY_RUNBOOK.md](docs/STAGING_DEPLOY_RUNBOOK.md).
 
+### أوامر سريعة من جذر المستودع
+
+| الأمر | الوصف |
+|-------|-------|
+| `npm run dev` | تشغيل سيرفر التطوير |
+| `npm run typecheck` | فحص أنواع TypeScript |
+| `npm run lint` | ESLint |
+| `npm test` | اختبارات `node:test` من `tests/` |
+| `npm run build` | بناء إنتاجي |
+| `npm run verify` | typecheck + lint + test + build معًا |
+
+> CI على GitHub Actions يشغّل نفس الفحوص على كل push/PR (`.github/workflows/ci.yml`) بدون أي خطوة نشر.
+
 ---
 
 ## متغيرات البيئة
@@ -217,7 +230,7 @@ npm test
 
 ## المساهمة
 
-1. اعمل على فرع ميزة/إصلاح متفرّع من فرع التطوير (`multitenant`) ولا تدفع مباشرة إلى `main`.
+1. اعمل على فرع ميزة/إصلاح متفرّع من فرع التطوير (`multitenant`) ولا تدفع مباشرة إلى `main` — التفاصيل في [CONTRIBUTING.md](CONTRIBUTING.md) وسياسة الأمان في [SECURITY.md](SECURITY.md).
 2. اتبع [Conventional Commits](https://www.conventionalcommits.org/) في رسائل الالتزام، مثل `feat(subjects): ...` أو `fix(payments): ...`.
 3. قبل فتح Pull Request شغّل: `npx tsc --noEmit`، `npm run lint`، `npm test`، `npm run build`.
 4. أي تعديل على قاعدة البيانات يجب أن يكون **idempotent وغير مدمّر**، ويُضاف إلى `supabase/migrations/` مع تحديث ترتيب `scripts/staging-migrate.ps1` واختبارات `tests/staging-artifacts.test.mjs` عند الحاجة، وتوثيق الخطوة في [supabase/README.md](supabase/README.md).
@@ -229,6 +242,7 @@ npm test
 ## التوثيق
 
 - [docs/README.md](docs/README.md) — فهرس التوثيق.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — المعمارية والتدفقات وMulti-Tenancy.
 - [docs/SETUP.md](docs/SETUP.md) — تشغيل Supabase خطوة بخطوة.
 - [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) — شرح الجداول والـ RLS.
 - [docs/MULTITENANT_MIGRATION.md](docs/MULTITENANT_MIGRATION.md) — خطة الترحيل متعدد المستأجرين.
@@ -236,5 +250,6 @@ npm test
 - [docs/MVP_SPEC.md](docs/MVP_SPEC.md) · [docs/BUSINESS_MODEL.md](docs/BUSINESS_MODEL.md) · [docs/UI_DESIGN_SYSTEM.md](docs/UI_DESIGN_SYSTEM.md)
 - [supabase/README.md](supabase/README.md) — قاعدة البيانات وترتيب الترحيل.
 - [tests/README.md](tests/README.md) — دليل الاختبارات.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — دليل المساهمة · [SECURITY.md](SECURITY.md) — السياسة الأمنية.
 - [docs/reports/](docs/reports/) — تقارير المراجعة الأمنية والجاهزية (مرجع تاريخي).
 - [business-proposal/](business-proposal/) — عرض الأعمال.
