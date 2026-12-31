@@ -144,6 +144,39 @@ test("parsePaymobAmountCents accepts only positive integer piaster amounts", () 
   assert.equal(parsePaymobAmountCents("999999999999999999999"), null);
 });
 
+test("classifyPaymobTransaction never confirms refunded, voided or child transactions", () => {
+  const base = {
+    success: "true",
+    pending: "false",
+    error_occured: "false",
+    is_refunded: "false",
+    is_voided: "false",
+    has_parent_transaction: "false",
+  };
+  assert.deepEqual(classifyPaymobTransaction(base), { action: "confirm" });
+  assert.deepEqual(classifyPaymobTransaction({ ...base, success: true, pending: false }), { action: "confirm" });
+
+  // Explicit refund/void flags take precedence over success=true.
+  assert.deepEqual(classifyPaymobTransaction({ ...base, is_refunded: "true" }), { action: "refund" });
+  assert.deepEqual(classifyPaymobTransaction({ ...base, is_refunded: true }), { action: "refund" });
+  assert.deepEqual(classifyPaymobTransaction({ ...base, is_voided: "True" }), { action: "void" });
+
+  // Child transactions (refund/void/capture) must never confirm an order.
+  assert.deepEqual(classifyPaymobTransaction({ ...base, has_parent_transaction: "true" }), {
+    action: "ignore",
+    reason: "child_transaction",
+  });
+  assert.deepEqual(classifyPaymobTransaction({ ...base, has_parent_transaction: true }), {
+    action: "ignore",
+    reason: "child_transaction",
+  });
+
+  assert.equal(classifyPaymobTransaction({ ...base, pending: "true" }).reason, "pending");
+  assert.equal(classifyPaymobTransaction({ ...base, error_occured: "true" }).reason, "error");
+  assert.equal(classifyPaymobTransaction({ ...base, success: "false" }).reason, "not_successful");
+  assert.equal(classifyPaymobTransaction({}).reason, "not_successful");
+});
+
 test("Paymob wiring: reference bound server-side only, amount checked on confirm", () => {
   const payments = read("src", "app", "actions", "payments.ts");
   const paymob = read("src", "lib", "paymob.ts");
@@ -164,6 +197,17 @@ test("Paymob wiring: reference bound server-side only, amount checked on confirm
   assert.match(webhook, /confirmPaymobOrder\(String\(flat\.order \?\? ""\), String\(flat\.id \?\? ""\), amountCents\)/);
   assert.match(callback, /parsePaymobAmountCents\(flat\.amount_cents\)/);
   assert.match(callback, /confirmPaymobOrder\(String\(flat\.order \?\? ""\), String\(flat\.id \?\? ""\), amountCents\)/);
+
+  // Refund/void callbacks are classified before confirmation and only flag the order.
+  for (const route of [webhook, callback]) {
+    assert.match(route, /classifyPaymobTransaction\(flat\)/);
+    assert.match(route, /markPaymobOrderRefunded\(/);
+    assert.match(route, /event\.action === "refund" \|\| event\.action === "void"/);
+    assert.doesNotMatch(route, /const success = String\(flat\.success\)/);
+  }
+  assert.match(paymob, /export async function markPaymobOrderRefunded\(/);
+  assert.match(paymob, /admin\.rpc\("mark_online_order_refunded"/);
+  assert.match(paymob, /p_kind: kind/);
 });
 
 test("SQL patch: Paymob reference binding is service-role only and the paid amount is verified", () => {
@@ -177,6 +221,19 @@ test("SQL patch: Paymob reference binding is service-role only and the paid amou
   // create_order must never accept a client-supplied Paymob reference.
   assert.match(sql, /case when p_payment_method = 'paymob' then null else nullif\(trim\(p_payment_reference\), ''\) end/);
   assert.match(sql, /revoke all on function public\.create_order\(uuid, public\.payment_method, text, text, text\) from public, anon/);
+});
+
+test("SQL patch: refund/void flagging is service-role only, idempotent and blocks reconfirmation", () => {
+  const sql = read("..", "supabase", "patch_paymob_refund_void.sql");
+  assert.match(sql, /create or replace function public\.mark_online_order_refunded\(\s*p_paymob_order_id text,\s*p_transaction_id text default null,\s*p_kind text default 'refund'\s*\)/);
+  assert.match(sql, /if v_order\.status = 'refunded' then\s+return v_order;/);
+  assert.match(sql, /if v_order\.status not in \('paid', 'pending'\) then/);
+  assert.match(sql, /for update;/);
+  assert.match(sql, /set status = 'refunded'/);
+  assert.doesNotMatch(sql, /delete from public\.enrollments/i);
+  assert.match(sql, /if v_order\.status = 'refunded' then\s+raise exception 'Order was refunded or voided';/);
+  assert.match(sql, /revoke all on function public\.mark_online_order_refunded\(text, text, text\) from public, anon, authenticated/);
+  assert.match(sql, /grant execute on function public\.mark_online_order_refunded\(text, text, text\) to service_role/);
 });
 
 test("PostgreSQL: payment RPC hardening holds on the patched database", (t) => {

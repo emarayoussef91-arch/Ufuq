@@ -2,14 +2,54 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import CourseCard from "@/components/CourseCard";
 import CategoryIcon from "@/components/CategoryIcon";
+import Icon from "@/components/ui/Icon";
 import { getPublicCategories, getPublicPublishedCourses } from "@/lib/public-queries";
 import { filterPublicCourses } from "@/lib/public-filter";
 import { formatCoursesCount } from "@/lib/format";
 import { SITE_NAME } from "@/lib/site-url";
+import type { CourseCardData } from "@/lib/types";
 
 export const revalidate = 60;
 
-type SearchParams = Promise<{ q?: string; category?: string }>;
+type SearchParams = Promise<{ q?: string; category?: string; sort?: string }>;
+
+type SortKey = "newest" | "price-asc" | "price-desc" | "lessons-desc";
+
+const SORT_OPTIONS: Array<{ value: SortKey; label: string }> = [
+  { value: "newest", label: "الأحدث" },
+  { value: "price-asc", label: "الأقل سعرًا" },
+  { value: "price-desc", label: "الأعلى سعرًا" },
+  { value: "lessons-desc", label: "الأكثر دروسًا" },
+];
+
+function resolveSort(value?: string): SortKey {
+  return SORT_OPTIONS.some((option) => option.value === value) ? (value as SortKey) : "newest";
+}
+
+function newestTime(course: CourseCardData): number {
+  const raw = course.published_at ?? course.created_at;
+  const time = raw ? new Date(raw).getTime() : 0;
+  return Number.isFinite(time) ? time : 0;
+}
+
+function sortCourses(courses: CourseCardData[], sort: SortKey): CourseCardData[] {
+  const list = [...courses];
+  if (sort === "price-asc") return list.sort((a, b) => Number(a.price) - Number(b.price) || newestTime(b) - newestTime(a));
+  if (sort === "price-desc") return list.sort((a, b) => Number(b.price) - Number(a.price) || newestTime(b) - newestTime(a));
+  if (sort === "lessons-desc") {
+    return list.sort((a, b) => b.lessons_count - a.lessons_count || newestTime(b) - newestTime(a));
+  }
+  return list.sort((a, b) => newestTime(b) - newestTime(a));
+}
+
+function coursesHref(params: { q?: string; category?: string; sort?: SortKey }): string {
+  const query = new URLSearchParams();
+  if (params.q?.trim()) query.set("q", params.q.trim());
+  if (params.category) query.set("category", params.category);
+  if (params.sort && params.sort !== "newest") query.set("sort", params.sort);
+  const qs = query.toString();
+  return qs ? `/courses?${qs}` : "/courses";
+}
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const { category = "", q = "" } = await searchParams;
@@ -35,15 +75,20 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 }
 
 export default async function CoursesPage({ searchParams }: { searchParams: SearchParams }) {
-  const { q = "", category = "" } = await searchParams;
+  const { q = "", category = "", sort: rawSort } = await searchParams;
+  const sort = resolveSort(rawSort);
+  const cleanQuery = q.trim();
   const [categories, courses] = await Promise.all([
     getPublicCategories(),
     getPublicPublishedCourses(),
   ]);
-  const filtered = filterPublicCourses(courses, categories, {
-    q,
-    categorySlug: category || undefined,
-  });
+  const filtered = sortCourses(
+    filterPublicCourses(courses, categories, {
+      q,
+      categorySlug: category || undefined,
+    }),
+    sort,
+  );
 
   const activeCategory = categories.find((c) => c.slug === category);
 
@@ -86,6 +131,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             className="flex max-w-xl items-center gap-2 rounded-uf-lg border border-uf-border-strong bg-uf-surface p-2 shadow-uf-sm transition-[border-color,box-shadow] duration-200 focus-within:border-uf-brand focus-within:ring-4 focus-within:ring-uf-brand/15"
           >
             {category && <input type="hidden" name="category" value={category} />}
+            {sort !== "newest" && <input type="hidden" name="sort" value={sort} />}
             <label htmlFor="courses-search" className="sr-only">
               ابحث بالاسم أو الوصف
             </label>
@@ -113,7 +159,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
 
           <nav aria-label="تصفية حسب المادة" className="flex flex-wrap gap-2">
             <Link
-              href={`/courses${q ? `?q=${encodeURIComponent(q)}` : ""}`}
+              href={coursesHref({ q: cleanQuery, sort })}
               aria-current={!category ? "page" : undefined}
               className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-bold transition-[border-color,background-color,color,box-shadow] duration-200 ${
                 !category
@@ -124,14 +170,11 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
               الكل
             </Link>
             {categories.map((cat) => {
-              const params = new URLSearchParams();
-              params.set("category", cat.slug);
-              if (q) params.set("q", q);
               const isActive = category === cat.slug;
               return (
                 <Link
                   key={cat.id}
-                  href={`/courses?${params.toString()}`}
+                  href={coursesHref({ q: cleanQuery, category: cat.slug, sort })}
                   aria-current={isActive ? "page" : undefined}
                   className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-bold transition-[border-color,background-color,color,box-shadow] duration-200 ${
                     isActive
@@ -145,6 +188,66 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
               );
             })}
           </nav>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-uf-ink-3">
+                <Icon name="layers" className="h-4 w-4" />
+                ترتيب:
+              </span>
+              <nav aria-label="ترتيب الكورسات" className="flex flex-wrap gap-1.5">
+                {SORT_OPTIONS.map((option) => {
+                  const active = sort === option.value;
+                  return (
+                    <Link
+                      key={option.value}
+                      href={coursesHref({ q: cleanQuery, category: category || undefined, sort: option.value })}
+                      aria-current={active ? "true" : undefined}
+                      className={`inline-flex min-h-[36px] items-center rounded-full px-3 py-1 text-xs font-bold transition-[border-color,background-color,color] duration-200 ${
+                        active
+                          ? "border border-uf-brand/30 bg-uf-brand-soft text-uf-brand-ink"
+                          : "border border-uf-border bg-uf-surface text-uf-ink-2 hover:border-uf-brand hover:text-uf-brand-ink"
+                      }`}
+                    >
+                      {option.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+            <span className="text-[11.5px] font-bold text-uf-ink-3">
+              {formatCoursesCount(filtered.length, "لا توجد نتائج")}
+            </span>
+          </div>
+
+          {(cleanQuery || activeCategory) && (
+            <div className="flex flex-wrap items-center gap-2 rounded-uf-lg border border-uf-border bg-uf-surface px-3.5 py-2.5 text-xs font-bold text-uf-ink-2 shadow-uf-xs">
+              <span className="text-uf-ink-3">الفلاتر النشطة:</span>
+              {cleanQuery && (
+                <Link
+                  href={coursesHref({ category: category || undefined, sort })}
+                  aria-label={`مسح البحث: ${cleanQuery}`}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-uf-brand-soft px-2.5 py-1 text-uf-brand-ink transition-colors hover:bg-uf-brand hover:text-white"
+                >
+                  بحث: {cleanQuery}
+                  <span aria-hidden="true">×</span>
+                </Link>
+              )}
+              {activeCategory && (
+                <Link
+                  href={coursesHref({ q: cleanQuery, sort })}
+                  aria-label={`مسح تصنيف: ${activeCategory.name}`}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-uf-teal-soft px-2.5 py-1 text-uf-teal-ink transition-colors hover:bg-uf-teal hover:text-white"
+                >
+                  {activeCategory.name}
+                  <span aria-hidden="true">×</span>
+                </Link>
+              )}
+              <Link href="/courses" className="ms-auto text-uf-ink-3 underline decoration-uf-border-strong underline-offset-4 transition-colors hover:text-uf-ink">
+                مسح الكل
+              </Link>
+            </div>
+          )}
         </div>
 
         {filtered.length === 0 ? (
@@ -165,7 +268,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             </Link>
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="uf-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((course) => (
               <CourseCard key={course.id} course={course} />
             ))}

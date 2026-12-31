@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+
+const NOOP_SUBSCRIBE = () => () => {};
 
 type ModalSize = "sm" | "md" | "lg";
 
@@ -35,14 +37,15 @@ export default function Modal({
   size = "md",
   closeLabel = "إغلاق",
 }: ModalProps) {
-  const [mounted, setMounted] = useState(false);
+  // Portal can only render on the client; the server snapshot stays `false`.
+  const mounted = useSyncExternalStore(
+    NOOP_SUBSCRIBE,
+    () => true,
+    () => false
+  );
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descId = useId();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {

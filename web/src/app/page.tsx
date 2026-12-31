@@ -5,6 +5,7 @@ import CategoryIcon from "@/components/CategoryIcon";
 import JsonLd from "@/components/JsonLd";
 import Reveal from "@/components/Reveal";
 import TeacherAvatar from "@/components/TeacherAvatar";
+import Icon, { type IconName } from "@/components/ui/Icon";
 import {
   getPublicCategories,
   getPublicPublishedCourses,
@@ -37,6 +38,50 @@ const STEP_TONES = [
   "bg-uf-brand-soft text-uf-brand-ink",
   "bg-uf-teal-soft text-uf-teal-ink",
   "bg-uf-gold-soft text-uf-gold-ink",
+];
+
+const PLATFORM_BENEFITS: Array<{
+  icon: IconName;
+  title: string;
+  description: string;
+  tone: string;
+}> = [
+  {
+    icon: "bookOpen",
+    title: "محتوى منظّم خطوة بخطوة",
+    description: "فيديوهات وملفات PDF ودروس نصية مرتبة في أقسام واضحة، تقدر تتتبعها من أول درس لآخره.",
+    tone: "bg-uf-brand-soft text-uf-brand-ink",
+  },
+  {
+    icon: "clipboard",
+    title: "امتحانات وواجبات تفاعلية",
+    description: "تدريبات واختبارات دورية بتصحيح ومتابعة لمستواك، وتقدر تراجع إجاباتك بعد الاعتماد.",
+    tone: "bg-uf-teal-soft text-uf-teal-ink",
+  },
+  {
+    icon: "live",
+    title: "حصص وبث مباشر",
+    description: "جلسات مباشرة مع مدرسك للأسئلة والمراجعات، مع مواعيد واضحة وروابط حضور آمنة.",
+    tone: "bg-uf-gold-soft text-uf-gold-ink",
+  },
+  {
+    icon: "graduation",
+    title: "شهادة إتمام موثّقة",
+    description: "بعد إكمال متطلبات الكورس تستحق شهادة إتمام برقم تحقق إلكتروني تقدر تشاركه بثقة.",
+    tone: "bg-uf-teal-soft text-uf-teal-ink",
+  },
+  {
+    icon: "chart",
+    title: "تقدمك ودرجاتك أمامك",
+    description: "نسبة إنجازك، دروسك المكتملة، ونتائج امتحاناتك كلها في لوحة واحدة تساعدك تكمل.",
+    tone: "bg-uf-brand-soft text-uf-brand-ink",
+  },
+  {
+    icon: "shield",
+    title: "دفع وتفعيل بطريقة آمنة",
+    description: "طرق دفع متعددة وإيصال واضح، وفريق أُفُق بيراجع الطلب ويفعّل الكورس بعد التأكيد.",
+    tone: "bg-uf-gold-soft text-uf-gold-ink",
+  },
 ];
 
 function ArrowIcon({ className = "h-4 w-4" }: { className?: string }) {
@@ -442,6 +487,34 @@ export default async function Home() {
               })}
             </div>
           )}
+        </Reveal>
+      </section>
+
+      {/* ============ Why Ufuq (real platform capabilities) ============ */}
+      <section className="bg-uf-canvas pb-14 pt-2 sm:pb-16 lg:pb-20">
+        <Reveal className="mx-auto max-w-6xl px-4 sm:px-6">
+          <SectionHeading
+            eyebrow="ليه أُفُق؟"
+            title="كل اللي تحتاجه للتفوق في مكان واحد"
+            description="أدوات تعليمية حقيقية مصممة تساعدك تتعلم بانتظام، تتابع مستواك، وتوصل لهدفك."
+          />
+          <div className="uf-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {PLATFORM_BENEFITS.map((benefit) => (
+              <article
+                key={benefit.title}
+                className="uf-card-glow group rounded-uf-xl border border-uf-border bg-uf-surface p-5 shadow-uf-xs"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`grid h-12 w-12 place-items-center rounded-[15px] transition-transform duration-200 ease-uf group-hover:scale-105 ${benefit.tone}`}
+                >
+                  <Icon name={benefit.icon} className="h-[22px] w-[22px]" />
+                </span>
+                <h3 className="mt-4 text-[16px] font-extrabold leading-snug text-uf-ink">{benefit.title}</h3>
+                <p className="mt-2 text-[13.5px] font-medium leading-[1.85] text-uf-ink-2">{benefit.description}</p>
+              </article>
+            ))}
+          </div>
         </Reveal>
       </section>
 

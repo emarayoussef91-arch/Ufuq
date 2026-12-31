@@ -3,18 +3,21 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getAdminOverview } from "@/lib/dashboard-queries";
+import SidebarNav, { type SidebarNavItem } from "@/components/SidebarNav";
 
-const nav = [
-  { href: "/admin", label: "نظرة عامة", icon: "📊" },
-  { href: "/admin/orders", label: "طلبات الشراء", icon: "🧾", badge: "pendingOrders" as const },
-  { href: "/admin/courses", label: "مراجعة الكورسات", icon: "📚", badge: "pendingCourses" as const },
-  { href: "/admin/teachers", label: "المدرسون", icon: "👨‍🏫", badge: "pendingTeachers" as const },
-  { href: "/admin/assignments", label: "الواجبات والتسليمات", icon: "📋" },
-  { href: "/admin/reports", label: "تقارير الدرجات", icon: "📈" },
-  { href: "/admin/payouts", label: "التحويلات", icon: "💸" },
-  { href: "/admin/coupons", label: "الكوبونات", icon: "🎟️" },
-  { href: "/admin/announcements", label: "إعلانات الإدارة", icon: "📢" },
-  { href: "/admin/settings", label: "بيانات الدفع", icon: "💳" },
+type AdminBadgeKey = "pendingOrders" | "pendingCourses" | "pendingTeachers";
+
+const nav: Array<Omit<SidebarNavItem, "badge"> & { badgeKey?: AdminBadgeKey }> = [
+  { href: "/admin", label: "نظرة عامة", icon: "layout", exact: true },
+  { href: "/admin/orders", label: "طلبات الشراء", icon: "walletCard", badgeKey: "pendingOrders" },
+  { href: "/admin/courses", label: "مراجعة الكورسات", icon: "bookOpen", badgeKey: "pendingCourses" },
+  { href: "/admin/teachers", label: "المدرسون", icon: "users", badgeKey: "pendingTeachers" },
+  { href: "/admin/assignments", label: "الواجبات والتسليمات", icon: "clipboard" },
+  { href: "/admin/reports", label: "تقارير الدرجات", icon: "chart" },
+  { href: "/admin/payouts", label: "التحويلات", icon: "wallet" },
+  { href: "/admin/coupons", label: "الكوبونات", icon: "ticket" },
+  { href: "/admin/announcements", label: "إعلانات الإدارة", icon: "megaphone" },
+  { href: "/admin/settings", label: "بيانات الدفع", icon: "settings" },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -23,6 +26,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!session) redirect("/login?next=/admin");
   if (session.profile.role !== "admin") redirect("/dashboard");
   const overview = await getAdminOverview();
+  const navItems: SidebarNavItem[] = nav.map(({ badgeKey, ...item }) => ({
+    ...item,
+    badge: badgeKey ? overview[badgeKey] : undefined,
+  }));
 
   return (
     <div className="bg-uf-canvas">
@@ -55,26 +62,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
           <aside className="h-fit rounded-uf-xl border border-uf-border bg-uf-surface p-2 shadow-uf-xs lg:sticky lg:top-20">
-            <nav
-              aria-label="تنقل لوحة الإدارة"
-              className="flex flex-row gap-1 overflow-x-auto overscroll-x-contain px-0.5 py-0.5 lg:flex-col lg:overflow-visible"
-            >
-              {nav.map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  className="flex min-h-[44px] shrink-0 touch-manipulation items-center gap-2.5 whitespace-nowrap rounded-[11px] px-3 py-2.5 text-sm font-bold text-uf-ink-2 transition-colors duration-200 hover:bg-uf-brand-soft hover:text-uf-brand-ink"
-                >
-                  <span>{n.icon}</span>
-                  <span className="flex-1">{n.label}</span>
-                  {n.badge && overview[n.badge] > 0 && (
-                    <span className="rounded-full bg-uf-gold-soft px-2 py-0.5 text-[11px] font-extrabold text-uf-warning">
-                      {overview[n.badge]}
-                    </span>
-                  )}
-                </Link>
-              ))}
-            </nav>
+            <SidebarNav items={navItems} ariaLabel="تنقل لوحة الإدارة" />
             {session.isDemo && (
               <p className="mt-3 rounded-[11px] bg-uf-warning-soft px-3 py-2.5 text-[11px] font-semibold leading-5 text-uf-warning">
                 🧪 وضع تجريبي — البيانات للعرض فقط، والإجراءات بتتفعّل بعد ربط Supabase.

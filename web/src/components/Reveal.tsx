@@ -27,8 +27,9 @@ export default function Reveal({ children, className = "", delay = 0 }: RevealPr
       typeof IntersectionObserver === "undefined" ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      setVisible(true);
-      return;
+      // Reveal on the next frame instead of synchronously inside the effect.
+      const frame = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(frame);
     }
 
     const observer = new IntersectionObserver(

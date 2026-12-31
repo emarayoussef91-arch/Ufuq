@@ -3,6 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
+
   /* Legacy variables — kept as aliases so existing pages keep working */
   --background: #f5f7fb;
   --foreground: #101d36;
@@ -165,6 +167,13 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* Refined heading rhythm while preserving Arabic line wrapping */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 /* Accessible visible keyboard focus across controls */
 :focus-visible {
   outline: 2px solid var(--brand);
@@ -309,6 +318,35 @@ body {
 
 .dark .text-slate-400 {
   color: #a9b9cf;
+}
+
+/*
+ * Fixed navy bands (hero / CTA / page headers) are intentionally dark in both
+ * themes. White CTAs and floating badges inside them must stay white in dark
+ * mode instead of inheriting the adaptive `.dark .bg-white` surface colour.
+ */
+.dark .uf-band .bg-white {
+  background-color: #ffffff;
+}
+
+/*
+ * Certificates are always printed/displayed as a light document. Pin the
+ * semantic tokens inside the certificate so dark-mode token overrides never
+ * wash out gold/blue text on its white background.
+ */
+.cert-print-area {
+  color-scheme: light;
+  --uf-brand-ink: #1d56db;
+  --uf-warning: #b86e07;
+  --uf-warning-soft: #fdf3e3;
+  --uf-teal-ink: #0c7166;
+  --uf-teal: #17a99a;
+  --uf-gold: #f2b84b;
+  --uf-gold-soft: #fdf4e3;
+  --uf-border: #e3e8f0;
+  --uf-navy-950: #081224;
+  --uf-navy-900: #0b172c;
+  --uf-navy-800: #101f3a;
 }
 
 /* الخلفيات البيضاء الأساسية للكروت والهيدر */

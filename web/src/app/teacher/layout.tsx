@@ -3,13 +3,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { roleHome } from "@/lib/demo-auth";
+import SidebarNav, { type SidebarNavItem } from "@/components/SidebarNav";
 
-const nav = [
-  { href: "/teacher", label: "نظرة عامة", icon: "📊" },
-  { href: "/teacher/reports", label: "تقارير الدرجات", icon: "📈" },
-  { href: "/teacher/courses/new", label: "كورس جديد", icon: "➕" },
-  { href: "/teacher/earnings", label: "الأرباح والتحويلات", icon: "💰" },
-  { href: "/teacher/profile", label: "بيانات المدرس", icon: "👤" },
+const nav: SidebarNavItem[] = [
+  { href: "/teacher", label: "نظرة عامة", icon: "layout", exact: true },
+  { href: "/teacher/reports", label: "تقارير الدرجات", icon: "chart" },
+  { href: "/teacher/courses/new", label: "كورس جديد", icon: "plus" },
+  { href: "/teacher/earnings", label: "الأرباح والتحويلات", icon: "wallet" },
+  { href: "/teacher/profile", label: "بيانات المدرس", icon: "user" },
 ];
 
 export default async function TeacherLayout({ children }: { children: React.ReactNode }) {
@@ -51,21 +52,7 @@ export default async function TeacherLayout({ children }: { children: React.Reac
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
           <aside className="h-fit rounded-uf-xl border border-uf-border bg-uf-surface p-2 shadow-uf-xs lg:sticky lg:top-20">
-            <nav
-              aria-label="تنقل لوحة المدرس"
-              className="flex flex-row gap-1 overflow-x-auto overscroll-x-contain px-0.5 py-0.5 lg:flex-col lg:overflow-visible"
-            >
-              {nav.map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  className="flex min-h-[44px] shrink-0 touch-manipulation items-center gap-2.5 whitespace-nowrap rounded-[11px] px-3 py-2.5 text-sm font-bold text-uf-ink-2 transition-colors duration-200 hover:bg-uf-brand-soft hover:text-uf-brand-ink"
-                >
-                  <span>{n.icon}</span>
-                  {n.label}
-                </Link>
-              ))}
-            </nav>
+            <SidebarNav items={nav} ariaLabel="تنقل لوحة المدرس" />
             {session.isDemo && (
               <p className="mt-3 rounded-[11px] bg-uf-warning-soft px-3 py-2.5 text-[11px] font-semibold leading-5 text-uf-warning">
                 🧪 وضع تجريبي — التعديلات بتتفعّل بعد ربط Supabase.

@@ -40,8 +40,9 @@ export default function AnimatedCounter({
       typeof IntersectionObserver === "undefined" ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      setDisplay(value);
-      return;
+      // Keep the value in sync without animating (next frame avoids a sync setState in the effect).
+      const frame = requestAnimationFrame(() => setDisplay(value));
+      return () => cancelAnimationFrame(frame);
     }
 
     const observer = new IntersectionObserver(
