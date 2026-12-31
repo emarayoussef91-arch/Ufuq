@@ -3,7 +3,6 @@ import { createAdminClient, createServiceRoleClient } from "../supabase/admin.ts
 import { resolveTrustedTenantId } from "../utils/tenant.ts";
 import { adminEmails, emailHtml, escapeHtml, getSiteOrigin, sendEmail } from "./email.ts";
 import { parsePaymobAmountCents } from "../utils/paymob-amount.ts";
-import { classifyPaymobTransaction } from "../utils/paymob-event.ts";
 
 const PAYMOB_BASE = "https://accept.paymob.com/api";
 

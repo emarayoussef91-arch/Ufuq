@@ -463,7 +463,6 @@ function VideoBox({ lesson }: { lesson: Lesson }) {
   }
   return (
     <div className="aspect-video w-full bg-black">
-      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       <video src={url} controls controlsList="nodownload" className="h-full w-full" />
     </div>
   );

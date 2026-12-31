@@ -260,3 +260,9 @@ npm test
 - [CONTRIBUTING.md](CONTRIBUTING.md) — دليل المساهمة · [SECURITY.md](SECURITY.md) — السياسة الأمنية.
 - [docs/reports/](docs/reports/) — تقارير المراجعة الأمنية والجاهزية (مرجع تاريخي).
 - [business-proposal/](business-proposal/) — عرض الأعمال.
+
+---
+
+## الترخيص
+
+هذا المستودع مرخّص تحت **MIT** — راجع [LICENSE](LICENSE).

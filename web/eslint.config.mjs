@@ -8,6 +8,20 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Keep Prettier and ESLint from fighting over formatting.
   prettier,
+  {
+    rules: {
+      // Allow intentionally unused destructured values (e.g. stripping a join column).
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+          ignoreRestSiblings: true,
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

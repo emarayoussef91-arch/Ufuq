@@ -20,7 +20,6 @@ import type {
   AssignmentSubmission,
   Coupon,
   Course,
-  CourseDetail,
   CourseStatus,
   EnrollmentWithCourse,
   Lesson,
@@ -44,10 +43,6 @@ const DEMO_TEACHER_ID = DEMO_USERS.teacher.userId;
 // ============================================================
 //  بيانات تجريبية (تشتغل لما Supabase مش متظبط)
 // ============================================================
-
-function demoCourseCard(index: number) {
-  return demoCourses[index];
-}
 
 export const demoStudentOrders: Array<
   Order & {

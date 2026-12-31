@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { getAdminCoupons, getAdminCourses } from "@/lib/services/dashboard-queries";
-import { formatDate, formatPrice } from "@/lib/utils/format";
+import { formatDate } from "@/lib/utils/format";
 import { createCouponAction, deleteCouponAction, toggleCouponAction } from "@/app/admin/actions";
 
 type Search = Promise<{ msg?: string; err?: string }>;
