@@ -146,8 +146,9 @@ flowchart LR
 ```
 
 - اختبارات Node تغطي منطق المواد، التقارير، الامتحانات، الواجبات، الأمان، العزل، وترتيب ملفات الترحيل.
-- 9 اختبارات PostgreSQL حيّة تُتخطّى تلقائيًا بدون `PG_CONTAINER`.
-- CI على GitHub Actions يشغّل `typecheck` + `lint` + `test` + `build` على Node 22 لكل push/PR (بدون أي خطوة نشر).
+- 9 اختبارات PostgreSQL حيّة تُتخطّى تلقائيًا بدون `PG_CONTAINER`، وتُشغَّل كاملة على حاوية `ufuq-pg` المحلية (`docker compose up -d db`).
+- التنسيق موحّد عبر **Prettier** (`web/.prettierrc.json` + `web/.prettierignore`) مع `eslint-config-prettier` لمنع التعارض، وفحص `format:check` ضمن CI.
+- CI على GitHub Actions يشغّل `format:check` + `typecheck` + `lint` + `test` + `build` على Node 22 لكل push/PR (بدون أي خطوة نشر).
 - تفاصيل الاختبارات في [../tests/README.md](../tests/README.md).
 
 ---
@@ -155,5 +156,5 @@ flowchart LR
 ## 8) البناء والنشر
 
 - `Dockerfile` متعدد المراحل: `npm ci` → `next build` (مخرجات standalone) → صورة `node:22-alpine` تعمل عبر `docker/cluster.js` مع فحص صحي على `/api/health`.
-- `docker-compose.yml` يشغّل PostgreSQL محليًا (تهيئة من `docker/postgres-init/`) + التطبيق.
+- `docker-compose.yml` يشغّل PostgreSQL محليًا (`ufuq-pg`: `00_supabase_compat.sql` ثم `schema.sql` و`storage.sql` وكل `migrations/` مباشرةً من `supabase/`) + التطبيق.
 - النشر الإنتاجي يدوي ولا يوجد أي نشر تلقائي داخل المستودع.

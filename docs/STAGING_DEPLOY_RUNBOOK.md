@@ -71,11 +71,11 @@ POSTFLIGHT OK: 142 checks passed
 وللتأكد محليًا (بدون Supabase إنتاج):
 
 ```powershell
-cd web
-$env:PG_CONTAINER = "ufuq-db-1"
-npm.cmd test
-npx.cmd tsc --noEmit
-npm.cmd run build
+# من جذر المستودع — قاعدة Docker المحلية مهيأة بكل ملفات supabase/ بالترتيب
+docker compose up -d db
+$env:PG_CONTAINER = "ufuq-pg"
+npm test
+npm run verify   # format:check + typecheck + lint + test + build
 ```
 
 ---

@@ -31,18 +31,19 @@ npm test
 
 ## اختبارات PostgreSQL الحيّة
 
-عدد من الاختبارات في `phase1-security.test.mjs` و`security-audit.test.mjs` و`tenant-isolation.test.mjs` تُتخطّى تلقائيًا إلا إذا ضُبط متغير البيئة `PG_CONTAINER` (اسم حاوية PostgreSQL تعمل عليها ملفات `docker/postgres-init/`).
+عدد من الاختبارات في `phase1-security.test.mjs` و`security-audit.test.mjs` و`tenant-isolation.test.mjs` و`staging-artifacts.test.mjs` تُتخطّى تلقائيًا إلا إذا ضُبط متغير البيئة `PG_CONTAINER` (اسم حاوية PostgreSQL المحلية المهيأة بملفات `supabase/` بالترتيب الكامل — `ufuq-pg` في `docker-compose.yml`).
 
 ```powershell
-# مثال: تشغيل حاوية postgres محلية مهيأة بالسكربتات
-docker run -d --name ufuq-pg -e POSTGRES_PASSWORD=postgres -p 5432:5432 `
-  -v "${PWD}/docker/postgres-init:/docker-entrypoint-initdb.d:ro" postgres:16-alpine
-
+# من جذر المستودع: يهيّئ قاعدة محلية بكل schema/storage/migrations بالترتيب
+docker compose up -d db
 $env:PG_CONTAINER = "ufuq-pg"
-node --test tests/*.test.mjs
+npm test
 ```
 
-> بدون `PG_CONTAINER` تُتخطّى هذه الاختبارات (skipped) ولا تُعدّ فاشلة.
+> - الاختبارات تنفّذ SQL داخل الحاوية عبر `docker exec ... psql -U ufuq -d ufuq`، فلا تحتاج `psql` مثبتًا على الجهاز.
+> - لو عدّلت ملفات SQL بعد أول تهيئة: `docker compose down -v` ثم `docker compose up -d db` (بيانات محلية فقط).
+> - بدون `PG_CONTAINER` تُتخطّى هذه الاختبارات (skipped) ولا تُعدّ فاشلة.
+> - آخر تشغيل موثّق: 113 اختبارًا — 104 ناجح، 0 فاشل، 9 متخطاة بدون `PG_CONTAINER`؛ ومع `ufuq-pg` كل الاختبارات الحيّة تعمل.
 
 ## اختبارات التحميل
 

@@ -118,11 +118,13 @@ npm run dev
 | `npm run dev` | تشغيل سيرفر التطوير (Turbopack) على `http://localhost:3000` |
 | `npm run build` | بناء إنتاجي |
 | `npm run start` | تشغيل النسخة المبنية |
-| `npm run lint` | ESLint |
-| `npx tsc --noEmit` | فحص أنواع TypeScript |
+| `npm run lint` | ESLint (مع `eslint-config-prettier`) |
+| `npm run typecheck` | فحص أنواع TypeScript |
+| `npm run format` | تنسيق الكود بـ Prettier |
+| `npm run format:check` | التحقق من التنسيق دون تعديل |
 | `npm test` | تشغيل كل اختبارات `node:test` من `tests/` |
 
-- **VS Code:** افتح جذر المستودع؛ الإعدادات الموصى بها والإضافات وتكوينات التشغيل موجودة في `.vscode/`.
+- **VS Code:** افتح جذر المستودع؛ الإعدادات الموصى بها والإضافات وتكوينات التشغيل موجودة في `.vscode/` (التنسيق التلقائي عند الحفظ عبر Prettier وإصلاح ESLint).
 - **إعادة توليد عميل Supabase:** `web/src/lib/supabase/*` و`web/src/proxy.ts` تعتمد على متغيرات البيئة العامة فقط في المتصفح؛ `SUPABASE_SERVICE_ROLE_KEY` يُستخدم في السيرفر فقط.
 - **Docker محلي:**
 
@@ -131,7 +133,7 @@ npm run dev
   docker compose up --build
   ```
 
-  يبدأ خدمة PostgreSQL (مع تهيئة أولية من `docker/postgres-init/`) وتطبيق Next.js على `http://127.0.0.1:3000`. الفحص الصحي: `/api/health`.
+  يبدأ خدمة PostgreSQL (تهيئة أولية من `docker/postgres-init/00_supabase_compat.sql` ثم `supabase/schema.sql` و`supabase/storage.sql` وكل ملفات `supabase/migrations/` بالترتيب الموثق في [supabase/README.md](supabase/README.md)) وتطبيق Next.js على `http://127.0.0.1:3000`. الفحص الصحي: `/api/health`.
 - **اختبارات التحميل (k6):** موجودة في `tests/load/load.js` وتعمل في Demo Mode فقط؛ راجع [docs/STAGING_DEPLOY_RUNBOOK.md](docs/STAGING_DEPLOY_RUNBOOK.md).
 
 ### أوامر سريعة من جذر المستودع
@@ -141,9 +143,10 @@ npm run dev
 | `npm run dev` | تشغيل سيرفر التطوير |
 | `npm run typecheck` | فحص أنواع TypeScript |
 | `npm run lint` | ESLint |
+| `npm run format` · `npm run format:check` | تنسيق Prettier / التحقق منه |
 | `npm test` | اختبارات `node:test` من `tests/` |
 | `npm run build` | بناء إنتاجي |
-| `npm run verify` | typecheck + lint + test + build معًا |
+| `npm run verify` | format:check + typecheck + lint + test + build معًا |
 
 > CI على GitHub Actions يشغّل نفس الفحوص على كل push/PR (`.github/workflows/ci.yml`) بدون أي خطوة نشر.
 
@@ -200,15 +203,19 @@ npm test
 ```
 
 - الاختبارات تغطي: منطق المواد والتصنيفات، تنسيق التواريخ/الأسعار، صلاحيات Multi-Tenant، تحقق OTP، حماية Paymob وrefund/void، تقارير CSV، استيراد الكويزات (بما فيها Excel)، عزل RLS في SQL، وترتيب ملفات الترحيل.
-- **9 اختبارات PostgreSQL حيّة** يتم تخطيها تلقائيًا بدون قاعدة بيانات؛ لتشغيلها شغّل حاوية PostgreSQL بملفات `docker/postgres-init/` واضبط متغير البيئة `PG_CONTAINER` (راجع [tests/README.md](tests/README.md)).
-- **التحقق الكامل قبل الدمج:**
+- **9 اختبارات PostgreSQL حيّة** يتم تخطيها تلقائيًا بدون قاعدة بيانات؛ لتشغيلها:
 
   ```powershell
-  cd web
-  npx tsc --noEmit
-  npm run lint
+  docker compose up -d db              # يهيّئ القاعدة بكل ملفات supabase/ بالترتيب
+  $env:PG_CONTAINER = "ufuq-pg"        # اسم حاوية db في docker-compose.yml
   npm test
-  npm run build
+  ```
+
+  راجع [tests/README.md](tests/README.md) للتفاصيل.
+- **التحقق الكامل قبل الدمج (من جذر المستودع):**
+
+  ```powershell
+  npm run verify
   ```
 
 ---
@@ -232,7 +239,7 @@ npm test
 
 1. اعمل على فرع ميزة/إصلاح متفرّع من فرع التطوير (`multitenant`) ولا تدفع مباشرة إلى `main` — التفاصيل في [CONTRIBUTING.md](CONTRIBUTING.md) وسياسة الأمان في [SECURITY.md](SECURITY.md).
 2. اتبع [Conventional Commits](https://www.conventionalcommits.org/) في رسائل الالتزام، مثل `feat(subjects): ...` أو `fix(payments): ...`.
-3. قبل فتح Pull Request شغّل: `npx tsc --noEmit`، `npm run lint`، `npm test`، `npm run build`.
+3. قبل فتح Pull Request شغّل من جذر المستودع: `npm run verify` (تنسيق + typecheck + lint + test + build).
 4. أي تعديل على قاعدة البيانات يجب أن يكون **idempotent وغير مدمّر**، ويُضاف إلى `supabase/migrations/` مع تحديث ترتيب `scripts/staging-migrate.ps1` واختبارات `tests/staging-artifacts.test.mjs` عند الحاجة، وتوثيق الخطوة في [supabase/README.md](supabase/README.md).
 5. لا ترفع أسرارًا أو ملفات `.env` أو مخرجات بناء (`node_modules/`, `.next/`, ...) ولا تعِد كتابة تاريخ Git.
 6. حافظ على دعم RTL والعربية وتحديث التوثيق مع أي تغيير في الواجهة/السلوك.

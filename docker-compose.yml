@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:16-alpine
+    container_name: ufuq-pg
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-ufuq}
@@ -10,7 +11,25 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+      # Local Supabase compatibility stub + the real SQL files (single source of truth).
+      # Order matches $freshOrder in scripts/staging-migrate.ps1.
+      - ./docker/postgres-init/00_supabase_compat.sql:/docker-entrypoint-initdb.d/00_supabase_compat.sql:ro
+      - ./supabase/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./supabase/storage.sql:/docker-entrypoint-initdb.d/02_storage.sql:ro
+      - ./supabase/migrations/patch_exams_payments.sql:/docker-entrypoint-initdb.d/03_patch_exams_payments.sql:ro
+      - ./supabase/migrations/patch_quiz_review.sql:/docker-entrypoint-initdb.d/04_patch_quiz_review.sql:ro
+      - ./supabase/migrations/patch_platform_updates.sql:/docker-entrypoint-initdb.d/05_patch_platform_updates.sql:ro
+      - ./supabase/migrations/patch_settings.sql:/docker-entrypoint-initdb.d/06_patch_settings.sql:ro
+      - ./supabase/migrations/patch_visits.sql:/docker-entrypoint-initdb.d/07_patch_visits.sql:ro
+      - ./supabase/migrations/patch_assignments.sql:/docker-entrypoint-initdb.d/08_patch_assignments.sql:ro
+      - ./supabase/migrations/patch_live_sessions.sql:/docker-entrypoint-initdb.d/09_patch_live_sessions.sql:ro
+      - ./supabase/migrations/patch_audit_fixes.sql:/docker-entrypoint-initdb.d/10_patch_audit_fixes.sql:ro
+      - ./supabase/migrations/patch_full_platform.sql:/docker-entrypoint-initdb.d/11_patch_full_platform.sql:ro
+      - ./supabase/migrations/patch_multitenant.sql:/docker-entrypoint-initdb.d/12_patch_multitenant.sql:ro
+      - ./supabase/migrations/patch_tenant_enforcement.sql:/docker-entrypoint-initdb.d/13_patch_tenant_enforcement.sql:ro
+      - ./supabase/migrations/patch_security_audit.sql:/docker-entrypoint-initdb.d/14_patch_security_audit.sql:ro
+      - ./supabase/migrations/patch_paymob_refund_void.sql:/docker-entrypoint-initdb.d/15_patch_paymob_refund_void.sql:ro
+      - ./supabase/migrations/patch_add_science_category.sql:/docker-entrypoint-initdb.d/16_patch_add_science_category.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ufuq} -d ${POSTGRES_DB:-ufuq}"]
       interval: 5s

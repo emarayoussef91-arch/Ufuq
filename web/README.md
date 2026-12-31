@@ -21,9 +21,12 @@ npm run dev
 | `npm run dev` | تشغيل سيرفر التطوير |
 | `npm run build` | بناء إنتاجي (Next.js standalone) |
 | `npm run start` | تشغيل النسخة المبنية |
-| `npm run lint` | ESLint (flat config) |
-| `npx tsc --noEmit` | فحص أنواع TypeScript |
+| `npm run lint` | ESLint (flat config + `eslint-config-prettier`) |
+| `npm run typecheck` | فحص أنواع TypeScript (`tsc --noEmit`) |
+| `npm run format` · `npm run format:check` | تنسيق Prettier (`web/.prettierrc.json`) / التحقق منه |
 | `npm test` | تشغيل اختبارات `node:test` الموجودة في `../tests/` |
+
+> من جذر المستودع يمكنك تشغيل نفس الأوامر عبر `npm run <script>` (بما فيها `npm run verify` الذي يجمع format:check + typecheck + lint + test + build).
 
 ## بنية `src`
 

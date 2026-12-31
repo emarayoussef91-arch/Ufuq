@@ -48,17 +48,20 @@
 من **جذر المستودع**:
 
 ```powershell
-npm run verify   # typecheck + lint + test + build
+npm run verify   # format:check + typecheck + lint + test + build
 ```
 
 أو فرديًا:
 
 ```powershell
+npm run format:check
 npm run typecheck
 npm run lint
 npm test
 npm run build
 ```
+
+- التنسيق عبر **Prettier** (`npm run format` للإصلاح التلقائي) — الإعدادات في `web/.prettierrc.json` و`web/.prettierignore`، وESLint لا يتعارض معه بفضل `eslint-config-prettier`.
 
 - لا تُعدّل إعدادات لتعطيل فحص lint/typecheck لإخفاء أخطاء.
 - عند إضافة اختبار لاختبارات PostgreSQL الحيّة، تأكد أنه يُتخطّى بأمان بدون `PG_CONTAINER`.

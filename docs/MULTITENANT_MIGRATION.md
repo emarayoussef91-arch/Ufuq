@@ -51,7 +51,7 @@
 
 - `patch_grants.sql`: قديم/اختياري، معناه إنك لو شغّلت `schema.sql` من نسخة قديمة مفيهاش grants. **متشغّلوش** على تثبيت جديد لأن `schema.sql` الجديد فيه الـ grants، ولو شغّلته بعد `patch_multitenant.sql` ممكن يفشل/يرجّع grants قديمة.
 - `activate_teacher.sql`: أداة يدوية لترقية مدرس معيّن، مش migration.
-- `docker/postgres-init/` المحلي بيحمّل `schema.sql` + نسخة مختصرة `02_multitenant.sql` فقط؛ لو عايز تختبر كل الـ patches محليًا شغّل ملفات Supabase بالترتيب أعلاه بعد ما الكونتينر يقوم.
+- `docker-compose.yml` المحلي بيهيّئ حاوية `ufuq-pg` بكل ملفات `supabase/` بالترتيب الكامل (schema → storage → migrations) عن طريق التركيب المباشر من `supabase/`، فأي patch جديد لازم يتسجّل كمان في `docker-compose.yml` بجانب `scripts/staging-migrate.ps1`. للاختبارات الحيّة: `docker compose up -d db` ثم `$env:PG_CONTAINER = "ufuq-pg"; npm test`.
 - `patch_visits.sql` فيه سطر ترقية يدوي لإيميل مالك معيّن لـ admin — راجعه قبل الإنتاج ومتسيبوش لو مش عايز تغييرات بيانات غير متعلقة بالـ tenant.
 
 ---

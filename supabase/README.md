@@ -125,7 +125,23 @@ powershell -ExecutionPolicy Bypass -File .\scripts\staging-migrate.ps1 `
 
 ### 3) Docker محلي
 
-`docker-compose.yml` يربط `docker/postgres-init/` كتهيئة أولية لحاوية PostgreSQL المحلية (`00_supabase_compat.sql` ثم `01_schema.sql` ثم `02_multitenant.sql`). هذه التهيئة **للتشغيل والاختبار المحلي فقط** (نسخة مبسطة من schema + multitenant patch).
+`docker-compose.yml` يهيّئ حاوية PostgreSQL المحلية (`ufuq-pg`) بتركيب الملفات مباشرة من `supabase/` كمصدر وحيد للحقيقة:
+
+1. `docker/postgres-init/00_supabase_compat.sql` (أدوار + مخططا `auth` و`storage` المبسّطان للاختبار المحلي فقط).
+2. `supabase/schema.sql` ثم `supabase/storage.sql`.
+3. كل ملفات `supabase/migrations/` بالترتيب الموثق أعلاه (Fresh order) حتى `patch_add_science_category.sql`.
+
+لا توجد نسخ SQL مكررة داخل `docker/postgres-init/` بعد الآن؛ أي patch جديد يُضاف إلى `supabase/migrations/` ويُضاف سطره المقابل في `docker-compose.yml` مع تحديث `scripts/staging-migrate.ps1`. هذه التهيئة **للتشغيل والاختبار المحلي فقط**.
+
+لتشغيل اختبارات PostgreSQL الحيّة بعد التهيئة:
+
+```powershell
+docker compose up -d db
+$env:PG_CONTAINER = "ufuq-pg"
+npm test
+```
+
+> لو غيّرت ملفات SQL بعد أول تهيئة، أعد إنشاء الحجم المحلي: `docker compose down -v` ثم `docker compose up -d db` (بيانات محلية قابلة للحذف فقط).
 
 ## Diagnostics والصيانة
 
