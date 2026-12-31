@@ -1,0 +1,36 @@
+name: طلب ميزة
+description: اقتراح ميزة أو تحسين
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: المشكلة أو الحاجة
+      description: ما المشكلة التي تحلها هذه الميزة؟
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: الحل المقترح
+      description: كيف تتخيل الميزة؟
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: بدائل تم التفكير فيها
+  - type: dropdown
+    id: area
+    attributes:
+      label: المجال
+      multiple: true
+      options:
+        - الواجهة / تجربة المستخدم
+        - لوحة المدرّس
+        - لوحة الأدمن
+        - الامتحانات والواجبات
+        - المدفوعات
+        - قاعدة البيانات / RLS / Multi-tenant
+        - التوثيق والاختبارات
