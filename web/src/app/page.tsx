@@ -256,7 +256,62 @@ export default async function Home() {
           className="uf-orb absolute top-[38%] end-[42%] h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(242,184,75,0.14),transparent_72%)] blur-2xl"
           style={{ animationDelay: "-2s" }}
         />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-12 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-10 lg:pb-16 lg:pt-20">
+        <div className="relative">
+          {/* Sunrise backdrop: half sun + curved turquoise horizon (behind content) */}
+          <svg
+            aria-hidden="true"
+            focusable="false"
+            viewBox="0 0 1440 300"
+            preserveAspectRatio="xMidYMax slice"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[84px] w-full md:h-[104px] lg:h-[250px]"
+          >
+            <defs>
+              <linearGradient id="uf-sun-gradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#FFC247" />
+                <stop offset="1" stopColor="#FF8A3D" />
+              </linearGradient>
+              <radialGradient id="uf-sun-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stopColor="#FFB347" stopOpacity="0.42" />
+                <stop offset="0.55" stopColor="#FF8A3D" stopOpacity="0.16" />
+                <stop offset="1" stopColor="#FF8A3D" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id="uf-horizon-gradient" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stopColor="#5eddd2" stopOpacity="0" />
+                <stop offset="0.18" stopColor="#5eddd2" stopOpacity="0.85" />
+                <stop offset="0.5" stopColor="#8df2e3" />
+                <stop offset="0.82" stopColor="#5eddd2" stopOpacity="0.85" />
+                <stop offset="1" stopColor="#5eddd2" stopOpacity="0" />
+              </linearGradient>
+              <clipPath id="uf-sunrise-clip">
+                <path d="M0 246 C 320 190 520 190 720 228 C 920 266 1120 266 1440 210 L1440 0 L0 0 Z" />
+              </clipPath>
+            </defs>
+            <g clipPath="url(#uf-sunrise-clip)">
+              <g className="uf-sunrise-sun">
+                <circle cx="720" cy="228" r="190" fill="url(#uf-sun-glow)" />
+                <circle cx="720" cy="228" r="118" fill="url(#uf-sun-gradient)" />
+              </g>
+            </g>
+            <g className="uf-horizon-line">
+              <path
+                d="M0 246 C 320 190 520 190 720 228 C 920 266 1120 266 1440 210"
+                fill="none"
+                stroke="#5eddd2"
+                strokeOpacity="0.22"
+                strokeWidth="12"
+                strokeLinecap="round"
+              />
+              <path
+                d="M0 246 C 320 190 520 190 720 228 C 920 266 1120 266 1440 210"
+                fill="none"
+                stroke="url(#uf-horizon-gradient)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+            </g>
+          </svg>
+
+          <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-4 pb-12 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-10 lg:pb-16 lg:pt-20">
           <div className="min-w-0">
             <span className="uf-enter inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pe-4 ps-1.5 text-xs font-semibold text-[#cbd8ef] backdrop-blur sm:text-[12.5px]">
               <span aria-hidden="true" className="grid h-6 w-6 place-items-center rounded-full bg-uf-gold/20 text-uf-gold">
@@ -340,7 +395,7 @@ export default async function Home() {
               aria-hidden="true"
               className="pointer-events-none absolute left-1/2 top-1/2 h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(36,107,253,.55),transparent_65%)] blur-lg"
             />
-            <div className="relative rounded-uf-2xl border border-white/15 bg-white/[0.07] p-6 text-[#f3f6fc] shadow-[0_40px_90px_-30px_rgba(0,0,0,.7)] backdrop-blur-xl">
+            <div className="uf-float-soft relative rounded-uf-2xl border border-white/15 bg-white/[0.07] p-6 text-[#f3f6fc] shadow-[0_40px_90px_-30px_rgba(0,0,0,.7)] backdrop-blur-xl">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="text-[11.5px] font-bold text-[#8ab4ff]">مختارات أُفُق</p>
@@ -416,6 +471,7 @@ export default async function Home() {
               </span>
               80% أرباح للمدرس
             </div>
+          </div>
           </div>
         </div>
 
@@ -537,7 +593,7 @@ export default async function Home() {
               <p className="mt-1 text-sm font-medium text-uf-ink-2">المدرسون هيضيفوا كورساتهم قريبًا.</p>
             </div>
           ) : (
-            <div className="uf-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="uf-home-courses uf-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {featured.map((course) => (
                 <CourseCard key={course.id} course={course} />
               ))}
