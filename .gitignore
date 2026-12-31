@@ -1,3 +1,4 @@
+# Environment files (never commit real secrets)
 .env
 .env.*
 !.env.example
@@ -5,11 +6,25 @@
 
 web/.env.local
 
+# Dependencies
 node_modules/
+
+# Build outputs & caches
+.next/
+out/
 dist/
 build/
-.next/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# Local artifacts
 .vercel/
 backups/
+supabase/.temp/
+*.log
 
+# Editor / OS noise
+.idea/
 .DS_Store
+Thumbs.db
