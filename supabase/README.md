@@ -141,6 +141,7 @@ $env:PG_CONTAINER = "ufuq-pg"
 npm test
 ```
 
+> أول تهيئة تأخذ ~15 ثانية؛ انتظر حتى تصبح الحاوية `healthy` (`docker inspect --format '{{.State.Health.Status}}' ufuq-pg`) قبل تشغيل الاختبارات — الـ healthcheck يفحص TCP فلا يُعلن الجاهزية أثناء تطبيق ملفات SQL.
 > لو غيّرت ملفات SQL بعد أول تهيئة، أعد إنشاء الحجم المحلي: `docker compose down -v` ثم `docker compose up -d db` (بيانات محلية قابلة للحذف فقط).
 
 ## Diagnostics والصيانة

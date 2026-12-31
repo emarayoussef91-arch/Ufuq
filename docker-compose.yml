@@ -31,7 +31,9 @@ services:
       - ./supabase/migrations/patch_paymob_refund_void.sql:/docker-entrypoint-initdb.d/15_patch_paymob_refund_void.sql:ro
       - ./supabase/migrations/patch_add_science_category.sql:/docker-entrypoint-initdb.d/16_patch_add_science_category.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ufuq} -d ${POSTGRES_DB:-ufuq}"]
+      # Probe TCP so "healthy" only fires after init scripts finish and the final
+      # server starts (the temporary init server listens on the Unix socket only).
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-ufuq} -d ${POSTGRES_DB:-ufuq}"]
       interval: 5s
       timeout: 5s
       retries: 10
