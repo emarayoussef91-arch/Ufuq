@@ -3,6 +3,7 @@ type IconKey =
   | "atom"
   | "flask"
   | "dna"
+  | "microscope"
   | "book"
   | "language"
   | "landmark"
@@ -25,6 +26,10 @@ const ALIASES: Record<string, IconKey> = {
   dna: "dna",
   biology: "dna",
   "🧬": "dna",
+  microscope: "microscope",
+  science: "microscope",
+  sciences: "microscope",
+  "🔬": "microscope",
   book: "book",
   arabic: "book",
   "📖": "book",
@@ -118,6 +123,17 @@ export default function CategoryIcon({ icon, slug, className = "h-5 w-5" }: Cate
           <path d="M6 3c0 5 12 5 12 10s-12 5-12 8" />
           <path d="M18 3c0 5-12 5-12 10s12 5 12 8" />
           <path d="M8 6.5h8M7 10h10M7 14h10M8 17.5h8" />
+        </svg>
+      );
+    case "microscope":
+      return (
+        <svg {...shared}>
+          <path d="M6 18h8" />
+          <path d="M3 22h18" />
+          <path d="M14 22a7 7 0 1 0 0-14h-1" />
+          <path d="M9 14h2" />
+          <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
+          <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" />
         </svg>
       );
     case "book":

@@ -3,6 +3,7 @@ import UfuqLogo from "@/components/UfuqLogo";
 import { SUPPORT_EMAIL } from "@/lib/site-url";
 
 const FOOTER_LINKS = [
+  { href: "/subjects", label: "المواد الدراسية" },
   { href: "/courses", label: "كل الكورسات" },
   { href: "/teachers", label: "المدرسون" },
   { href: "/register?role=teacher", label: "سجّل كمدرس" },

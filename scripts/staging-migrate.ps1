@@ -103,13 +103,15 @@ try {
     "patch_multitenant.sql",
     "patch_tenant_enforcement.sql",
     "patch_security_audit.sql",
-    "patch_paymob_refund_void.sql"
+    "patch_paymob_refund_void.sql",
+    "patch_add_science_category.sql"
   )
   $upgradeOrder = @(
     "patch_multitenant.sql",
     "patch_tenant_enforcement.sql",
     "patch_security_audit.sql",
-    "patch_paymob_refund_void.sql"
+    "patch_paymob_refund_void.sql",
+    "patch_add_science_category.sql"
   )
 
   $applyOrder = if ($Mode -eq "fresh") { $freshOrder } else { $upgradeOrder }

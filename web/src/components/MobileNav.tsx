@@ -112,6 +112,7 @@ export default function MobileNav({
 
   const links: NavItem[] = [
     { href: "/", label: "الرئيسية", icon: "🏠" },
+    { href: "/subjects", label: "المواد الدراسية", icon: "🔬" },
     { href: "/courses", label: "الكورسات", icon: "📚" },
     { href: "/teachers", label: "المدرسون", icon: "👨‍🏫" },
     ...(isAuthenticated

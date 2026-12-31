@@ -12,10 +12,11 @@ export const demoCategories: Category[] = [
   { id: 2, name: "فيزياء", slug: "physics", icon: "⚛️", sort_order: 2 },
   { id: 3, name: "كيمياء", slug: "chemistry", icon: "🧪", sort_order: 3 },
   { id: 4, name: "أحياء", slug: "biology", icon: "🧬", sort_order: 4 },
-  { id: 5, name: "لغة عربية", slug: "arabic", icon: "📖", sort_order: 5 },
-  { id: 6, name: "لغة إنجليزية", slug: "english", icon: "🇬🇧", sort_order: 6 },
-  { id: 7, name: "تاريخ", slug: "history", icon: "🏛️", sort_order: 7 },
-  { id: 8, name: "برمجة", slug: "programming", icon: "💻", sort_order: 8 },
+  { id: 9, name: "العلوم", slug: "science", icon: "🔬", sort_order: 5 },
+  { id: 5, name: "لغة عربية", slug: "arabic", icon: "📖", sort_order: 6 },
+  { id: 6, name: "لغة إنجليزية", slug: "english", icon: "🇬🇧", sort_order: 7 },
+  { id: 7, name: "تاريخ", slug: "history", icon: "🏛️", sort_order: 8 },
+  { id: 8, name: "برمجة", slug: "programming", icon: "💻", sort_order: 9 },
 ];
 
 type DemoTeacher = CourseTeacher & {

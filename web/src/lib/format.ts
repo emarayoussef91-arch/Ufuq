@@ -60,6 +60,16 @@ export function formatCoursesCount(count: number, emptyLabel = "لا توجد ك
   });
 }
 
+export function formatSubjectsCount(count: number, emptyLabel = "لا توجد مواد"): string {
+  return arabicCount(count, {
+    zero: emptyLabel,
+    one: "مادة واحدة",
+    two: "مادتان",
+    few: (n) => `${n} مواد`,
+    many: (n) => `${n} مادة`,
+  });
+}
+
 export function formatYearsCount(count: number): string {
   return arabicCount(count, {
     zero: "حديث الخبرة",

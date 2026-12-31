@@ -20,6 +20,7 @@ export default function HeaderNav({ isAuthenticated, homeHref, homeLabel }: Head
 
   const links = [
     { href: "/", label: "الرئيسية" },
+    { href: "/subjects", label: "المواد" },
     { href: "/courses", label: "الكورسات" },
     { href: "/teachers", label: "المدرسون" },
     ...(isAuthenticated ? [{ href: homeHref, label: homeLabel }] : []),

@@ -870,13 +870,14 @@ insert into public.categories (name, slug, icon, sort_order) values
   ('فيزياء',         'physics',     'atom',       2),
   ('كيمياء',         'chemistry',   'flask',      3),
   ('أحياء',          'biology',     'dna',        4),
-  ('لغة عربية',      'arabic',      'book',       5),
-  ('لغة إنجليزية',   'english',     'language',   6),
-  ('لغة فرنسية',     'french',      'language',   7),
-  ('تاريخ',          'history',     'landmark',   8),
-  ('جغرافيا',        'geography',   'globe',      9),
-  ('فلسفة ومنطق',    'philosophy',  'brain',      10),
-  ('برمجة',          'programming', 'code',       11)
+  ('العلوم',         'science',     'microscope', 5),
+  ('لغة عربية',      'arabic',      'book',       6),
+  ('لغة إنجليزية',   'english',     'language',   7),
+  ('لغة فرنسية',     'french',      'language',   8),
+  ('تاريخ',          'history',     'landmark',   9),
+  ('جغرافيا',        'geography',   'globe',      10),
+  ('فلسفة ومنطق',    'philosophy',  'brain',      11),
+  ('برمجة',          'programming', 'code',       12)
 on conflict (slug) do nothing;
 
 -- ------------------------------------------------------------
