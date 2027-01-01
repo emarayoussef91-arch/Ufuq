@@ -4,6 +4,10 @@ node_modules
 out
 build
 coverage
+test-results
+playwright-report
+blob-report
+playwright/.cache
 
 # Generated / lock files
 package-lock.json

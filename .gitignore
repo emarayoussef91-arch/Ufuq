@@ -18,6 +18,12 @@ coverage/
 .turbo/
 *.tsbuildinfo
 
+# Playwright reports & caches
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
 # Local artifacts
 .vercel/
 backups/

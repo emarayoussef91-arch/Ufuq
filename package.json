@@ -15,6 +15,7 @@
     "format": "npm --prefix web run format",
     "format:check": "npm --prefix web run format:check",
     "test": "node --test tests/*.test.mjs",
+    "e2e": "npm --prefix web run e2e",
     "verify": "npm run format:check && npm run typecheck && npm run lint && npm test && npm run build"
   }
 }
