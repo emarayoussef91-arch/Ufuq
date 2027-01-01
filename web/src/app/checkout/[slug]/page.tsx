@@ -243,6 +243,15 @@ export default async function CheckoutPage({ params }: { params: Params }) {
           </div>
         ) : (
           <div className="space-y-5">
+            {!isSupabaseConfigured() && (
+              <div
+                role="note"
+                className="rounded-uf-xl border border-uf-warning/25 bg-uf-warning-soft px-5 py-4 text-sm font-semibold leading-[1.9] text-uf-warning"
+              >
+                🧪 وضع تجريبي: بيانات الدفع الظاهرة وهمية لأغراض الاختبار، وإرسال الطلب هنا لن يُنشئ
+                طلبًا حقيقيًا.
+              </div>
+            )}
             {rejectedOrderReason && (
               <div
                 role="note"

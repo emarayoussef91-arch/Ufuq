@@ -23,13 +23,28 @@ export const emptyPaymentSettings: PaymentSettings = {
   bank_iban: "",
 };
 
+/**
+ * بيانات دفع وهمية للـ Demo Mode فقط (بدون Supabase) عشان تجربة الشراء والاختبارات
+ * تشتغل من غير أي أرقام حقيقية أو أي احتمال لتحويل أموال.
+ */
+export const demoPaymentSettings: PaymentSettings = {
+  wallet_number: "01000000000",
+  wallet_name: "وضع تجريبي — مش رقم حقيقي",
+  instapay_address: "demo@ufuq.demo",
+  instapay_name: "أُفُق — وضع تجريبي",
+  bank_name: "بنك تجريبي",
+  bank_account_name: "أُفُق — وضع تجريبي",
+  bank_account_number: "0000000000000000",
+  bank_iban: "EG000000000000000000000000",
+};
+
 function clean(v: unknown): string {
   return typeof v === "string" ? v.trim() : "";
 }
 
 /** قراءة بيانات الدفع اليدوي من جدول site_settings (بترجع قيم فاضية لو الجدول لسه مش متفعّل) */
 export async function getPaymentSettings(): Promise<PaymentSettings> {
-  if (!isSupabaseConfigured()) return emptyPaymentSettings;
+  if (!isSupabaseConfigured()) return demoPaymentSettings;
   try {
     const supabase = await createClient();
     const { data, error } = await supabase

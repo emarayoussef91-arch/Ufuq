@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { getSession } from "@/lib/services/auth";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
 import LogoutButton from "@/components/layout/LogoutButton";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import MobileNav from "@/components/layout/MobileNav";
@@ -10,7 +9,8 @@ import { getUnreadNotificationCount } from "@/lib/services/notifications";
 import { buttonClasses } from "@/components/ui/Button";
 
 export default async function Header() {
-  const session = isSupabaseConfigured() ? await getSession() : null;
+  // getSession بتتعامل مع الوضعين: Supabase الحقيقي و Demo Mode (كوكي الدور).
+  const session = await getSession();
   const role = session?.profile.role;
   const homeHref = role === "admin" ? "/admin" : role === "teacher" ? "/teacher" : "/dashboard";
   const homeLabel =

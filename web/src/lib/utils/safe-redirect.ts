@@ -7,6 +7,8 @@ const APPROVED_INTERNAL_PREFIXES = [
   "/dashboard",
   "/orders",
   "/profile",
+  "/notifications",
+  "/certificates",
   "/learn/",
   "/teacher",
   "/admin",

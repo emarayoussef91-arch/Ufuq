@@ -3,14 +3,13 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { requestPasswordResetAction } from "@/app/actions/auth";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { buildAuthUrl } from "@/lib/utils/safe-redirect";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 
 export default function ForgotPasswordClient({ initialNext }: { initialNext: string | null }) {
-  const configured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  );
+  const configured = isSupabaseConfigured();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);

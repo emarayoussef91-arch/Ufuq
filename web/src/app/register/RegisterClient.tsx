@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signUpAction } from "@/app/actions/auth";
 import { roleHome } from "@/lib/demo/demo-auth";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { normalizeEgyptPhone } from "@/lib/utils/phone";
 import { WHATSAPP_OTP_ENABLED } from "@/lib/utils/whatsapp-config";
 import UfuqLogo from "@/components/layout/UfuqLogo";
@@ -35,9 +36,7 @@ export default function RegisterClient({
   initialNext: string | null;
 }) {
   const router = useRouter();
-  const configured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  );
+  const configured = isSupabaseConfigured();
   // مؤقتًا: التسجيل وكود التفعيل بالإيميل فقط (الواتساب مقفول لحد ما مزوّده يتظبط)
   const whatsappEnabled = WHATSAPP_OTP_ENABLED;
   const [role, setRole] = useState<AuthRoleOption>(initialRole);

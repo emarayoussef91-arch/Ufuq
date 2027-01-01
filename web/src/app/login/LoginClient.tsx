@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { demoSignInAction, signInAction } from "@/app/actions/auth";
 import { roleHome, type DemoRole } from "@/lib/demo/demo-auth";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { buildAuthUrl, resolvePostAuthDestination } from "@/lib/utils/safe-redirect";
 import { WHATSAPP_OTP_ENABLED } from "@/lib/utils/whatsapp-config";
 import UfuqLogo from "@/components/layout/UfuqLogo";
@@ -25,9 +26,7 @@ const LOGIN_FEATURES = [
 
 export default function LoginClient({ initialNext }: { initialNext: string | null }) {
   const router = useRouter();
-  const configured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  );
+  const configured = isSupabaseConfigured();
   // مؤقتًا: الدخول بالإيميل فقط (خيار الموبايل/واتساب مقفول)
   const whatsappEnabled = WHATSAPP_OTP_ENABLED;
   const [email, setEmail] = useState("");

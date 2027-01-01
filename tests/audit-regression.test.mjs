@@ -26,6 +26,8 @@ test("sanitizeNextPath allows safe internal checkout and page paths", () => {
   assert.equal(sanitizeNextPath("/courses/oop-d33p?tab=curriculum"), "/courses/oop-d33p?tab=curriculum");
   assert.equal(sanitizeNextPath("/orders"), "/orders");
   assert.equal(sanitizeNextPath("/dashboard"), "/dashboard");
+  assert.equal(sanitizeNextPath("/certificates"), "/certificates");
+  assert.equal(sanitizeNextPath("/notifications"), "/notifications");
   assert.equal(sanitizeNextPath("/"), "/");
 });
 
