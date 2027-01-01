@@ -1,0 +1,6 @@
+# Formatting-only commits ignored by `git blame` and GitHub's blame view.
+# Enable locally once per clone:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style(web): adopt prettier and align eslint config
+d73e6965c47c45391a96b8163e174846aac1bb55

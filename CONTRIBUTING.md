@@ -65,6 +65,14 @@ npm run build
 
 - لا تُعدّل إعدادات لتعطيل فحص lint/typecheck لإخفاء أخطاء.
 - عند إضافة اختبار لاختبارات PostgreSQL الحيّة، تأكد أنه يُتخطّى بأمان بدون `PG_CONTAINER`.
+- **اختبارات E2E (Playwright):** تُشغّل من الجذر عبر `npm run e2e` (أو `npm run e2e` داخل `web/`). تعمل في **Demo Mode فقط** ببيانات وحسابات وهمية وبدون أي اتصال حقيقي بـ Supabase أو Paymob أو أي بوابة دفع. الاختبارات موجودة في `web/e2e/` والإعداد في `web/playwright.config.ts`.
+- **تجاهل commits التنسيق في `git blame`:** بعد الاستنساخ شغّل مرة واحدة:
+
+  ```powershell
+  git config blame.ignoreRevsFile .git-blame-ignore-revs
+  ```
+
+  الملف يحتوي commits التنسيق فقط (مثل اعتماد Prettier) حتى لا تشوّش على `git blame`.
 
 ---
 

@@ -31,7 +31,7 @@
 | قاعدة البيانات | PostgreSQL · Supabase Auth · Storage · Row Level Security · PL/pgSQL RPCs/Triggers |
 | التكاملات | Paymob · Resend · WhatsApp (UltraMsg / Meta Cloud API) |
 | ملفات ومستندات | `xlsx` · `mammoth` · `unpdf` · `qrcode` |
-| الاختبارات | Node.js `node:test` (اختبارات وحدات واختبارات SQL/أمنية) · k6 (اختبار تحميل) |
+| الاختبارات | Node.js `node:test` (اختبارات وحدات واختبارات SQL/أمنية) · Playwright (E2E في Demo Mode) · k6 (اختبار تحميل) |
 | البنية والتشغيل | Docker · Docker Compose · PowerShell migration runner |
 
 ---
@@ -123,6 +123,7 @@ npm run dev
 | `npm run format` | تنسيق الكود بـ Prettier |
 | `npm run format:check` | التحقق من التنسيق دون تعديل |
 | `npm test` | تشغيل كل اختبارات `node:test` من `tests/` |
+| `npm run e2e` | تشغيل اختبارات Playwright E2E في Demo Mode (يبني ويشغّل التطبيق على منفذ 3100) |
 
 - **VS Code:** افتح جذر المستودع؛ الإعدادات الموصى بها والإضافات وتكوينات التشغيل موجودة في `.vscode/` (التنسيق التلقائي عند الحفظ عبر Prettier وإصلاح ESLint).
 - **إعادة توليد عميل Supabase:** `web/src/lib/supabase/*` و`web/src/proxy.ts` تعتمد على متغيرات البيئة العامة فقط في المتصفح؛ `SUPABASE_SERVICE_ROLE_KEY` يُستخدم في السيرفر فقط.
@@ -145,10 +146,15 @@ npm run dev
 | `npm run lint` | ESLint |
 | `npm run format` · `npm run format:check` | تنسيق Prettier / التحقق منه |
 | `npm test` | اختبارات `node:test` من `tests/` |
+| `npm run e2e` | اختبارات Playwright E2E في Demo Mode |
 | `npm run build` | بناء إنتاجي |
 | `npm run verify` | format:check + typecheck + lint + test + build معًا |
 
-> CI على GitHub Actions يشغّل نفس الفحوص على كل push/PR (`.github/workflows/ci.yml`) بدون أي خطوة نشر.
+> CI على GitHub Actions (`.github/workflows/ci.yml`) يشغّل على كل push/PR بدون أي خطوة نشر:
+> - **`verify`:** تنسيق + typecheck + lint + **كل اختبارات `node:test` بما فيها اختبارات PostgreSQL الحيّة** (يهيّئ PostgreSQL من `docker-compose.yml` وملفات `supabase/` ثم يمرّر `PG_CONTAINER=ufuq-pg`) + build.
+> - **`e2e`:** اختبارات Playwright للرحلات الحرجة في Demo Mode فقط (Chromium).
+
+> لتجاهل commits التنسيق في `git blame`: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ---
 
@@ -167,6 +173,7 @@ npm run dev
 | `ULTRAMSG_INSTANCE_ID`, `ULTRAMSG_TOKEN` | اختياري | WhatsApp OTP عبر UltraMsg |
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_TEMPLATE_LANG` | اختياري | WhatsApp Cloud API |
 | `APP_PORT`, `NEXT_PUBLIC_SITE_URL`, `POSTGRES_*` | اختياري | إعدادات Docker Compose المحلية (انظر `.env.example`) |
+| `NEXT_PUBLIC_UFUQ_DEMO_MODE` | للاختبارات فقط | القيمة `1` تجبر التطبيق على Demo Mode حتى لو كانت متغيرات Supabase مضبوطة في `.env.local` — تستخدمها Playwright E2E؛ **لا تستخدمها في الإنتاج** |
 
 > ⚠️ أي مفتاح يُضاف إلى متغيرات `NEXT_PUBLIC_*` يظهر في المتصفح؛ لا تضع فيه أسرارًا.
 
@@ -216,6 +223,7 @@ npm test
 
   ```powershell
   npm run verify
+  npm run e2e       # Playwright E2E في Demo Mode (اختياري محليًا، إلزامي في CI)
   ```
 
 ---
