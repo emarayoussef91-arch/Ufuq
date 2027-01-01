@@ -104,14 +104,18 @@ try {
     "migrations/patch_tenant_enforcement.sql",
     "migrations/patch_security_audit.sql",
     "migrations/patch_paymob_refund_void.sql",
-    "migrations/patch_add_science_category.sql"
+    "migrations/patch_add_science_category.sql",
+    "migrations/patch_student_experience.sql",
+    "migrations/patch_ai_and_zoom_admin.sql"
   )
   $upgradeOrder = @(
     "migrations/patch_multitenant.sql",
     "migrations/patch_tenant_enforcement.sql",
     "migrations/patch_security_audit.sql",
     "migrations/patch_paymob_refund_void.sql",
-    "migrations/patch_add_science_category.sql"
+    "migrations/patch_add_science_category.sql",
+    "migrations/patch_student_experience.sql",
+    "migrations/patch_ai_and_zoom_admin.sql"
   )
 
   $applyOrder = if ($Mode -eq "fresh") { $freshOrder } else { $upgradeOrder }

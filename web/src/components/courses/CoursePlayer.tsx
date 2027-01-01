@@ -19,6 +19,7 @@ import {
 import { markLessonProgressAction } from "@/app/actions/progress";
 import LiveSessionsBanner from "@/components/courses/LiveSessionsBanner";
 import StudyPath from "@/components/learning/StudyPath";
+import LessonToolsPanel from "@/components/learning/LessonToolsPanel";
 
 type ProgressItem = {
   lesson_id: string;
@@ -38,6 +39,7 @@ type Props = {
   liveSessions?: LiveSessionPublic[];
   serverNow?: string;
   canJoinAnytime?: boolean;
+  currentUserId?: string;
 };
 
 export default function CoursePlayer({
@@ -52,6 +54,7 @@ export default function CoursePlayer({
   liveSessions = [],
   serverNow,
   canJoinAnytime = false,
+  currentUserId = "",
 }: Props) {
   const flat = useMemo(() => sections.flatMap((s) => s.lessons), [sections]);
   const [activeId, setActiveId] = useState<string | null>(() => {
@@ -237,6 +240,15 @@ export default function CoursePlayer({
                 </p>
               )}
             </div>
+          )}
+
+          {active && (
+            <LessonToolsPanel
+              courseId={courseId}
+              lessonId={active.id}
+              canModerate={canJoinAnytime}
+              currentUserId={currentUserId}
+            />
           )}
         </div>
 

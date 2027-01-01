@@ -52,11 +52,7 @@ export async function startPaymobPaymentAction(formData: FormData): Promise<Star
     .eq("id", courseId)
     .maybeSingle();
   const courseTenantId = (course as { tenant_id?: string | null } | null)?.tenant_id;
-  if (
-    !course ||
-    course.status !== "published" ||
-    (courseTenantId && courseTenantId !== session.tenantId)
-  ) {
+  if (!course || course.status !== "published" || courseTenantId !== session.tenantId) {
     return { ok: false, error: "الكورس ده مش متاح للشراء حاليًا" };
   }
 

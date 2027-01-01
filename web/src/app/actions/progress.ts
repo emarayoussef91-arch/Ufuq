@@ -1,8 +1,10 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getSession } from "@/lib/services/auth";
+import { XP_RULES } from "@/lib/utils/gamification";
 
 export type ProgressActionResult = { ok: boolean; error?: string };
 
@@ -82,6 +84,22 @@ export async function markLessonProgressAction(input: {
       }
       return { ok: false, error: "تعذر حفظ تقدمك، حاول تاني" };
     }
+    if (input.completed && !existing.completed_at) {
+      try {
+        const adminCtx = createAdminClient(session.tenantId);
+        if (adminCtx) {
+          await adminCtx.client.rpc("award_student_xp", {
+            p_tenant_id: adminCtx.tenantId,
+            p_student_id: session.userId,
+            p_event_type: "lesson_complete",
+            p_source_id: input.lessonId,
+            p_xp: XP_RULES.lesson_complete,
+          });
+        }
+      } catch {
+        // Non-fatal if Phase 2 migration not applied yet
+      }
+    }
     return { ok: true };
   }
 
@@ -102,6 +120,22 @@ export async function markLessonProgressAction(input: {
       };
     }
     return { ok: false, error: "تعذر حفظ تقدمك، حاول تاني" };
+  }
+  if (input.completed) {
+    try {
+      const adminCtx = createAdminClient(session.tenantId);
+      if (adminCtx) {
+        await adminCtx.client.rpc("award_student_xp", {
+          p_tenant_id: adminCtx.tenantId,
+          p_student_id: session.userId,
+          p_event_type: "lesson_complete",
+          p_source_id: input.lessonId,
+          p_xp: XP_RULES.lesson_complete,
+        });
+      }
+    } catch {
+      // Non-fatal if Phase 2 migration not applied yet
+    }
   }
   return { ok: true };
 }

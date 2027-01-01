@@ -47,6 +47,7 @@ export default async function LearnPage({
       liveSessions={data.liveSessions}
       serverNow={new Date().toISOString()}
       canJoinAnytime={data.course.teacher_id === session.userId || session.profile.role === "admin"}
+      currentUserId={session.userId}
     />
   );
 }

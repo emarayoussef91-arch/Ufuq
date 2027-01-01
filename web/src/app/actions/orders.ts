@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getSession } from "@/lib/services/auth";
 import { adminEmails, emailHtml, escapeHtml, getSiteOrigin, sendEmail } from "@/lib/services/email";
+import { MAX_RECEIPT_BYTES, validateReceiptBytes } from "@/lib/utils/file-upload";
 
 export type SubmitOrderResult = { ok: boolean; error?: string; orderId?: string };
 
@@ -40,7 +41,7 @@ export async function submitOrderAction(formData: FormData): Promise<SubmitOrder
   if (!(receipt instanceof File) || receipt.size === 0) {
     return { ok: false, error: "ارفع صورة الإيصال عشان الإدارة تراجعها" };
   }
-  if (receipt.size > 5 * 1024 * 1024) return { ok: false, error: "حجم الإيصال أكبر من 5 ميجا" };
+  if (receipt.size > MAX_RECEIPT_BYTES) return { ok: false, error: "حجم الإيصال أكبر من 5 ميجا" };
 
   const session = await getSession();
   if (!session) return { ok: false, error: "لازم تسجّل الدخول الأول" };
@@ -61,11 +62,7 @@ export async function submitOrderAction(formData: FormData): Promise<SubmitOrder
     .eq("id", courseId)
     .maybeSingle();
   const courseTenantId = (courseCheck as { tenant_id?: string | null } | null)?.tenant_id;
-  if (
-    !courseCheck ||
-    courseCheck.status !== "published" ||
-    (courseTenantId && courseTenantId !== session.tenantId)
-  ) {
+  if (!courseCheck || courseCheck.status !== "published" || courseTenantId !== session.tenantId) {
     return { ok: false, error: "الكورس ده مش متاح للشراء حاليًا" };
   }
 
@@ -112,18 +109,23 @@ export async function submitOrderAction(formData: FormData): Promise<SubmitOrder
   const allowedMethods = new Set(["vodafone_cash", "instapay", "bank_transfer"]);
   const safeMethod = allowedMethods.has(paymentMethod) ? paymentMethod : "vodafone_cash";
 
-  const allowedMime = /^(image\/(jpeg|png|webp|gif|heic|heif)|application\/pdf)$/i;
-  if (receipt.type && !allowedMime.test(receipt.type)) {
-    return { ok: false, error: "صيغة الملف غير مدعومة — ارفع صورة (JPG / PNG / WebP) أو ملف PDF." };
+  const header = new Uint8Array(await receipt.slice(0, 16).arrayBuffer());
+  const validation = validateReceiptBytes({
+    name: receipt.name || "receipt",
+    type: receipt.type || "",
+    size: receipt.size,
+    header,
+  });
+  if (!validation.ok) {
+    return { ok: false, error: validation.error };
   }
 
-  const safeName = (receipt.name || "receipt").replace(/[^\w.\-]+/g, "_");
-  const path = `${session.userId}/${Date.now()}-${safeName}`;
+  const path = `${session.userId}/${Date.now()}-${validation.safeName}`;
 
   const { error: uploadError } = await supabase.storage.from("receipts").upload(path, receipt, {
     cacheControl: "3600",
     upsert: false,
-    contentType: receipt.type || "application/octet-stream",
+    contentType: validation.contentType,
   });
   if (uploadError) {
     return { ok: false, error: "تعذر رفع صورة الإيصال — جرّب تاني أو استخدم صورة أصغر" };

@@ -605,6 +605,22 @@ export async function resendCustomCodeAction(target: string): Promise<AuthResult
   }
   if (!last.phone_e164) return { ok: false, error: "مفيش رقم واتساب محفوظ للحساب ده" };
 
+  // Daily cap (SEC-09): prevent WhatsApp/SMS bombing and cost abuse per target.
+  const MAX_OTP_PER_DAY = 5;
+  const dayAgoIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { count: recentCount } = await admin
+    .from("verification_codes")
+    .select("id", { count: "exact", head: true })
+    .eq("tenant_id", adminCtx.tenantId)
+    .eq("target", cleanTarget)
+    .gte("created_at", dayAgoIso);
+  if ((recentCount ?? 0) >= MAX_OTP_PER_DAY) {
+    return {
+      ok: false,
+      error: "تجاوزت الحد اليومي لإرسال كود التفعيل — جرّب تاني بعد 24 ساعة أو تواصل مع الدعم.",
+    };
+  }
+
   const code = genCode();
   const { error: insertError } = await admin.from("verification_codes").insert({
     tenant_id: adminCtx.tenantId,

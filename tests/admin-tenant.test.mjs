@@ -70,7 +70,7 @@ test("auth.ts and paymob.ts wiring: admin clients always get a server-derived te
   // Every verification code insert must pin tenant_id explicitly.
   assert.equal((authSrc.match(/from\("verification_codes"\)\.insert\(\{\s*\n\s*tenant_id:/g) ?? []).length, 2);
   // Tenant-scoped admin table queries must filter by tenant_id.
-  assert.equal((authSrc.match(/\.eq\("tenant_id", adminCtx\.tenantId\)/g) ?? []).length, 8);
+  assert.equal((authSrc.match(/\.eq\("tenant_id", adminCtx\.tenantId\)/g) ?? []).length, 9);
   assert.equal((paymobSrc.match(/\.eq\("tenant_id", adminCtx\.tenantId\)/g) ?? []).length, 1);
   // Paymob confirms through the service-role-only RPC using the tenant-bound client.
   assert.match(paymobSrc, /admin\.rpc\("confirm_online_order"/);

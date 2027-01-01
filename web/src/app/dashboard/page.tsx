@@ -23,6 +23,15 @@ import {
 import type { StudentExamRow } from "@/lib/utils/exams";
 import AnimatedCounter from "@/components/shared/AnimatedCounter";
 import { buttonClasses } from "@/components/ui/Button";
+import StudentExperiencePanel from "@/components/learning/StudentExperiencePanel";
+import {
+  getRecommendedCatalog,
+  getStudentGamification,
+  getStudentGoals,
+  getStudentNotesCount,
+} from "@/lib/services/student-experience";
+import { computeStudentAnalytics, recommendCourses } from "@/lib/utils/student-analytics";
+import { computeBadges } from "@/lib/utils/gamification";
 
 function StatCard({
   icon,
@@ -89,17 +98,29 @@ export default async function DashboardPage() {
   const session = await getSession();
   if (!session) redirect("/login?next=/dashboard");
 
-  const {
-    enrollments,
-    orders,
-    progress,
-    certificates,
-    notifications,
-    examResults,
-    continueLearning,
-    recentCourses,
-    assignments,
-  } = await getStudentDashboard(session.userId);
+  const [
+    {
+      enrollments,
+      orders,
+      progress,
+      certificates,
+      notifications,
+      examResults,
+      continueLearning,
+      recentCourses,
+      assignments,
+    },
+    goalsRes,
+    gamificationRes,
+    notesCount,
+    catalog,
+  ] = await Promise.all([
+    getStudentDashboard(session.userId),
+    getStudentGoals(session.tenantId, session.userId),
+    getStudentGamification(session.tenantId, session.userId),
+    getStudentNotesCount(session.tenantId, session.userId),
+    getRecommendedCatalog(session.tenantId, 20),
+  ]);
   const pendingOrders = orders.filter((o) => o.status === "pending");
 
   const totalCourses = enrollments.length;
@@ -124,6 +145,65 @@ export default async function DashboardPage() {
   );
   const remainingAssignments = assignments.filter((a) => a.submission_status === "not_submitted");
   const unreadNotifications = notifications.unread;
+
+  const analytics = computeStudentAnalytics({
+    courses: enrollments
+      .filter((e) => Boolean(e.course))
+      .map((e) => {
+        const pr = progress[e.course_id] ?? { total: 0, completed: 0, percent: 0 };
+        return {
+          courseId: e.course_id,
+          title: e.course?.title ?? "كورس",
+          categoryId:
+            e.course?.category_id !== null && e.course?.category_id !== undefined
+              ? String(e.course.category_id)
+              : null,
+          completedLessons: pr.completed,
+          totalLessons: pr.total,
+        };
+      }),
+    exams: examResults.map((x) => ({
+      quizId: x.quiz_id,
+      courseId: x.course_id,
+      courseTitle: x.course_title,
+      status: x.status,
+      percent: x.percent,
+      passed: x.passed,
+    })),
+    assignments: assignments.map((a) => ({
+      assignmentId: a.id,
+      courseId: a.course_id,
+      courseTitle: a.course_title,
+      status: a.submission_status,
+      grade: a.grade,
+      maxGrade: a.max_grade,
+      dueAt: a.due_at,
+    })),
+  });
+
+  const recommendations = recommendCourses({
+    enrolledCourseIds: enrollments.map((e) => e.course_id),
+    preferredCategoryIds: enrollments
+      .map((e) =>
+        e.course?.category_id !== null && e.course?.category_id !== undefined
+          ? String(e.course.category_id)
+          : "",
+      )
+      .filter(Boolean),
+    catalog,
+    limit: 4,
+  });
+
+  const badges = computeBadges({
+    totalXp: gamificationRes.profile?.total_xp ?? 0,
+    lessonsCompleted: analytics.totalLessonsCompleted,
+    quizzesPassed: analytics.passedExamsCount,
+    currentStreak: gamificationRes.profile?.current_streak ?? 0,
+    longestStreak: gamificationRes.profile?.longest_streak ?? 0,
+    notesCount,
+    completedCourses: enrollments.filter((e) => (progress[e.course_id]?.percent ?? 0) >= 100)
+      .length,
+  });
 
   return (
     <div className="bg-uf-canvas">
@@ -292,6 +372,19 @@ export default async function DashboardPage() {
             </div>
           </div>
         )}
+
+        <StudentExperiencePanel
+          analytics={analytics}
+          recommendations={recommendations}
+          initialGoals={goalsRes.items}
+          goalsSchemaReady={goalsRes.schemaReady}
+          gamification={gamificationRes.profile}
+          leaderboard={gamificationRes.leaderboard}
+          gamificationSchemaReady={gamificationRes.schemaReady}
+          badges={badges}
+          currentUserId={session.userId}
+          isDemo={session.isDemo}
+        />
 
         <div className="grid gap-7 lg:grid-cols-3">
           {/* العمود الرئيسي */}
