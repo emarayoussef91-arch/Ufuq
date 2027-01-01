@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck · Lint · Test · Build
+    name: verify
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -42,11 +42,77 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Tests
+      # يُهيّئ PostgreSQL من نفس ملفات supabase/schema.sql + migrations المستخدمة محليًا.
+      - name: Start PostgreSQL from supabase/
+        working-directory: .
+        env:
+          POSTGRES_PORT: "55432"
+        run: |
+          docker compose -p ufuq-ci up -d db
+          for attempt in $(seq 1 60); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' ufuq-pg)"
+            if [ "$status" = "healthy" ]; then
+              echo "PostgreSQL container is healthy"
+              exit 0
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker compose -p ufuq-ci logs db
+              exit 1
+            fi
+            sleep 2
+          done
+          docker compose -p ufuq-ci logs db
+          echo "PostgreSQL container did not become healthy in time" >&2
+          exit 1
+
+      - name: Tests (including live PostgreSQL)
+        env:
+          PG_CONTAINER: ufuq-pg
         run: npm test
+
+      - name: Stop PostgreSQL
+        if: always()
+        working-directory: .
+        run: docker compose -p ufuq-ci down -v
 
       - name: Production build
         run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: http://localhost:3000
           NEXT_TELEMETRY_DISABLED: "1"
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      # يعمل في Demo Mode فقط (بدون Supabase/Paymob حقيقيين) — الإعداد في web/playwright.config.ts.
+      - name: Run Playwright E2E
+        run: npm run e2e
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: web/playwright-report/
+          retention-days: 7
+          if-no-files-found: ignore
